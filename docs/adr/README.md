@@ -18,3 +18,5 @@ Denne mappe indeholder Byggeværnets arkitekturbeslutninger. En ADR dokumenterer
 | [0004](0004-verifikation-af-ai-fund-via-citat.md) | Verifikation af AI-fund via ordret citat | Vedtaget | 2026-09-28 |
 | [0005](0005-radzen-som-ui-komponentbibliotek.md) | Radzen som UI-komponentbibliotek | Vedtaget | 2026-09-28 |
 | [0006](0006-opdeling-af-openspec-changes.md) | Opdeling af OpenSpec-changes efter grænsen mellem AI og deterministisk kode | Vedtaget | 2026-09-28 |
+| [0007](0007-blazor-webassembly-med-web-api.md) | Blazor WebAssembly med ASP.NET Core Web API på samme domæne | Vedtaget | 2026-09-28 |
+| [0008](0008-lagring-af-pdf-i-sql-server.md) | Lagring af PDF-filer i SQL Server | Vedtaget | 2026-09-28 |
