@@ -1,5 +1,74 @@
-## Arkitekturbeslutninger
-Før implementering: læs relevante ADR'er i docs/adr/. Vedtagne ADR'er er bindende.
-- AI-output må aldrig bruges til datoberegning (ADR-0003).
-- Alle AI-fund skal indeholde side og ordret citat, som valideres i backend (ADR-0004).
-- Afviger en opgave fra en vedtagen ADR, så stop og spørg i stedet for at implementere.
+# Instruktioner til AI-agenter i Byggeværnet
+
+Byggeværnet er et proof of concept, der hjælper private husbyggere med at finde frister og økonomiske forhold i deres byggedokumenter ved hjælp af en lokal sprogmodel. Systemet er et supplement til, ikke en erstatning for, professionel rådgivning.
+
+## Arbejdsgang
+
+- Implementér kun ud fra en OpenSpec-change. Læs changens proposal, specifikationer og tasks, før du skriver kode, og afkryds tasks løbende.
+- Implementér kun det, changen beskriver. Tilføj ikke funktioner, felter eller endpoints, der ikke er specificeret.
+- Er specifikationen uklar, eller vil opgaven afvige fra en vedtagen ADR, så stop og spørg i stedet for at gætte.
+- Tilføj ikke NuGet-pakker ud over dem, der er nævnt nedenfor, uden at spørge først.
+- Afslut hver opgave med et kort resumé: hvad du har lavet, hvilke filer der er ændret, og hvad projektejer bør kontrollere. Resuméet bruges i issuets AI-standup-log.
+
+## Teknologi
+
+- .NET 10 og C# med nullable reference types slået til.
+- Blazor WebAssembly, hostet af API-projektet på samme domæne (ADR-0007).
+- Radzen Blazor Components til al UI (ADR-0005). Byg ikke egne komponenter, hvis Radzen har en.
+- Refit til kald fra klient til API.
+- ASP.NET Core Web API med Swagger/OpenAPI.
+- Entity Framework Core med SQL Server, code-first med migrations.
+- ASP.NET Core Identity med cookie-login. `Bruger` arver fra Identity's brugerklasse; der er ingen separat brugertabel. Identity's standardkrav til adgangskoder bruges uændret.
+- PdfPig til tekstudtræk fra PDF, side for side.
+- xUnit til tests.
+- Ollama som lokal sprogmodel, kaldt udelukkende fra API-projektet (ADR-0009).
+
+## Projektstruktur
+
+```
+src/
+├── Byggevaernet.Api/       Web API, EF Core, Identity, AI-integration, hoster klienten
+├── Byggevaernet.Client/    Blazor WebAssembly, Radzen, Refit
+└── Byggevaernet.Shared/    DTO'er og kontrakter
+tests/
+└── Byggevaernet.Tests/
+prompts/                    Prompt og JSON-skema til dokumentanalysen
+```
+
+- DTO'er placeres kun i `Byggevaernet.Shared`.
+- Klienten refererer aldrig til `Byggevaernet.Api`, og EF Core-entiteter sendes aldrig til klienten.
+
+## Navngivning og sprog
+
+- Domænebegreber skrives på dansk: `Bruger`, `Byggeprojekt`, `Dokument`, `Fund`, `Frist`.
+- Æ, ø og å skrives som ae, oe og aa i alle navne i koden, databasen, URL'er og JSON-felter: `Oekonomi`, `Haendelse`, `Maaneder`.
+- Tekniske endelser og framework-begreber beholdes på engelsk: `DokumentService`, `DokumentController`, `DokumentDto`.
+- Al tekst i brugerfladen skrives på korrekt dansk med æ, ø og å.
+- Kommentarer skrives på dansk.
+- Øvrige navne følger Microsofts C#-konventioner.
+
+## Bindende arkitekturbeslutninger
+
+Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
+
+- **ADR-0001:** Hele dokumentets tekst sendes til sprogmodellen i ét kald med en `[SIDE n]`-markør før hver side.
+- **ADR-0002:** Scannede PDF'er gemmes, men markeres som ikke analyserbare. Der startes ingen analyse på dem.
+- **ADR-0003:** Sprogmodellen udtrækker og klassificerer. Al datoberegning, sortering og fremhævning sker i C#. AI-output må aldrig bruges til datoberegning.
+- **ADR-0004:** Ethvert AI-fund skal have sidetal og ordret citat. Backend kontrollerer, at citatet står på den angivne side, og markerer fundet som verificeret eller ikke verificeret.
+- **ADR-0006:** AI-funktionalitet og deterministisk kode implementeres i separate changes.
+- **ADR-0007:** Klienten kalder aldrig sprogmodellen direkte.
+- **ADR-0008:** PDF-filer gemmes i SQL Server. Filindhold ligger i `DokumentFil`, tekst pr. side i `DokumentSide`. Relationerne fra `Bruger` og ned er sat op med kaskadesletning.
+- **ADR-0009:** Kontekstvinduet sættes eksplicit i hvert kald til Ollama. Er dokumentet for langt, afvises analysen; tekst må aldrig afkortes uden brugerens viden. Svaret valideres mod `prompts/dokumentanalyse.schema.json`.
+
+## Sikkerhed
+
+- Alle endpoints kræver login, undtagen oprettelse af konto og login.
+- Alle databaseopslag filtreres på den indloggede brugers id. En bruger må aldrig kunne se eller ændre andres data, heller ikke ved at ændre et id i en URL.
+- Ingen hemmeligheder eller forbindelsesstrenge i klientprojektet.
+- Dokumentindhold og AI-svar må ikke skrives i logfiler.
+
+## Test
+
+- Deterministisk kode skal have unit tests i `tests/Byggevaernet.Tests`.
+- Hvert acceptkriterie i changen skal så vidt muligt dækkes af mindst én test. Testnavnet henviser til user story og kriterie, fx `US_2_1_Kriterie2_AfviserFilDerIkkeErPdf`.
+- Kald til Ollama erstattes af en fake i unit tests. Sprogmodellens kvalitet evalueres separat mod testsættet, ikke i unit tests.
