@@ -1,0 +1,84 @@
+{
+  "title": "Byggevaernet dokumentanalyse",
+  "description": "Fund i et dansk byggedokument. Hvert fund skal have sidetal og ordret citat.",
+  "type": "object",
+  "properties": {
+    "deadlines": {
+      "type": "array",
+      "description": "Alle frister og deadlines i dokumentet. Tom liste hvis ingen findes.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "beskrivelse": {
+            "type": "string",
+            "description": "Kort beskrivelse på almindeligt dansk af, hvad fristen gælder."
+          },
+          "fristtype": {
+            "type": "string",
+            "enum": ["absolut", "relativ"],
+            "description": "absolut: en bestemt dato står i teksten. relativ: fristen regnes fra en hændelse."
+          },
+          "dato": {
+            "type": "string",
+            "description": "Kun for absolutte frister: datoen fra teksten i formatet ÅÅÅÅ-MM-DD. Udelades for relative frister."
+          },
+          "haendelse": {
+            "type": "string",
+            "description": "Kun for relative frister: den hændelse, fristen regnes fra."
+          },
+          "antal": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Kun for relative frister: antal enheder."
+          },
+          "enhed": {
+            "type": "string",
+            "enum": ["dage", "uger", "maaneder", "hverdage", "arbejdsdage"],
+            "description": "Kun for relative frister."
+          },
+          "side": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Sidetallet fra den [SIDE n]-markør, citatet står under."
+          },
+          "citat": {
+            "type": "string",
+            "description": "Ordret tekst fra dokumentet. Må ikke omformuleres eller forkortes."
+          }
+        },
+        "required": ["beskrivelse", "fristtype", "side", "citat"],
+        "additionalProperties": false
+      }
+    },
+    "oekonomi": {
+      "type": "array",
+      "description": "Økonomiske forhold og potentielle ekstraudgifter. Tom liste hvis ingen findes.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "beskrivelse": {
+            "type": "string",
+            "description": "Kort beskrivelse af det økonomiske forhold."
+          },
+          "forklaring": {
+            "type": "string",
+            "description": "Kort forklaring på almindeligt dansk af, hvorfor forholdet kan få økonomisk betydning for husbyggeren."
+          },
+          "side": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Sidetallet fra den [SIDE n]-markør, citatet står under."
+          },
+          "citat": {
+            "type": "string",
+            "description": "Ordret tekst fra dokumentet. Må ikke omformuleres eller forkortes."
+          }
+        },
+        "required": ["beskrivelse", "forklaring", "side", "citat"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["deadlines", "oekonomi"],
+  "additionalProperties": false
+}
