@@ -36,3 +36,8 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
+
+      - name: Gendan pakker
+        run: dotnet restore Byggevaernet.slnx
+
+
