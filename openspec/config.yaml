@@ -1,0 +1,35 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: true
+
+context: |
+  Byggeværnet er et proof of concept, der hjælper private husbyggere med at finde
+  frister og økonomiske forhold i byggedokumenter (PDF) ved hjælp af en lokal sprogmodel.
+  Semesterprojekt på 4. semester, Datamatiker.
+
+  Regler for teknologi, navngivning, sikkerhed og test står i .github/copilot-instructions.md.
+  Bindende arkitekturbeslutninger står i docs/adr/. Læs begge, før du laver artefakter.
+
+  Krav kommer fra user stories i GitHub Issues (US-x.x) med Given/When/Then-acceptkriterier.
+
+rules:
+  proposal:
+    - Skriv på dansk.
+    - Henvis til de user stories (US-x.x) og ADR'er, changen bygger på.
+    - Medtag et afsnit "Uden for scope" med det, changen bevidst ikke gør.
+    - Bland ikke AI-funktionalitet og deterministisk kode i samme change (ADR-0006).
+  specs:
+    - Skriv på dansk, men behold OpenSpecs nøgleord (SHALL, MUST, Scenario, WHEN, THEN) uændret.
+    - Hvert acceptkriterie fra user storyen bliver ét scenarie.
+  tasks:
+    - Hver task henviser til det acceptkriterie, den opfylder.
+    - Deterministisk kode har altid en task til unit tests.
+
+operations:
+  apply:
+    guidance:
+      - Følg .github/copilot-instructions.md og de vedtagne ADR'er.
+      - Stop og spørg, hvis en task vil afvige fra en ADR, eller hvis specifikationen er uklar.
+  archive:
+    guidance:
+      - Afslut med et kort resumé af, hvad der er lavet, og hvad projektejer bør kontrollere, til brug i issuets AI-standup-log.
