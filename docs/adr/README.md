@@ -20,3 +20,4 @@ Denne mappe indeholder Byggeværnets arkitekturbeslutninger. En ADR dokumenterer
 | [0006](0006-opdeling-af-openspec-changes.md) | Opdeling af OpenSpec-changes efter grænsen mellem AI og deterministisk kode | Vedtaget | 2026-09-28 |
 | [0007](0007-blazor-webassembly-med-web-api.md) | Blazor WebAssembly med ASP.NET Core Web API på samme domæne | Vedtaget | 2026-09-28 |
 | [0008](0008-lagring-af-pdf-i-sql-server.md) | Lagring af PDF-filer i SQL Server | Vedtaget | 2026-09-28 |
+| [0009](0008-lokal-sprogmodel-via-ollama.md) | Lokal sprogmodel via Ollama | Vedtaget | 2026-10-01 |
