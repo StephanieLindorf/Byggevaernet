@@ -1,6 +1,6 @@
 # ADR-0007: Blazor WebAssembly med ASP.NET Core Web API på samme domæne
 
-**Status:** Vedtaget
+**Status:** Vedtaget. Punkt 4 ændret af ADR-0009.
 **Dato:** 2026-09-28
 **Relaterede user stories:** US-1.1, US-1.2, US-1.4, US-2.1, US-4.1
 **Tilblivelse:** Udarbejdet i sparring med AI (Claude); beslutning truffet af projektejer.
