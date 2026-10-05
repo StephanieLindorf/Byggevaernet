@@ -59,7 +59,8 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 - **ADR-0007:** Klienten kalder aldrig sprogmodellen direkte.
 - **ADR-0008:** PDF-filer gemmes i SQL Server. Filindhold ligger i `DokumentFil`, tekst pr. side i `DokumentSide`. Relationerne fra `Bruger` og ned er sat op med kaskadesletning.
 - **ADR-0009:** Kontekstvinduet sættes eksplicit i hvert kald til Ollama. Er dokumentet for langt, afvises analysen; tekst må aldrig afkortes uden brugerens viden. Svaret valideres mod `prompts/dokumentanalyse.schema.json`.
-- - **ADR-0010:** Sprogmodellen er qwen3.5:4b med num_ctx 16384, temperature 0 og think false. Dokumenter over 15 sider markeres som for lange til analyse. Filer over 20 MB afvises ved upload.
+- **ADR-0010:** Sprogmodellen er qwen3.5:4b med num_ctx 16384, temperature 0 og think false. Dokumenter over 15 sider markeres som for lange til analyse. Filer over 20 MB afvises ved upload.
+- **ADR-0011:** Analyser lægges i en kø og afvikles én ad gangen af en baggrundstjeneste med eget scope. Statusforløbet er Afventer, I gang, Færdig eller Fejlet. Ved opstart sættes analyser med status I gang til Fejlet, og analyser med status Afventer lægges i køen igen.
 
 ## Sikkerhed
 
