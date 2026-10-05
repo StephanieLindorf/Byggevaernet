@@ -84,5 +84,3 @@ sequenceDiagram
 ## Åbne beslutninger
 
 - **Afvikling af analysen efter HTTP-svaret.** Hvordan kører analysen videre, når API'et har svaret 202? Skal afklares før US-2.5 implementeres.
-- **Valg af sprogmodel.** Afventer evaluering; dokumenteres i en kommende ADR.
-- **Størrelsesgrænse for upload (US-2.1).** Afhænger af modellens kontekstvindue.
