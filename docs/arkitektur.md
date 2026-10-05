@@ -50,37 +50,36 @@ sequenceDiagram
     actor B as Husbygger
     participant C as Blazor-klient
     participant A as Web API
+    participant Q as Kø
+    participant S as Baggrundstjeneste
     participant D as SQL Server
     participant O as Ollama
 
     B->>C: Start analyse
     C->>A: POST /api/dokumenter/{id}/analyse
     A->>D: Opret Analyse (status: Afventer)
+    A->>Q: Læg analyse-id i kø
     A-->>C: 202 Accepted (analyseId)
 
-    Note over A: Afviklingsmekanisme: åben beslutning
-    A->>D: Hent tekst pr. side
-    A->>A: Sammensæt prompt med [SIDE n]-markører
-    A->>A: Kontrollér længde mod kontekstvindue
-    A->>D: Status: I gang
-    A->>O: Prompt + JSON-skema
-    O-->>A: JSON med fund
+    Q->>S: Næste analyse-id
+    S->>D: Status: I gang
+    S->>D: Hent tekst pr. side
+    S->>S: Sammensæt prompt med [SIDE n]-markører
+    S->>O: Prompt + JSON-skema (qwen3.5:4b, num_ctx 16384)
+    O-->>S: JSON med fund
 
     alt Gyldigt JSON
-        A->>A: Verificér citater pr. side
-        A->>D: Gem fund (verificeret / ikke verificeret)
-        A->>D: Status: Færdig
+        S->>S: Verificér citater pr. side
+        S->>D: Gem fund (verificeret / ikke verificeret)
+        S->>D: Status: Færdig
     else Ugyldigt JSON eller fejl
-        A->>D: Status: Fejlet
+        S->>D: Status: Fejlet med besked
     end
 
-    loop Indtil Færdig eller Fejlet
+    loop Med få sekunders mellemrum, indtil Færdig eller Fejlet
         C->>A: GET /api/analyser/{id}
+        A->>D: Hent status
         A-->>C: Status
     end
     C->>B: Vis fund
 ```
-
-## Åbne beslutninger
-
-- **Afvikling af analysen efter HTTP-svaret.** Hvordan kører analysen videre, når API'et har svaret 202? Skal afklares før US-2.5 implementeres.
