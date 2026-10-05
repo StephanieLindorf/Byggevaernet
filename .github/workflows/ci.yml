@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+jobs:
+  byg-og-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v4
+
+      - name: Installér .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Gendan pakker
+        run: dotnet restore Byggevaernet.slnx
+
+      - name: Byg
+        run: dotnet build Byggevaernet.slnx --no-restore --configuration Release
+
+      - name: Kør tests
+        run: dotnet test Byggevaernet.slnx --no-build --configuration Release
