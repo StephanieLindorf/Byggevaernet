@@ -43,7 +43,7 @@ Forudsætninger:
 
 - .NET 10 SDK
 - SQL Server eller LocalDB
-- [Ollama](https://ollama.com) med den valgte model hentet (`ollama pull <model>`; modellen fastlægges efter evaluering)
+- [Ollama](https://ollama.com) med modellen hentet: `ollama pull qwen3.5:4b`
 
 Opsætningsvejledning tilføjes, når projektskelettet er oprettet.
 
