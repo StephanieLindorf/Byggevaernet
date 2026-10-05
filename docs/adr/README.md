@@ -22,3 +22,4 @@ Denne mappe indeholder Byggeværnets arkitekturbeslutninger. En ADR dokumenterer
 | [0008](0008-lagring-af-pdf-i-sql-server.md) | Lagring af PDF-filer i SQL Server | Vedtaget | 2026-09-28 |
 | [0009](0008-lokal-sprogmodel-via-ollama.md) | Lokal sprogmodel via Ollama | Vedtaget | 2026-10-01 |
 | [0010](0010-sprogmodel-kontekstvindue-og-dokumentgraenser.md) | Sprogmodel, kontekstvindue og dokumentgrænser | Vedtaget | 2026-10-05 |
+| [0011](0011-analyser-afvikles-i-koe.md) | Analyser afvikles i en kø af en baggrundstjeneste | Vedtaget | 2026-10-05 |
