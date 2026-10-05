@@ -1,0 +1,266 @@
+# Spike: afprøvning af lokale sprogmodeller i Ollama
+# Skift model og kontekstvindue her, og kør begge requests for hver kombination.
+# Kør hver request to gange og notér den anden kørsel (den første indlæser modellen).
+
+@model = qwen3.5:4b
+@ctx = 16384
+
+### 1. Basislinje: kun systemprompt og en minimal tekst (bruges til at beregne tokens pr. side)
+POST http://localhost:11434/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "stream": false,
+  "think": false,
+  "options": {
+    "num_ctx": {{ctx}},
+    "temperature": 0
+  },
+  "format": {
+    "title": "Byggevaernet dokumentanalyse",
+    "description": "Fund i et dansk byggedokument. Hvert fund skal have sidetal og ordret citat.",
+    "type": "object",
+    "properties": {
+      "deadlines": {
+        "type": "array",
+        "description": "Alle frister og deadlines i dokumentet. Tom liste hvis ingen findes.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "beskrivelse": {
+              "type": "string",
+              "description": "Kort beskrivelse på almindeligt dansk af, hvad fristen gælder."
+            },
+            "fristtype": {
+              "type": "string",
+              "enum": [
+                "absolut",
+                "relativ"
+              ],
+              "description": "absolut: en bestemt dato står i teksten. relativ: fristen regnes fra en hændelse."
+            },
+            "dato": {
+              "type": "string",
+              "description": "Kun for absolutte frister: datoen fra teksten i formatet ÅÅÅÅ-MM-DD. Udelades for relative frister."
+            },
+            "haendelse": {
+              "type": "string",
+              "description": "Kun for relative frister: den hændelse, fristen regnes fra."
+            },
+            "antal": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Kun for relative frister: antal enheder."
+            },
+            "enhed": {
+              "type": "string",
+              "enum": [
+                "dage",
+                "uger",
+                "maaneder",
+                "hverdage",
+                "arbejdsdage"
+              ],
+              "description": "Kun for relative frister."
+            },
+            "side": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Sidetallet fra den [SIDE n]-markør, citatet står under."
+            },
+            "citat": {
+              "type": "string",
+              "description": "Ordret tekst fra dokumentet. Må ikke omformuleres eller forkortes."
+            }
+          },
+          "required": [
+            "beskrivelse",
+            "fristtype",
+            "side",
+            "citat"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "oekonomi": {
+        "type": "array",
+        "description": "Økonomiske forhold og potentielle ekstraudgifter. Tom liste hvis ingen findes.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "beskrivelse": {
+              "type": "string",
+              "description": "Kort beskrivelse af det økonomiske forhold."
+            },
+            "forklaring": {
+              "type": "string",
+              "description": "Kort forklaring på almindeligt dansk af, hvorfor forholdet kan få økonomisk betydning for husbyggeren."
+            },
+            "side": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Sidetallet fra den [SIDE n]-markør, citatet står under."
+            },
+            "citat": {
+              "type": "string",
+              "description": "Ordret tekst fra dokumentet. Må ikke omformuleres eller forkortes."
+            }
+          },
+          "required": [
+            "beskrivelse",
+            "forklaring",
+            "side",
+            "citat"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "deadlines",
+      "oekonomi"
+    ],
+    "additionalProperties": false
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "Du analyserer danske byggedokumenter for en privat husbygger. Find alle frister og alle økonomiske forhold. Hvert fund skal have sidetal fra [SIDE n]-markøren og et ordret citat fra teksten. Svar kun med JSON."
+    },
+    {
+      "role": "user",
+      "content": "[SIDE 1]\\nTest."
+    }
+  ]
+}
+
+### 2. Testkontrakt på to sider
+POST http://localhost:11434/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "stream": false,
+  "think": false,
+  "options": {
+    "num_ctx": {{ctx}},
+    "temperature": 0
+  },
+  "format": {
+    "title": "Byggevaernet dokumentanalyse",
+    "description": "Fund i et dansk byggedokument. Hvert fund skal have sidetal og ordret citat.",
+    "type": "object",
+    "properties": {
+      "deadlines": {
+        "type": "array",
+        "description": "Alle frister og deadlines i dokumentet. Tom liste hvis ingen findes.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "beskrivelse": {
+              "type": "string",
+              "description": "Kort beskrivelse på almindeligt dansk af, hvad fristen gælder."
+            },
+            "fristtype": {
+              "type": "string",
+              "enum": [
+                "absolut",
+                "relativ"
+              ],
+              "description": "absolut: en bestemt dato står i teksten. relativ: fristen regnes fra en hændelse."
+            },
+            "dato": {
+              "type": "string",
+              "description": "Kun for absolutte frister: datoen fra teksten i formatet ÅÅÅÅ-MM-DD. Udelades for relative frister."
+            },
+            "haendelse": {
+              "type": "string",
+              "description": "Kun for relative frister: den hændelse, fristen regnes fra."
+            },
+            "antal": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Kun for relative frister: antal enheder."
+            },
+            "enhed": {
+              "type": "string",
+              "enum": [
+                "dage",
+                "uger",
+                "maaneder",
+                "hverdage",
+                "arbejdsdage"
+              ],
+              "description": "Kun for relative frister."
+            },
+            "side": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Sidetallet fra den [SIDE n]-markør, citatet står under."
+            },
+            "citat": {
+              "type": "string",
+              "description": "Ordret tekst fra dokumentet. Må ikke omformuleres eller forkortes."
+            }
+          },
+          "required": [
+            "beskrivelse",
+            "fristtype",
+            "side",
+            "citat"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "oekonomi": {
+        "type": "array",
+        "description": "Økonomiske forhold og potentielle ekstraudgifter. Tom liste hvis ingen findes.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "beskrivelse": {
+              "type": "string",
+              "description": "Kort beskrivelse af det økonomiske forhold."
+            },
+            "forklaring": {
+              "type": "string",
+              "description": "Kort forklaring på almindeligt dansk af, hvorfor forholdet kan få økonomisk betydning for husbyggeren."
+            },
+            "side": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Sidetallet fra den [SIDE n]-markør, citatet står under."
+            },
+            "citat": {
+              "type": "string",
+              "description": "Ordret tekst fra dokumentet. Må ikke omformuleres eller forkortes."
+            }
+          },
+          "required": [
+            "beskrivelse",
+            "forklaring",
+            "side",
+            "citat"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "deadlines",
+      "oekonomi"
+    ],
+    "additionalProperties": false
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "Du analyserer danske byggedokumenter for en privat husbygger. Find alle frister og alle økonomiske forhold. Hvert fund skal have sidetal fra [SIDE n]-markøren og et ordret citat fra teksten. Svar kun med JSON."
+    },
+    {
+      "role": "user",
+      "content": "[SIDE 1]\nENTREPRISEKONTRAKT\n\nMellem bygherre Mette Holm, Lærkevej 7, 4000 Roskilde, og entreprenør Nordhus Byg ApS er indgået følgende aftale om opførelse af et enfamiliehus.\n\n§ 1 Aftalegrundlag. AB Forbruger finder anvendelse med de fravigelser, der fremgår af denne kontrakt.\n\n§ 2 Entreprisesum. Entreprisesummen udgør 2.850.000 kr. inkl. moms. Prisen er fast til og med 31. december 2026. Herefter reguleres prisen efter Danmarks Statistiks byggeomkostningsindeks.\n\n§ 3 Betaling. Entreprisesummen betales i rater efter følgende betalingsplan: 10 % ved underskrift, 30 % ved færdigt fundament, 40 % ved lukket råhus og 20 % ved aflevering. Hver rate forfalder til betaling 8 dage efter modtagelse af faktura.\n\n[SIDE 2]\n§ 4 Tidsplan. Arbejdet påbegyndes senest 3 uger efter, at byggetilladelse foreligger. Huset afleveres senest 1. september 2027.\n\n§ 5 Dagbod. Overskrides afleveringsfristen, betaler entreprenøren en dagbod på 1.500 kr. pr. arbejdsdag.\n\n§ 6 Ekstraarbejder. Ekstraarbejder skal aftales skriftligt og afregnes efter medgået tid à 595 kr. pr. time ekskl. moms samt materialer med et tillæg på 15 %.\n\n§ 7 Fortrydelse og forbehold. Bygherren kan fortryde aftalen ved skriftlig meddelelse senest 14 dage efter underskrift. Entreprisesummen omfatter ikke tilslutningsafgifter til el, vand og kloak, som betales særskilt af bygherren.\n\n§ 8 Aflevering. Mangler, som konstateres ved afleveringen, noteres i afleveringsprotokollen. Entreprenøren skal afhjælpe mangler senest 30 dage efter afleveringen."
+    }
+  ]
+}
