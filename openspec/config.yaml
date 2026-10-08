@@ -10,6 +10,8 @@ context: |
   Regler for teknologi, navngivning, sikkerhed og test står i .github/copilot-instructions.md.
   Bindende arkitekturbeslutninger står i docs/adr/. Læs begge, før du laver artefakter.
 
+  Domænebegreber og forretningsregler står i docs/domaenemodel.md.
+
   Krav kommer fra user stories i GitHub Issues (US-x.x) med Given/When/Then-acceptkriterier.
 
 rules:

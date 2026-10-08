@@ -40,6 +40,7 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 
 ## Navngivning og sprog
 
+- Domænebegreber, deres betydning og forretningsregler står i `docs/domaenemodel.md`. Brug præcis de navne, og opfind ikke nye begreber.
 - Domænebegreber skrives på dansk: `Bruger`, `Byggeprojekt`, `Dokument`, `Fund`, `Frist`.
 - Æ, ø og å skrives som ae, oe og aa i alle navne i koden, databasen, URL'er og JSON-felter: `Oekonomi`, `Haendelse`, `Maaneder`.
 - Tekniske endelser og framework-begreber beholdes på engelsk: `DokumentService`, `DokumentController`, `DokumentDto`.
