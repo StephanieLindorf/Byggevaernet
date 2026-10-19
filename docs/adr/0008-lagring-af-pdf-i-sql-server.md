@@ -1,6 +1,6 @@
 # ADR-0008: Lagring af PDF-filer i SQL Server
 
-**Status:** Vedtaget
+**Status:** Vedtaget. ER-diagrammet er forældet; den gældende datamodel står i docs/domaenemodel.md.
 **Dato:** 2026-09-28
 **Relaterede user stories:** US-1.6, US-2.1, US-2.2, US-2.3, US-2.5
 **Tilblivelse:** Udarbejdet i sparring med AI (Claude); beslutning truffet af projektejer.
