@@ -20,6 +20,6 @@ Denne mappe indeholder Byggeværnets arkitekturbeslutninger. En ADR dokumenterer
 | [0006](0006-opdeling-af-openspec-changes.md) | Opdeling af OpenSpec-changes efter grænsen mellem AI og deterministisk kode | Vedtaget | 2026-09-28 |
 | [0007](0007-blazor-webassembly-med-web-api.md) | Blazor WebAssembly med ASP.NET Core Web API på samme domæne | Vedtaget | 2026-09-28 |
 | [0008](0008-lagring-af-pdf-i-sql-server.md) | Lagring af PDF-filer i SQL Server | Vedtaget | 2026-09-28 |
-| [0009](0008-lokal-sprogmodel-via-ollama.md) | Lokal sprogmodel via Ollama | Vedtaget | 2026-10-01 |
+| [0009](0009-lokal-sprogmodel-via-ollama.md) | Lokal sprogmodel via Ollama | Vedtaget | 2026-10-01 |
 | [0010](0010-sprogmodel-kontekstvindue-og-dokumentgraenser.md) | Sprogmodel, kontekstvindue og dokumentgrænser | Vedtaget | 2026-10-05 |
 | [0011](0011-analyser-afvikles-i-koe.md) | Analyser afvikles i en kø af en baggrundstjeneste | Vedtaget | 2026-10-05 |
