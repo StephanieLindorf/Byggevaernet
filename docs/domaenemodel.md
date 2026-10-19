@@ -115,7 +115,7 @@ classDiagram
 
 ## Regler
 
-- Et dokument har højst én analyse. Startes en ny analyse, slettes den gamle analyse og dens fund med det samme.
+- Et dokument har højst én analyse. Startes en ny analyse, slettes den gamle analyse og dens fund med det samme. Hændelsesdatoer og manuelt angivne datoer slettes sammen med fundene.
 - Der kan ikke startes en analyse på et dokument, der allerede har en analyse med status *Afventer* eller *IGang*.
 - Kun dokumenter med analysegrundlag *Analyserbar* kan analyseres.
 - En frists dato aflæses eller beregnes af koden eller angives manuelt af brugeren, når koden ikke kan finde den. Den kommer aldrig fra sprogmodellen (ADR-0003). En dato, som koden har aflæst eller beregnet, kan ikke rettes manuelt.
