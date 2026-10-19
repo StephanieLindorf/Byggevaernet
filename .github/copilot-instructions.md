@@ -50,6 +50,7 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 
 ## Bindende arkitekturbeslutninger
 
+- Den gældende datamodel står i `docs/domaenemodel.md`. Diagrammer i ADR'er viser datamodellen, som den var, da ADR'en blev vedtaget. Ved uoverensstemmelse gælder domænemodellen.
 Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 
 - **ADR-0001:** Hele dokumentets tekst sendes til sprogmodellen i ét kald med en `[SIDE n]`-markør før hver side.
