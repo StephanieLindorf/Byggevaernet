@@ -38,6 +38,7 @@ classDiagram
         verificeret
     }
     class Frist {
+        datokilde
         fristtype
         dato
         hændelse
@@ -77,6 +78,12 @@ classDiagram
         Absolut
         Relativ
     }
+    class Datokilde {
+        <<enumeration>>
+        Aflaest
+        Beregnet
+        Manuel
+    }
 
     Bruger "1" -- "1" Byggeprojekt : har
     Byggeprojekt "1" -- "0..*" Dokument : indeholder
@@ -104,13 +111,14 @@ classDiagram
 | **Hændelse** | Det, en relativ frist regnes fra, fx "byggetilladelse foreligger". Udtrækkes af modellen. |
 | **Hændelsesdato** | Datoen for hændelsen. Indtastes af brugeren pr. frist. |
 | **Økonomisk forhold** | Et fund, der kan få økonomisk betydning for husbyggeren, med en forklaring på almindeligt dansk. |
+| **Datokilde** | Hvor en frists dato kommer fra: aflæst af koden fra citatet, beregnet ud fra hændelsesdato eller angivet manuelt af brugeren. |
 
 ## Regler
 
 - Et dokument har højst én analyse. Startes en ny analyse, slettes den gamle analyse og dens fund med det samme.
 - Der kan ikke startes en analyse på et dokument, der allerede har en analyse med status *Afventer* eller *IGang*.
 - Kun dokumenter med analysegrundlag *Analyserbar* kan analyseres.
-- En frists `dato` sættes altid af koden: for absolutte frister læses den ud af citatet, for relative frister beregnes den ud fra hændelsesdato, antal og enhed (ADR-0003). Kan datoen ikke findes, er feltet tomt, og fristen vises til sidst.
+- En frists dato aflæses eller beregnes af koden eller angives manuelt af brugeren, når koden ikke kan finde den. Den kommer aldrig fra sprogmodellen (ADR-0003). En dato, som koden har aflæst eller beregnet, kan ikke rettes manuelt.
 - Frister i hverdage eller arbejdsdage beregnes ikke (ADR-0003).
 - Sletning af en bruger sletter byggeprojekt, dokumenter, sider, analyser og fund (US-1.6, ADR-0008).
 
