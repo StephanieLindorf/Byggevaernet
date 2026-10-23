@@ -71,6 +71,16 @@ Projektet følger AI Specification Driven Development. Krav beskrives som user s
 - **Changes afgrænses** efter grænsen mellem AI-funktionalitet og deterministisk kode ([ADR-0006](docs/adr/0006-opdeling-af-openspec-changes.md)).
 - **AI's bidrag dokumenteres** løbende i hvert issues AI-standup-log.
 
+### Definition of Done
+
+Et issue må først flyttes til Done, når:
+
+- [ ] alle acceptkriterier er opfyldt,
+- [ ] automatiserede tests er skrevet og består,
+- [ ] AI-genereret kode er gennemlæst og forstået,
+- [ ] AI's bidrag er noteret i issuets AI-standup-log,
+- [ ] koden er merget til master via pull request.
+
 ## Afgrænsning
 
 Proof of concept, ikke et produktionsklart system. Følgende er bevidst udeladt i denne version:
