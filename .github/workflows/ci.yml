@@ -26,8 +26,13 @@ jobs:
       - name: Gendan pakker
         run: dotnet restore Byggevaernet.slnx
 
+      - name: Tjek sårbare pakker
+        run: |
+          dotnet list Byggevaernet.slnx package --vulnerable --include-transitive | tee saarbarheder.txt
+          ! grep -q -i "has the following vulnerable packages" saarbarheder.txt
+
       - name: Byg
-        run: dotnet build Byggevaernet.slnx --no-restore --configuration Release
+        run: dotnet build Byggevaernet.slnx --no-restore --configuration Release -warnaserror
 
       - name: Kør tests
         run: dotnet test Byggevaernet.slnx --no-build --configuration Release
