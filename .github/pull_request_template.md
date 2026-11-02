@@ -1,4 +1,4 @@
-Lukker #
+Closes #
 
 ## Definition of Done
 - [ ] Alle acceptkriterier er opfyldt
