@@ -112,8 +112,11 @@ public class OpretBrugerkontoTests
         var responseBody = await response.Content.ReadFromJsonAsync<OpretBrugerkontoResponse>();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.NotEmpty(responseBody!.Fejlbeskeder);
-        Assert.All(responseBody.Fejlbeskeder, fejlbesked => Assert.DoesNotContain("Password", fejlbesked));
+        Assert.Equal(4, responseBody!.Fejlbeskeder.Count);
+        Assert.Contains(responseBody.Fejlbeskeder, fejlbesked => fejlbesked.Contains("mindst 6 tegn"));
+        Assert.Contains(responseBody.Fejlbeskeder, fejlbesked => fejlbesked.Contains("stort bogstav"));
+        Assert.Contains(responseBody.Fejlbeskeder, fejlbesked => fejlbesked.Contains("tal"));
+        Assert.Contains(responseBody.Fejlbeskeder, fejlbesked => fejlbesked.Contains("specialtegn"));
     }
 
     [Fact]
