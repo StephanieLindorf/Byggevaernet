@@ -17,7 +17,7 @@ Byggeværnet er et supplement til, ikke en erstatning for, professionel rådgivn
 
 ## Status
 
-Analyse- og arkitekturfase. Implementeringen er ikke påbegyndt.
+Implementering påbegyndt. Første change: add-brugerkonto (brugerstyring).
 
 ## Arkitektur
 
