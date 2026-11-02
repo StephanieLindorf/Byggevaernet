@@ -21,6 +21,7 @@ Byggeværnet er et proof of concept, der hjælper private husbyggere med at find
 - ASP.NET Core Identity med cookie-login. `Bruger` arver fra Identity's brugerklasse; der er ingen separat brugertabel. Identity's standardkrav til adgangskoder bruges uændret.
 - PdfPig til tekstudtræk fra PDF, side for side.
 - xUnit til tests.
+- Kun i testprojektet: `Microsoft.AspNetCore.Mvc.Testing` til integrationstests og `Microsoft.EntityFrameworkCore.Sqlite` med en database i hukommelsen. Tests må ikke kræve LocalDB eller SQL Server, fordi CI kører på Linux. EF Core's InMemory-provider bruges ikke, da den ikke understøtter transaktioner.
 - Ollama som lokal sprogmodel, kaldt udelukkende fra API-projektet (ADR-0009).
 
 ## Projektstruktur
