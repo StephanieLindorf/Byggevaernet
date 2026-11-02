@@ -2,10 +2,10 @@
 
 ## 1. Data og Identity-grundlag
 
-- [ ] 1.1 Tilføj EF Core SQL Server-, EF Core design-time- og `Microsoft.AspNetCore.Identity.EntityFrameworkCore`-pakkerne i API-projektet samt `Microsoft.AspNetCore.Mvc.Testing` og `Microsoft.EntityFrameworkCore.Sqlite` i testprojektet, og verificer med `dotnet restore`.
-- [ ] 1.2 Implementer `Bruger`, `Byggeprojekt` og `ByggevaernetDbContext` med Identity som eneste brugertabel og en obligatorisk én-til-én-relation, og verificer modelkonfigurationen med en fokuseret test. Relationen fra `Bruger` til `Byggeprojekt` konfigureres med kaskadesletning (ADR-0008).
-- [ ] 1.3 Konfigurer Identity, cookie-autentifikation med 14 dages inaktivitetsudløb, autentifikations-/autorisationmiddleware og LocalDB-forbindelsesstreng kun i API-projektet; verificer ved opstart og konfigurationskontrol for US-1.4 kriterie 2.
-- [ ] 1.4 Opret den første EF Core-migration for Identity- og byggeprojekttabellerne og anvend den mod LocalDB med `dotnet ef database update --project src\Byggevaernet.Api --startup-project src\Byggevaernet.Api`.
+- [x] 1.1 Tilføj EF Core SQL Server-, EF Core design-time- og `Microsoft.AspNetCore.Identity.EntityFrameworkCore`-pakkerne i API-projektet samt `Microsoft.AspNetCore.Mvc.Testing` og `Microsoft.EntityFrameworkCore.Sqlite` i testprojektet, og verificer med `dotnet restore`.
+- [x] 1.2 Implementer `Bruger`, `Byggeprojekt` og `ByggevaernetDbContext` med Identity som eneste brugertabel og en obligatorisk én-til-én-relation, og verificer modelkonfigurationen med en fokuseret test. Relationen fra `Bruger` til `Byggeprojekt` konfigureres med kaskadesletning (ADR-0008).
+- [x] 1.3 Konfigurer Identity, cookie-autentifikation med 14 dages inaktivitetsudløb, autentifikations-/autorisationmiddleware og LocalDB-forbindelsesstreng kun i API-projektet; verificer ved opstart og konfigurationskontrol for US-1.4 kriterie 2.
+- [x] 1.4 Opret den første EF Core-migration for Identity- og byggeprojekttabellerne og anvend den mod LocalDB med `dotnet ef database update --project src\Byggevaernet.Api --startup-project src\Byggevaernet.Api`.
 
 ## 2. Konto-oprettelse
 

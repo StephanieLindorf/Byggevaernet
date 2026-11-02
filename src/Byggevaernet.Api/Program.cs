@@ -1,6 +1,30 @@
+using Byggevaernet.Api.Data;
+using Byggevaernet.Api.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddDbContext<ByggevaernetDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("Byggevaernet")
+        ?? throw new InvalidOperationException("Forbindelsesstrengen 'Byggevaernet' mangler.")));
+
+builder.Services
+    .AddIdentity<Bruger, IdentityRole>()
+    .AddEntityFrameworkStores<ByggevaernetDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+    options.SlidingExpiration = true;
+});
+
+builder.Services.AddControllers(options =>
+    options.Filters.Add(new AuthorizeFilter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -18,6 +42,7 @@ app.UseHttpsRedirection();
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
