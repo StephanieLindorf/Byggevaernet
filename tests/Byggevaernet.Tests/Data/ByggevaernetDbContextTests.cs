@@ -7,7 +7,7 @@ namespace Byggevaernet.Tests.Data;
 public class ByggevaernetDbContextTests
 {
     [Fact]
-    public void US_1_3_Kriterie1_KonfigurererObligatoriskEnTilEnRelationMedKaskadesletning()
+    public void ADR_0008_ByggeprojektHarObligatoriskEnTilEnRelationMedKaskadesletning()
     {
         var options = new DbContextOptionsBuilder<ByggevaernetDbContext>()
             .UseSqlite("Data Source=:memory:")
