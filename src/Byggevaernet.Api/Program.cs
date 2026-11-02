@@ -1,5 +1,7 @@
 using Byggevaernet.Api.Data;
+using Byggevaernet.Api.Identity;
 using Byggevaernet.Api.Models;
+using Byggevaernet.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -13,9 +15,15 @@ builder.Services.AddDbContext<ByggevaernetDbContext>(options =>
         ?? throw new InvalidOperationException("Forbindelsesstrengen 'Byggevaernet' mangler.")));
 
 builder.Services
-    .AddIdentity<Bruger, IdentityRole>()
+    .AddIdentity<Bruger, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+    })
     .AddEntityFrameworkStores<ByggevaernetDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<DanskIdentityErrorDescriber>();
+
+builder.Services.AddScoped<BrugerkontoService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -59,3 +67,5 @@ app.MapControllers();
 app.MapFallbackToFile("index.html");
 
 app.Run();
+
+public partial class Program;

@@ -9,12 +9,12 @@
 
 ## 2. Konto-oprettelse
 
-- [ ] 2.1 Opret Shared DTO'er, Refit-kontrakt og anonymt API-endpoint for konto-oprettelse uden at eksponere EF-entiteter; verificer med en API-test for US-1.1 kriterie 1.
-- [ ] 2.2 Implementer atomisk konto-oprettelse med Identity, automatisk login og præcis ét tilknyttet byggeprojekt; verificer med unit tests for US-1.1 kriterie 1 og US-1.3 kriterie 1. 
-- [ ] 2.3 Implementer en dansk `IdentityErrorDescriber`, så Identity's fejlbeskeder om eksisterende e-mail og adgangskodekrav vises på dansk; verificer med unit test `US_1_1_Kriterie4_ViserDanskeFejlbeskeder`.
-- [ ] 2.4 Returner en tydelig fejl uden at oprette konto, når e-mailen allerede findes, og verificer med unit test `US_1_1_Kriterie2_AfviserEksisterendeEmail`.
-- [ ] 2.5 Returner Identitys konkrete adgangskodefejl ved ugyldig adgangskode, og verificer med unit test `US_1_1_Kriterie4_AfviserUgyldigAdgangskode`.
-- [ ] 2.6 Afvis uens adgangskoder før konto-oprettelse med den angivne fejlbesked, og verificer med unit test `US_1_1_Kriterie5_AfviserUensAdgangskoder`.
+- [x] 2.1 Opret Shared DTO'er, Refit-kontrakt og anonymt API-endpoint for konto-oprettelse uden at eksponere EF-entiteter; verificer med en API-test for US-1.1 kriterie 1.
+- [x] 2.2 Implementer atomisk konto-oprettelse med Identity, automatisk login og præcis ét tilknyttet byggeprojekt; verificer med unit tests for US-1.1 kriterie 1 og US-1.3 kriterie 1. 
+- [x] 2.3 Implementer en dansk `IdentityErrorDescriber`, så Identity's fejlbeskeder om eksisterende e-mail og adgangskodekrav vises på dansk; verificer med unit test `US_1_1_Kriterie4_ViserDanskeFejlbeskeder`.
+- [x] 2.4 Returner en tydelig fejl uden at oprette konto, når e-mailen allerede findes, og verificer med unit test `US_1_1_Kriterie2_AfviserEksisterendeEmail`.
+- [x] 2.5 Returner Identitys konkrete adgangskodefejl ved ugyldig adgangskode, og verificer med unit test `US_1_1_Kriterie4_AfviserUgyldigAdgangskode`.
+- [x] 2.6 Afvis uens adgangskoder før konto-oprettelse med den angivne fejlbesked, og verificer med unit test `US_1_1_Kriterie5_AfviserUensAdgangskoder`.
 - [ ] 2.7 Implementer Radzen-siden til konto-oprettelse med synlige standardkrav til adgangskode og vis/skjul for adgangskodefelter; verificer manuelt mod US-1.1 kriterie 3 og 6.
 
 ## 3. Login og beskyttet adgang

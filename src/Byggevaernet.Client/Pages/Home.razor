@@ -1,7 +1,139 @@
-﻿@page "/"
+@page "/"
+@inject IBrugerkontoApi BrugerkontoApi
+@using Refit
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Opret konto</PageTitle>
 
-<h1>Hello, world!</h1>
+<RadzenStack Gap="1rem" Style="max-width: 32rem; margin: 2rem auto;">
+    <RadzenText TextStyle="TextStyle.H1">Opret konto</RadzenText>
+    <RadzenText>Opret en konto for at holde dine byggedokumenter private.</RadzenText>
 
-Welcome to your new app.
+    @if (Fejlbeskeder.Count > 0)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            @foreach (var fejlbesked in Fejlbeskeder)
+            {
+                <div>@fejlbesked</div>
+            }
+        </RadzenAlert>
+    }
+
+    @if (ErOprettet)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">
+            Din konto er oprettet, og du er logget ind.
+        </RadzenAlert>
+    }
+
+    <RadzenTemplateForm TItem="OpretBrugerkontoRequest" Data="@Model" Submit="@OpretKontoAsync">
+        <RadzenStack Gap="1rem">
+            <RadzenFormField Text="E-mail">
+                <ChildContent>
+                    <RadzenTextBox Name="Email" @bind-Value="Model.Email" Style="width: 100%;" />
+                </ChildContent>
+            </RadzenFormField>
+            <RadzenRequiredValidator Component="Email" Text="E-mail er påkrævet." />
+
+            <RadzenFormField Text="Adgangskode">
+                <ChildContent>
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                        <RadzenTextBox Name="Adgangskode" @bind-Value="Model.Adgangskode" @attributes="AdgangskodeAttributter" Style="width: 100%;" />
+                        <RadzenButton Icon="@(ViserAdgangskode ? "visibility_off" : "visibility")" ButtonStyle="ButtonStyle.Light" Click="@SkiftVisningAfAdgangskode" aria-label="Vis eller skjul adgangskode" />
+                    </RadzenStack>
+                </ChildContent>
+            </RadzenFormField>
+            <RadzenText>Mindst 6 tegn, ét stort bogstav, ét lille bogstav, ét tal og ét specialtegn.</RadzenText>
+            <RadzenRequiredValidator Component="Adgangskode" Text="Adgangskode er påkrævet." />
+
+            <RadzenFormField Text="Gentag adgangskode">
+                <ChildContent>
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                        <RadzenTextBox Name="GentagAdgangskode" @bind-Value="Model.GentagAdgangskode" @attributes="GentagAdgangskodeAttributter" Style="width: 100%;" />
+                        <RadzenButton Icon="@(ViserGentagAdgangskode ? "visibility_off" : "visibility")" ButtonStyle="ButtonStyle.Light" Click="@SkiftVisningAfGentagAdgangskode" aria-label="Vis eller skjul gentaget adgangskode" />
+                    </RadzenStack>
+                </ChildContent>
+            </RadzenFormField>
+            <RadzenRequiredValidator Component="GentagAdgangskode" Text="Gentag adgangskoden." />
+
+            <RadzenButton Text="Opret konto" ButtonType="ButtonType.Submit" Disabled="@ErIgang" IsBusy="@ErIgang" />
+        </RadzenStack>
+    </RadzenTemplateForm>
+</RadzenStack>
+
+@code {
+    private OpretBrugerkontoRequest Model { get; set; } = new();
+
+    private IReadOnlyList<string> Fejlbeskeder { get; set; } = [];
+
+    private bool ErIgang { get; set; }
+
+    private bool ErOprettet { get; set; }
+
+    private bool ViserAdgangskode { get; set; }
+
+    private bool ViserGentagAdgangskode { get; set; }
+
+    private IReadOnlyDictionary<string, object> AdgangskodeAttributter =>
+        new Dictionary<string, object>
+        {
+            ["type"] = ViserAdgangskode ? "text" : "password"
+        };
+
+    private IReadOnlyDictionary<string, object> GentagAdgangskodeAttributter =>
+        new Dictionary<string, object>
+        {
+            ["type"] = ViserGentagAdgangskode ? "text" : "password"
+        };
+
+    private async Task OpretKontoAsync(OpretBrugerkontoRequest request)
+    {
+        ErIgang = true;
+        ErOprettet = false;
+        Fejlbeskeder = [];
+
+        try
+        {
+            var response = await BrugerkontoApi.OpretAsync(request);
+            if (response.IsSuccessStatusCode && response.Content?.ErOprettet == true)
+            {
+                ErOprettet = true;
+                return;
+            }
+
+            await VisFejlbeskederAsync(response.Error as ApiException);
+        }
+        catch (ApiException exception)
+        {
+            await VisFejlbeskederAsync(exception);
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbeskeder = ["Kontoen kunne ikke oprettes. Prøv igen."];
+        }
+        finally
+        {
+            ErIgang = false;
+        }
+    }
+
+    private async Task VisFejlbeskederAsync(ApiException? exception)
+    {
+        var fejlSvar = exception is null
+            ? null
+            : await exception.GetContentAsAsync<OpretBrugerkontoResponse>();
+
+        Fejlbeskeder = fejlSvar?.Fejlbeskeder.Count > 0
+            ? fejlSvar.Fejlbeskeder
+            : ["Kontoen kunne ikke oprettes. Prøv igen."];
+    }
+
+    private void SkiftVisningAfAdgangskode()
+    {
+        ViserAdgangskode = !ViserAdgangskode;
+    }
+
+    private void SkiftVisningAfGentagAdgangskode()
+    {
+        ViserGentagAdgangskode = !ViserGentagAdgangskode;
+    }
+}
