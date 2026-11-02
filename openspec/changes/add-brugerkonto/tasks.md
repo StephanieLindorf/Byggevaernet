@@ -15,7 +15,7 @@
 - [x] 2.4 Returner en tydelig fejl uden at oprette konto, når e-mailen allerede findes, og verificer med unit test `US_1_1_Kriterie2_AfviserEksisterendeEmail`.
 - [x] 2.5 Returner Identitys konkrete adgangskodefejl ved ugyldig adgangskode, og verificer med unit test `US_1_1_Kriterie4_AfviserUgyldigAdgangskode`.
 - [x] 2.6 Afvis uens adgangskoder før konto-oprettelse med den angivne fejlbesked, og verificer med unit test `US_1_1_Kriterie5_AfviserUensAdgangskoder`.
-- [ ] 2.7 Implementer Radzen-siden til konto-oprettelse med synlige standardkrav til adgangskode og vis/skjul for adgangskodefelter; verificer manuelt mod US-1.1 kriterie 3 og 6.
+- [x] 2.7 Implementer Radzen-siden til konto-oprettelse med synlige standardkrav til adgangskode og vis/skjul for adgangskodefelter; verificer manuelt mod US-1.1 kriterie 3 og 6.
 
 ## 3. Login og beskyttet adgang
 
