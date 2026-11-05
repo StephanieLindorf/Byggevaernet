@@ -22,7 +22,7 @@
 - [x] 3.1 Opret Shared DTO'er, Refit-kontrakt og anonymt API-endpoint for login, og verificer med en API-test for US-1.2 kriterie 1.
 - [x] 3.2 Implementer login med cookie ved korrekte legitimationsoplysninger og omdirigering til den minimale beskyttede dashboard-rute; verificer med integrationstest for US-1.2 kriterie 1.
 - [x] 3.3 Returner samme generiske fejl ved forkert adgangskode og ukendt e-mail, uden at oprette en session; verificer med tests `US_1_2_Kriterie2_AfviserForkertAdgangskode` og `US_1_2_Kriterie3_SkjulerUkendtEmail`.
-- [ ] 3.4 Implementer Radzen-login med vis/skjul for adgangskoden og visning af fejlbeskeder; verificer manuelt mod US-1.2 kriterie 2 og 4.
+- [x] 3.4 Implementer Radzen-login med vis/skjul for adgangskoden og visning af fejlbeskeder; verificer manuelt mod US-1.2 kriterie 2 og 4.
 - [x] 3.5 Konfigurer klientens same-origin-kald til at medtage autentifikationscookien og omdirigere uautoriserede brugere til login; verificer med integrationstest for US-1.4 kriterie 2.
 
 ## 4. Logout og samlet verificering
