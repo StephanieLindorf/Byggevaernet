@@ -80,4 +80,8 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 
 - Deterministisk kode skal have unit tests i `tests/Byggevaernet.Tests`.
 - Hvert acceptkriterie i changen skal så vidt muligt dækkes af mindst én test. Testnavnet henviser til user story og kriterie, fx `US_2_1_Kriterie2_AfviserFilDerIkkeErPdf`.
+- Tests, der hverken dækker et acceptkriterie eller en ADR, men et teknisk krav fra design.md
+  eller en regel i denne fil, navngives `<Enhed>_<ForventetAdfaerd>` uden præfiks, hvor enheden
+  er den handling eller metode, der testes (fx `LogUd_KraeverLogin`). Manglende `US_`- eller
+  `ADR_`-præfiks betyder, at testen ikke indgår i sporbarheden til krav.
 - Kald til Ollama erstattes af en fake i unit tests. Sprogmodellens kvalitet evalueres separat mod testsættet, ikke i unit tests.
