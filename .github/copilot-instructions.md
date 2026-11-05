@@ -45,6 +45,10 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 - Domænebegreber skrives på dansk: `Bruger`, `Byggeprojekt`, `Dokument`, `Fund`, `Frist`.
 - Æ, ø og å skrives som ae, oe og aa i alle navne i koden, databasen, URL'er og JSON-felter: `Oekonomi`, `Haendelse`, `Maaneder`.
 - Tekniske endelser og framework-begreber beholdes på engelsk: `DokumentService`, `DokumentController`, `DokumentDto`.
+- DTO'er, der er hele request- eller response-body for et endpoint, navngives `…Request` og
+  `…Response` efter handlingen (fx `LogIndRequest`, `BrugerSessionResponse`). Typer, der indgår
+  i en request eller response, fx elementer i en liste, navngives `…Dto` (fx `DokumentDto` i
+  `DokumentlisteResponse`).
 - Al tekst i brugerfladen skrives på korrekt dansk med æ, ø og å.
 - Kommentarer skrives på dansk.
 - Øvrige navne følger Microsofts C#-konventioner.
