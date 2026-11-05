@@ -73,8 +73,8 @@ Start en frisk Copilot-session (`/clear`).
 Brug skillen openspec-apply-change til at implementere changen "<change-navn>".
 
 Arbejd én sektion i tasks.md ad gangen. Efter hver sektion:
-1. Kør dotnet build og dotnet test.
-2. Afkryds de færdige tasks.
+1. Kør dotnet build Byggevaernet.slnx --configuration Release -warnaserror og dotnet test.
+2. Afkryds kun tasks, der er verificeret; tasks med manuel verifikation krydses af af mig.
 3. Stop og giv mig et resumé af ændrede filer og hvad jeg bør kontrollere.
 
 Fortsæt først til næste sektion, når jeg skriver "fortsæt".
