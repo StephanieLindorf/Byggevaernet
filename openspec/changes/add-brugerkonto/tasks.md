@@ -29,4 +29,4 @@
 
 - [x] 4.1 Implementer autoriseret logout-endpoint og Radzen-handling "Log ud", som fjerner sessionen og forhindrer videre adgang til beskyttet indhold; verificer med integrationstest for US-1.4 kriterie 1.
 - [x] 4.2 Tilføj unit tests for den deterministiske konto- og byggeprojektslogik, inklusive rollback ved fejl, og kør `dotnet test tests\Byggevaernet.Tests` for US-1.1 kriterie 1, 2, 4 og 5 samt US-1.3 kriterie 1. Rollback-testen kører mod SQLite i hukommelsen, så transaktionen faktisk afprøves.
-- [ ] 4.3 Kør `dotnet test` og `dotnet build Byggevaernet.slnx --configuration Release -warnaserror`, og gennemfør de manuelle UI-flows for konto-oprettelse, login, adgangskodevisning, logout og udløbet session mod alle inkluderede acceptkriterier.
+- [x] 4.3 Kør `dotnet test` og `dotnet build Byggevaernet.slnx --configuration Release -warnaserror`, og gennemfør de manuelle UI-flows for konto-oprettelse, login, adgangskodevisning, logout og udløbet session mod alle inkluderede acceptkriterier.
