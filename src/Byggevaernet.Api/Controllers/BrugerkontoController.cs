@@ -65,4 +65,12 @@ public sealed class BrugerkontoController(
 
         return Ok(new BrugerSessionResponse(email));
     }
+
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> LogUdAsync()
+    {
+        await signInManager.SignOutAsync();
+        return NoContent();
+    }
 }

@@ -15,4 +15,7 @@ public interface IBrugerkontoApi
 
     [Get("/api/brugerkonto/session")]
     Task<ApiResponse<BrugerSessionResponse>> HentSessionAsync();
+
+    [Post("/api/brugerkonto/logout")]
+    Task<IApiResponse> LogUdAsync();
 }

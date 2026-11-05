@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -12,9 +13,11 @@ namespace Byggevaernet.Tests.Brugerkonto;
 internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection connection = new("Data Source=:memory:");
+    private readonly SaveChangesInterceptor? saveChangesInterceptor;
 
-    public BrugerkontoWebApplicationFactory()
+    public BrugerkontoWebApplicationFactory(SaveChangesInterceptor? saveChangesInterceptor = null)
     {
+        this.saveChangesInterceptor = saveChangesInterceptor;
         connection.Open();
     }
 
@@ -34,7 +37,13 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
             services.RemoveAll<IDbContextOptionsConfiguration<ByggevaernetDbContext>>();
 
             services.AddDbContext<ByggevaernetDbContext>(options =>
-                options.UseSqlite(connection));
+            {
+                options.UseSqlite(connection);
+                if (saveChangesInterceptor is not null)
+                {
+                    options.AddInterceptors(saveChangesInterceptor);
+                }
+            });
         });
     }
 

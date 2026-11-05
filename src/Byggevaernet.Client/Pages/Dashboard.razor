@@ -16,6 +16,11 @@
     else if (Session is not null)
     {
         <RadzenText>Du er logget ind som @Session.Email.</RadzenText>
+        @if (!string.IsNullOrEmpty(Fejlbesked))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">@Fejlbesked</RadzenAlert>
+        }
+        <RadzenButton Text="Log ud" Click="@LogUdAsync" Disabled="@ErLogUdIgang" IsBusy="@ErLogUdIgang" />
     }
     else if (!string.IsNullOrEmpty(Fejlbesked))
     {
@@ -29,6 +34,8 @@
     private string? Fejlbesked { get; set; }
 
     private bool ErIgang { get; set; } = true;
+
+    private bool ErLogUdIgang { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -61,6 +68,41 @@
         finally
         {
             ErIgang = false;
+        }
+    }
+
+    private async Task LogUdAsync()
+    {
+        ErLogUdIgang = true;
+        Fejlbesked = null;
+
+        try
+        {
+            var response = await BrugerkontoApi.LogUdAsync();
+            if (response.IsSuccessStatusCode
+                || response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Fejlbesked = "Du kunne ikke logges ud. Prøv igen.";
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException)
+        {
+            Fejlbesked = "Du kunne ikke logges ud. Prøv igen.";
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbesked = "Du kunne ikke logges ud. Prøv igen.";
+        }
+        finally
+        {
+            ErLogUdIgang = false;
         }
     }
 }
