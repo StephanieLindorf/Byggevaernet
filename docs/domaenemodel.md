@@ -95,6 +95,11 @@ classDiagram
     Fund "0..*" --> "1" Side : henviser til
 ```
 
+**Bruger og Brugerkonto:** `Bruger` er den eneste entitet for brugeren og er ASP.NET Core
+Identitys brugerklasse. `Brugerkonto` er ikke en entitet, men navnet på funktionsområdet omkring
+brugeren: oprettelse, login, logout og session. Det bruges i API (`BrugerkontoController`,
+`/api/brugerkonto`), service og namespace i Shared.
+
 ## Begreber
 
 | Begreb | Betydning |
