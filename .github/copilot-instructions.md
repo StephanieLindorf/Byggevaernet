@@ -72,6 +72,8 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 ## Sikkerhed
 
 - Alle endpoints kræver login, undtagen oprettelse af konto og login.
+- Login håndhæves af et globalt `AuthorizeFilter`. Beskyttede endpoints markeres ikke med
+  `[Authorize]`; kun undtagelserne markeres med `[AllowAnonymous]`.
 - Alle databaseopslag filtreres på den indloggede brugers id. En bruger må aldrig kunne se eller ændre andres data, heller ikke ved at ændre et id i en URL.
 - Ingen hemmeligheder eller forbindelsesstrenge i klientprojektet.
 - Dokumentindhold og AI-svar må ikke skrives i logfiler.
