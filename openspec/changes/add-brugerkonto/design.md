@@ -43,7 +43,7 @@ Efter model og DbContext er tilføjet, genereres den første code-first-migratio
 
 API'et konfigurerer ASP.NET Core Identity med de uændrede standardkrav til adgangskoder og med cookie-autentifikation. En cookie udløber efter 14 dages inaktivitet; fornyelse ved brugeraktivitet bevarer dermed en aktiv session. Middleware-rækkefølgen inkluderer både autentifikation og autorisation, og alle endpoints kræver en autentificeret bruger undtagen konto-oprettelse og login.
 
-API'et udstiller anonyme endpoints for oprettelse og login samt et autoriseret endpoint for logout. Login og ukendt e-mail returnerer den samme generiske fejl. Oprettelsesfejl bygger på Identity's valideringsfejl, men oversættes til dansk med en egen `IdentityErrorDescriber`, så brugeren får danske beskeder om eksisterende e-mail og manglende adgangskodekrav (US-1.1 kriterie 2 og 4).  Klienten kalder API'et med samme-domæne-cookies inkluderet og bruger Refit-kontrakter og DTO'er i Shared; API-entiteter sendes aldrig til klienten.
+API'et udstiller anonyme endpoints for oprettelse og login samt et autoriseret endpoint for logout. Login og ukendt e-mail returnerer den samme generiske fejl. Oprettelsesfejl bygger på Identity's valideringsfejl, men oversættes til dansk med en egen `IdentityErrorDescriber`, så brugeren får danske beskeder om eksisterende e-mail og manglende adgangskodekrav (US-1.1 kriterie 2 og 4).  Klienten kalder API'et med samme-domæne-cookies inkluderet og bruger DTO'er i Shared og Refit-interfaces i Client; API-entiteter sendes aldrig til klienten.
 
 En minimal beskyttet dashboard-rute er login-målet. Når en session er udløbet eller mangler, leder klientens autentifikationshåndtering brugeren til login i stedet for at vise beskyttet indhold. Radzen-komponenter bruges til felter, valideringsfejl, knapper og vis/skjul-adgangskoder.
 
@@ -60,6 +60,8 @@ Integrationstests bruger `WebApplicationFactory` med SQLite i hukommelsen, så d
 - [Identity-fejl kan afsløre kontoeksistens ved login] → Login svarer altid med den samme generiske fejl for ukendt e-mail og forkert adgangskode.
 - [Dashboardet er ikke implementeret i denne change] → Der oprettes kun den minimale beskyttede destination; visning af byggeprojektet forbliver uden for scope.
 - [Oprettelse afslører, om en e-mail er registreret] → Accepteret afvejning: US-1.1 kriterie 2 kræver en fejlbesked ved eksisterende e-mail af hensyn til brugervenligheden. Login afslører det ikke.
+- [Login låser ikke konti efter gentagne forsøg] → `lockoutOnFailure: false` er accepteret: kontolåsning er ikke et krav, og den giver mulighed for at låse andre brugere ude. Beskyttelse mod gentagne login-forsøg er en kendt begrænsning i proof of concept.
+- [Logout ugyldiggør ikke cookien på serveren] → Logout sletter cookien i browseren, men en kopieret cookie virker indtil udløb, fordi cookien selv bærer identiteten. Kan løses ved at opdatere sikkerhedsstemplet ved logout, men er ikke et krav i proof of concept.
 
 ## Migration Plan
 
