@@ -21,6 +21,7 @@ Byggeværnet er et proof of concept, der hjælper private husbyggere med at find
 - ASP.NET Core Identity med cookie-login. `Bruger` arver fra Identity's brugerklasse; der er ingen separat brugertabel. Identity's standardkrav til adgangskoder bruges uændret.
 - PdfPig til tekstudtræk fra PDF, side for side.
 - xUnit til tests.
+- Kun i testprojektet: `Microsoft.AspNetCore.Mvc.Testing` til integrationstests og `Microsoft.EntityFrameworkCore.Sqlite` med en database i hukommelsen. Tests må ikke kræve LocalDB eller SQL Server, fordi CI kører på Linux. EF Core's InMemory-provider bruges ikke, da den ikke understøtter transaktioner.
 - Ollama som lokal sprogmodel, kaldt udelukkende fra API-projektet (ADR-0009).
 
 ## Projektstruktur
@@ -29,13 +30,18 @@ Byggeværnet er et proof of concept, der hjælper private husbyggere med at find
 src/
 ├── Byggevaernet.Api/       Web API, EF Core, Identity, AI-integration, hoster klienten
 ├── Byggevaernet.Client/    Blazor WebAssembly, Radzen, Refit
-└── Byggevaernet.Shared/    DTO'er og kontrakter
+└── Byggevaernet.Shared/    DTO'er
 tests/
 └── Byggevaernet.Tests/
 prompts/                    Prompt og JSON-skema til dokumentanalysen
 ```
 
 - DTO'er placeres kun i `Byggevaernet.Shared`.
+- Refit-interfaces ligger i `Byggevaernet.Client` og registreres med `AddRefitGeneratedClient`.
+- Fejlsvar fra API'et er 400 med en DTO med fejlbeskeder. Refit-interfaces bruger `ApiResponse<T>`
+  (eller `IApiResponse` uden indhold), og klienten læser fejlbeskeder fra `response.Error`.
+- DTO'er, der bindes til formularer, er klasser med `get; set;`, så Radzen kan binde direkte til
+  dem. Svar-DTO'er må være records.
 - Klienten refererer aldrig til `Byggevaernet.Api`, og EF Core-entiteter sendes aldrig til klienten.
 
 ## Navngivning og sprog
@@ -44,6 +50,10 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 - Domænebegreber skrives på dansk: `Bruger`, `Byggeprojekt`, `Dokument`, `Fund`, `Frist`.
 - Æ, ø og å skrives som ae, oe og aa i alle navne i koden, databasen, URL'er og JSON-felter: `Oekonomi`, `Haendelse`, `Maaneder`.
 - Tekniske endelser og framework-begreber beholdes på engelsk: `DokumentService`, `DokumentController`, `DokumentDto`.
+- DTO'er, der er hele request- eller response-body for et endpoint, navngives `…Request` og
+  `…Response` efter handlingen (fx `LogIndRequest`, `BrugerSessionResponse`). Typer, der indgår
+  i en request eller response, fx elementer i en liste, navngives `…Dto` (fx `DokumentDto` i
+  `DokumentlisteResponse`).
 - Al tekst i brugerfladen skrives på korrekt dansk med æ, ø og å.
 - Kommentarer skrives på dansk.
 - Øvrige navne følger Microsofts C#-konventioner.
@@ -51,7 +61,8 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 ## Bindende arkitekturbeslutninger
 
 - Den gældende datamodel står i `docs/domaenemodel.md`. Diagrammer i ADR'er viser datamodellen, som den var, da ADR'en blev vedtaget. Ved uoverensstemmelse gælder domænemodellen.
-Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
+Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører. Filerne hedder
+`NNNN-kort-titel.md`, fx `0008-lagring-af-pdf-i-sql-server.md`.
 
 - **ADR-0001:** Hele dokumentets tekst sendes til sprogmodellen i ét kald med en `[SIDE n]`-markør før hver side.
 - **ADR-0002:** Scannede PDF'er gemmes, men markeres som ikke analyserbare. Der startes ingen analyse på dem.
@@ -67,12 +78,23 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 ## Sikkerhed
 
 - Alle endpoints kræver login, undtagen oprettelse af konto og login.
+- Login håndhæves af et globalt `AuthorizeFilter`. Beskyttede endpoints markeres ikke med
+  `[Authorize]`; kun undtagelserne markeres med `[AllowAnonymous]`.
 - Alle databaseopslag filtreres på den indloggede brugers id. En bruger må aldrig kunne se eller ændre andres data, heller ikke ved at ændre et id i en URL.
 - Ingen hemmeligheder eller forbindelsesstrenge i klientprojektet.
 - Dokumentindhold og AI-svar må ikke skrives i logfiler.
 
 ## Test
 
-- Deterministisk kode skal have unit tests i `tests/Byggevaernet.Tests`.
-- Hvert acceptkriterie i changen skal så vidt muligt dækkes af mindst én test. Testnavnet henviser til user story og kriterie, fx `US_2_1_Kriterie2_AfviserFilDerIkkeErPdf`.
-- Kald til Ollama erstattes af en fake i unit tests. Sprogmodellens kvalitet evalueres separat mod testsættet, ikke i unit tests.
+- Deterministisk kode skal have tests i `tests/Byggevaernet.Tests`. Unit tests tester en klasse
+  isoleret. Tests, der går gennem `WebApplicationFactory` eller en database, er integrationstests
+  og kaldes sådan i planer og resuméer.
+- Hvert acceptkriterie i changen skal så vidt muligt dækkes af mindst én test. Testnavnet henviser
+  til user story og kriterie, fx `US_2_1_Kriterie2_AfviserFilDerIkkeErPdf`.
+- Tests af krav fra en ADR navngives `ADR_NNNN_…`, fx `ADR_0008_ByggeprojektHarObligatoriskEnTilEnRelationMedKaskadesletning`.
+- Tests, der hverken dækker et acceptkriterie eller en ADR, men et teknisk krav fra design.md
+  eller en regel i denne fil, navngives `<Enhed>_<ForventetAdfaerd>` uden præfiks, hvor enheden
+  er den handling eller metode, der testes (fx `LogUd_KraeverLogin`). Manglende `US_`- eller
+  `ADR_`-præfiks betyder, at testen ikke indgår i sporbarheden til krav.
+- Kald til Ollama erstattes af en fake i unit tests. Sprogmodellens kvalitet evalueres separat mod
+  testsættet, ikke i unit tests.

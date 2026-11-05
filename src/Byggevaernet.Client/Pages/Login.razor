@@ -1,0 +1,107 @@
+@page "/login"
+@inject IBrugerkontoApi BrugerkontoApi
+@inject NavigationManager Navigation
+@using Refit
+
+<PageTitle>Log ind</PageTitle>
+
+<RadzenStack Gap="1rem" Style="max-width: 32rem; margin: 2rem auto;">
+    <RadzenText TextStyle="TextStyle.H1">Log ind</RadzenText>
+
+    @if (Fejlbeskeder.Count > 0)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            @foreach (var fejlbesked in Fejlbeskeder)
+            {
+                <div>@fejlbesked</div>
+            }
+        </RadzenAlert>
+    }
+
+    <RadzenTemplateForm TItem="LogIndRequest" Data="@Model" Submit="@LogIndAsync">
+        <RadzenStack Gap="1rem">
+            <RadzenFormField Text="E-mail">
+                <ChildContent>
+                    <RadzenTextBox Name="Email" @bind-Value="Model.Email" Style="width: 100%;" />
+                </ChildContent>
+            </RadzenFormField>
+            <RadzenRequiredValidator Component="Email" Text="E-mail er påkrævet." />
+
+            <RadzenFormField Text="Adgangskode">
+                <ChildContent>
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                        <RadzenTextBox Name="Adgangskode" @bind-Value="Model.Adgangskode" @attributes="AdgangskodeAttributter" Style="width: 100%;" />
+                        <RadzenButton Icon="@(ViserAdgangskode ? "visibility_off" : "visibility")" ButtonStyle="ButtonStyle.Light" Click="@SkiftVisningAfAdgangskode" aria-label="Vis eller skjul adgangskode" />
+                    </RadzenStack>
+                </ChildContent>
+            </RadzenFormField>
+            <RadzenRequiredValidator Component="Adgangskode" Text="Adgangskode er påkrævet." />
+
+            <RadzenButton Text="Log ind" ButtonType="ButtonType.Submit" Disabled="@ErIgang" IsBusy="@ErIgang" />
+        </RadzenStack>
+    </RadzenTemplateForm>
+
+    <NavLink href="/">Opret konto</NavLink>
+</RadzenStack>
+
+@code {
+    private LogIndRequest Model { get; set; } = new();
+
+    private IReadOnlyList<string> Fejlbeskeder { get; set; } = [];
+
+    private bool ErIgang { get; set; }
+
+    private bool ViserAdgangskode { get; set; }
+
+    private IReadOnlyDictionary<string, object> AdgangskodeAttributter =>
+        new Dictionary<string, object>
+        {
+            ["type"] = ViserAdgangskode ? "text" : "password"
+        };
+
+    private async Task LogIndAsync(LogIndRequest request)
+    {
+        ErIgang = true;
+        Fejlbeskeder = [];
+
+        try
+        {
+            var response = await BrugerkontoApi.LogIndAsync(request);
+            if (response.IsSuccessStatusCode && response.Content?.ErLoggetInd == true)
+            {
+                Navigation.NavigateTo("/dashboard");
+                return;
+            }
+
+            await VisFejlbeskederAsync(response.Error as ApiException);
+        }
+        catch (ApiException exception)
+        {
+            await VisFejlbeskederAsync(exception);
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbeskeder = ["Login kunne ikke gennemføres. Prøv igen."];
+        }
+        finally
+        {
+            ErIgang = false;
+        }
+    }
+
+    private async Task VisFejlbeskederAsync(ApiException? exception)
+    {
+        var fejlSvar = exception is null
+            ? null
+            : await exception.GetContentAsAsync<LogIndResponse>();
+
+        Fejlbeskeder = fejlSvar?.Fejlbeskeder.Count > 0
+            ? fejlSvar.Fejlbeskeder
+            : ["Login kunne ikke gennemføres. Prøv igen."];
+    }
+
+    private void SkiftVisningAfAdgangskode()
+    {
+        ViserAdgangskode = !ViserAdgangskode;
+    }
+}

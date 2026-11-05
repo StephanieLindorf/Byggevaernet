@@ -95,11 +95,13 @@ classDiagram
     Fund "0..*" --> "1" Side : henviser til
 ```
 
+
 ## Begreber
 
 | Begreb | Betydning |
 |---|---|
 | **Bruger** | En privat husbygger med login. Er samme entitet som login-brugeren i ASP.NET Core Identity. |
+| **Brugerkonto** | Ikke en entitet, men navnet på funktionsområdet omkring brugeren: oprettelse, login, logout og session. Bruges i API (`BrugerkontoController`, `/api/brugerkonto`), service og namespace i Shared. |
 | **Byggeprojekt** | Samler brugerens dokumenter. Oprettes automatisk ved oprettelse af konto (US-1.3). Hver bruger har præcis ét. |
 | **Dokument** | En uploadet PDF med navn, kategori og metadata. |
 | **Side** | Teksten fra én side i et dokument, udtrukket ved upload (ADR-0008). |
@@ -115,6 +117,7 @@ classDiagram
 
 ## Regler
 
+- Domæneentiteter bruger `Guid` som id. Undtagelsen er `Bruger`, som har Identitys `string`-id; fremmednøgler til `Bruger` er derfor også `string`.
 - Et dokument har højst én analyse. Startes en ny analyse, slettes den gamle analyse og dens fund med det samme. Hændelsesdatoer og manuelt angivne datoer slettes sammen med fundene.
 - Der kan ikke startes en analyse på et dokument, der allerede har en analyse med status *Afventer* eller *IGang*.
 - Kun dokumenter med analysegrundlag *Analyserbar* kan analyseres.
