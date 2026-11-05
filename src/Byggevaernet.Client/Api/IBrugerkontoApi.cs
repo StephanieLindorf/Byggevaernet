@@ -8,4 +8,11 @@ public interface IBrugerkontoApi
     [Post("/api/brugerkonto/opret")]
     Task<ApiResponse<OpretBrugerkontoResponse>> OpretAsync(
         [Body] OpretBrugerkontoRequest request);
+
+    [Post("/api/brugerkonto/login")]
+    Task<ApiResponse<LogIndResponse>> LogIndAsync(
+        [Body] LogIndRequest request);
+
+    [Get("/api/brugerkonto/session")]
+    Task<ApiResponse<BrugerSessionResponse>> HentSessionAsync();
 }

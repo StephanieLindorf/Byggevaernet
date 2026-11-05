@@ -1,13 +1,9 @@
 using Byggevaernet.Api.Data;
 using Byggevaernet.Api.Identity;
 using Byggevaernet.Shared.Brugerkonto;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -150,45 +146,5 @@ public class OpretBrugerkontoTests
         Assert.Contains("E-mailadressen", describer.DuplicateUserName("bruger@example.com").Description);
         Assert.Contains("E-mailadressen", describer.InvalidUserName("bruger@example.com").Description);
         Assert.Contains("specialtegn", describer.PasswordRequiresNonAlphanumeric().Description);
-    }
-
-    private sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<Program>
-    {
-        private readonly SqliteConnection connection = new("Data Source=:memory:");
-
-        public BrugerkontoWebApplicationFactory()
-        {
-            connection.Open();
-        }
-
-        public async Task EnsureDatabaseCreatedAsync()
-        {
-            await using var scope = Services.CreateAsyncScope();
-            var context = scope.ServiceProvider.GetRequiredService<ByggevaernetDbContext>();
-            await context.Database.EnsureCreatedAsync();
-        }
-
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            builder.UseEnvironment("Testing");
-            builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<DbContextOptions<ByggevaernetDbContext>>();
-                services.RemoveAll<IDbContextOptionsConfiguration<ByggevaernetDbContext>>();
-
-                services.AddDbContext<ByggevaernetDbContext>(options =>
-                    options.UseSqlite(connection));
-            });
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-
-            if (disposing)
-            {
-                connection.Dispose();
-            }
-        }
     }
 }

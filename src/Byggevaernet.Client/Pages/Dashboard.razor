@@ -1,0 +1,66 @@
+@page "/dashboard"
+@inject IBrugerkontoApi BrugerkontoApi
+@inject NavigationManager Navigation
+@using System.Net
+@using Refit
+
+<PageTitle>Dashboard</PageTitle>
+
+<RadzenStack Gap="1rem" Style="max-width: 48rem; margin: 2rem auto;">
+    <RadzenText TextStyle="TextStyle.H1">Dashboard</RadzenText>
+
+    @if (ErIgang)
+    {
+        <RadzenText>Kontrollerer din session...</RadzenText>
+    }
+    else if (Session is not null)
+    {
+        <RadzenText>Du er logget ind som @Session.Email.</RadzenText>
+    }
+    else if (!string.IsNullOrEmpty(Fejlbesked))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">@Fejlbesked</RadzenAlert>
+    }
+</RadzenStack>
+
+@code {
+    private BrugerSessionResponse? Session { get; set; }
+
+    private string? Fejlbesked { get; set; }
+
+    private bool ErIgang { get; set; } = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var response = await BrugerkontoApi.HentSessionAsync();
+            if (response.IsSuccessStatusCode)
+            {
+                Session = response.Content
+                    ?? throw new InvalidOperationException("API'et returnerede ikke en session.");
+                return;
+            }
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Fejlbesked = "Sessionen kunne ikke kontrolleres. Prøv igen.";
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbesked = "Sessionen kunne ikke kontrolleres. Prøv igen.";
+        }
+        finally
+        {
+            ErIgang = false;
+        }
+    }
+}
