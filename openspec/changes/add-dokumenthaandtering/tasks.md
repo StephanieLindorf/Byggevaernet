@@ -7,10 +7,10 @@
 
 ## 2. API og persistens
 
-- [ ] 2.1 Implementér upload til brugerens byggeprojekt med servergrænse på 20.971.520 bytes (20 MB), gyldig PDF-kontrol, lagring af bytes og sidetekst samt den valgte kategori eller `Andet`, når ingen vælges; verificér med integrationstests succes for gyldig fil, kategori med og uden valg og tydelige fejl for ugyldig fil og fil over grænsen (US-2.1 kriterie 1–3, US-3.1 kriterie 1 og 3).
-- [ ] 2.2 Implementér dokumentliste og metadataforespørgsel, så listen kun henter dokumentmetadata og returnerer brugerens egne dokumenter eller en tom liste; verificér begge resultater med integrationstests (US-2.2 kriterie 1–2).
-- [ ] 2.3 Implementér dokumentdetaljer med uploaddato, filstørrelse og `DokumentKategori`; verificér response-data for et uploadet dokument med en integrationstest (US-2.4 kriterie 1).
-- [ ] 2.4 Implementér permanent sletning af dokument, PDF-bytes og sidetekst gennem databasens kaskader; verificér med integrationstests sletningen, og at en anden brugers dokument ikke kan slettes eller hentes ved at indsætte dets id. Tests af brugeradskillelse navngives `<Enhed>_<ForventetAdfaerd>` (US-2.3 kriterie 1, ADR-0008 og sikkerhedskrav).
+- [x] 2.1 Implementér upload til brugerens byggeprojekt med servergrænse på 20.971.520 bytes (20 MB), gyldig PDF-kontrol, lagring af bytes og sidetekst samt den valgte kategori eller `Andet`, når ingen vælges; verificér med integrationstests succes for gyldig fil, kategori med og uden valg og tydelige fejl for ugyldig fil og fil over grænsen (US-2.1 kriterie 1–3, US-3.1 kriterie 1 og 3).
+- [x] 2.2 Implementér dokumentliste og metadataforespørgsel, så listen kun henter dokumentmetadata og returnerer brugerens egne dokumenter eller en tom liste; verificér begge resultater med integrationstests (US-2.2 kriterie 1–2).
+- [x] 2.3 Implementér dokumentdetaljer med uploaddato, filstørrelse og `DokumentKategori`; verificér response-data for et uploadet dokument med en integrationstest (US-2.4 kriterie 1).
+- [x] 2.4 Implementér permanent sletning af dokument, PDF-bytes og sidetekst gennem databasens kaskader; verificér med integrationstests sletningen, og at en anden brugers dokument ikke kan slettes eller hentes ved at indsætte dets id. Tests af brugeradskillelse navngives `<Enhed>_<ForventetAdfaerd>` (US-2.3 kriterie 1, ADR-0008 og sikkerhedskrav).
 
 ## 3. Klient og brugerflow
 

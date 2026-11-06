@@ -60,6 +60,7 @@ Testene må ikke kræve SQL Server eller LocalDB. Følg navngivningsreglerne med
 - [PDF'er op til 20 MB bruger mærkbar hukommelse under upload og parsing] → Håndhæv serverens størrelsesgrænse før fuld indlæsning, og undgå at hente bytes i lister.
 - [Klientstyrede dokument-id'er kan forsøges brugt mod en anden brugers data] → Filtrér alle databaseoperationer gennem byggeprojektets ejer og dæk afvisning med integrationstest.
 - [Testene bruger genererede PDF'er uden tekst, ikke rigtige scanninger] → En PDF uden udtrækbar tekst er ikke det samme som et scannet billede. ADR-0002 kræver, at tærsklen også afprøves mod mindst ét rigtigt scannet dokument i testsættet; det sker i evalueringen af testsættet og under den manuelle test i task 4.2.
+- [Integrationstests kører mod SQLite, produktionen mod SQL Server] → De to databaser understøtter ikke de samme forespørgsler; fx kan SQLite ikke sortere på `DateTimeOffset`. En forespørgsel, der består i testene, er derfor ikke garanteret at virke mod SQL Server, og omvendt. Afhjælpes delvist af den manuelle test mod SQL Server i task 4.2.
 
 ## Migration Plan
 
