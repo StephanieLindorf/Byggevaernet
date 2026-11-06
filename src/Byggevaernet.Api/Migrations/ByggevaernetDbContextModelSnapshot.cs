@@ -108,6 +108,79 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("Byggeprojekter");
                 });
 
+            modelBuilder.Entity("Byggevaernet.Api.Models.Dokument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Analysegrundlag")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AntalSider")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ByggeprojektId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("Filstoerrelse")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Kategori")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Navn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("Uploadet")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ByggeprojektId");
+
+                    b.ToTable("Dokumenter");
+                });
+
+            modelBuilder.Entity("Byggevaernet.Api.Models.DokumentFil", b =>
+                {
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Indhold")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.HasKey("DokumentId");
+
+                    b.ToTable("DokumentFiler");
+                });
+
+            modelBuilder.Entity("Byggevaernet.Api.Models.Side", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Sidenummer")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tekst")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DokumentId", "Sidenummer")
+                        .IsUnique();
+
+                    b.ToTable("Sider");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -252,6 +325,39 @@ namespace Byggevaernet.Api.Migrations
                     b.Navigation("Bruger");
                 });
 
+            modelBuilder.Entity("Byggevaernet.Api.Models.Dokument", b =>
+                {
+                    b.HasOne("Byggevaernet.Api.Models.Byggeprojekt", "Byggeprojekt")
+                        .WithMany("Dokumenter")
+                        .HasForeignKey("ByggeprojektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Byggeprojekt");
+                });
+
+            modelBuilder.Entity("Byggevaernet.Api.Models.DokumentFil", b =>
+                {
+                    b.HasOne("Byggevaernet.Api.Models.Dokument", "Dokument")
+                        .WithOne("DokumentFil")
+                        .HasForeignKey("Byggevaernet.Api.Models.DokumentFil", "DokumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dokument");
+                });
+
+            modelBuilder.Entity("Byggevaernet.Api.Models.Side", b =>
+                {
+                    b.HasOne("Byggevaernet.Api.Models.Dokument", "Dokument")
+                        .WithMany("Sider")
+                        .HasForeignKey("DokumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dokument");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -307,6 +413,19 @@ namespace Byggevaernet.Api.Migrations
                 {
                     b.Navigation("Byggeprojekt")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Byggevaernet.Api.Models.Byggeprojekt", b =>
+                {
+                    b.Navigation("Dokumenter");
+                });
+
+            modelBuilder.Entity("Byggevaernet.Api.Models.Dokument", b =>
+                {
+                    b.Navigation("DokumentFil")
+                        .IsRequired();
+
+                    b.Navigation("Sider");
                 });
 #pragma warning restore 612, 618
         }

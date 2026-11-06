@@ -1,5 +1,6 @@
 using Byggevaernet.Api.Data;
 using Byggevaernet.Api.Models;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Byggevaernet.Tests.Data;
@@ -24,5 +25,48 @@ public class ByggevaernetDbContextTests
         Assert.True(foreignKey.IsRequired);
         Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
         Assert.Equal(typeof(Bruger), foreignKey.PrincipalEntityType.ClrType);
+    }
+
+    [Fact]
+    public async Task ADR_0008_DokumentOgIndholdSlettesMedByggeprojektet()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<ByggevaernetDbContext>()
+            .UseSqlite(connection)
+            .Options;
+
+        await using var context = new ByggevaernetDbContext(options);
+        await context.Database.EnsureCreatedAsync();
+
+        var bruger = new Bruger { Id = Guid.NewGuid().ToString() };
+        var byggeprojekt = new Byggeprojekt
+        {
+            Id = Guid.NewGuid(),
+            Bruger = bruger
+        };
+        var dokument = new Dokument
+        {
+            Id = Guid.NewGuid(),
+            Navn = "kontrakt.pdf",
+            Byggeprojekt = byggeprojekt,
+            DokumentFil = new DokumentFil { Indhold = [1, 2, 3] },
+            Sider =
+            [
+                new Side { Sidenummer = 1, Tekst = "Dokumenttekst" }
+            ]
+        };
+
+        context.Add(dokument);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var gemtProjekt = await context.Byggeprojekter.SingleAsync();
+        context.Remove(gemtProjekt);
+        await context.SaveChangesAsync();
+
+        Assert.Empty(await context.Dokumenter.ToListAsync());
+        Assert.Empty(await context.DokumentFiler.ToListAsync());
+        Assert.Empty(await context.Sider.ToListAsync());
     }
 }

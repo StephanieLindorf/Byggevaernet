@@ -2,8 +2,8 @@
 
 ## 1. Datamodel og PDF-behandling
 
-- [ ] 1.1 Tilføj `Dokument`, `DokumentFil`, `Side`, `DokumentKategori` og `Analysegrundlag` med relationer og kaskadesletning i API'ets EF Core-model; opret migration og verificér relationerne med SQLite-integrationstest for ADR-0008.
-- [ ] 1.2 Tilføj PdfPig i API'et og implementér serverbaseret PDF-validering, sidetal og sidetekstudtræk samt klassifikation (`ForLang` over 15 sider, ellers `Scannet` ved gennemsnit under 20 ikke-blanke tegn pr. side, ellers `Analyserbar`); verificér med unit tests, der genererer PDF'er i testkoden, inkl. grænserne 15/16 sider og 19/20 tegn pr. side (US-2.1 kriterie 4, ADR-0002 og ADR-0010).
+- [x] 1.1 Tilføj `Dokument`, `DokumentFil`, `Side`, `DokumentKategori` og `Analysegrundlag` med relationer og kaskadesletning i API'ets EF Core-model; opret migration og verificér relationerne med SQLite-integrationstest for ADR-0008.
+- [x] 1.2 Tilføj PdfPig i API'et og implementér serverbaseret PDF-validering, sidetal og sidetekstudtræk samt klassifikation (`ForLang` over 15 sider, ellers `Scannet` ved gennemsnit under 20 ikke-blanke tegn pr. side, ellers `Analyserbar`); verificér med unit tests, der genererer PDF'er i testkoden, inkl. grænserne 15/16 sider og 19/20 tegn pr. side (US-2.1 kriterie 4, ADR-0002 og ADR-0010).
 
 ## 2. API og persistens
 

@@ -9,4 +9,6 @@ public class Byggeprojekt
     public string BrugerId { get; set; } = null!;
 
     public Bruger Bruger { get; set; } = null!;
+
+    public ICollection<Dokument> Dokumenter { get; set; } = new List<Dokument>();
 }
