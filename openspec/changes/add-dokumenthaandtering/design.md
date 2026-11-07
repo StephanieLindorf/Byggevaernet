@@ -47,9 +47,29 @@ Tilføj dokumentlisten, uploadformularen, detaljevisningen og sletningsbekræfte
 
 **Alternativer:** Egen UI-komponent eller API-kald direkte fra klienten ville bryde henholdsvis ADR-0005 og ADR-0007.
 
+#### Filvælger
+
+Upload bruger Blazors indbyggede `InputFile` i stedet for en Radzen-komponent, så filen sendes gennem Refit som alle andre API-kald. `RadzenUpload` sender filen uden om Refit, og `RadzenFileInput` indlæser hele filen som base64 i browseren, hvilket for en fil på 20 MB er ca. 27 MB i hukommelsen. Valget er en bevidst og afgrænset undtagelse fra ADR-0005; `InputFile` er en framework-komponent, ikke en egenudviklet komponent. Klienten kontrollerer filens størrelse, før filen åbnes, og streamer den til API'et med uploadgrænsen som øvre grænse.
+
+#### Sider
+
+Dokumentlisten og uploadformularen ligger på `/dokumenter`, og detaljevisningen er en selvstændig side `/dokumenter/{id}`. Detaljesiden skal senere rumme start af analyse, analysestatus og fund (US-2.5 og Epic 4) og bygges derfor som side fra start frem for som dialog. Sletning sker fra en knap på hver række i listen. Analysegrundlaget vises i denne change kun som besked ved upload; visning i liste og detaljer hører til US-2.5.
+
+**Alternativer:** En dialog til detaljer ville være enklere nu, men skulle ombygges til en side, når analysen kommer.
+
+#### Formatering
+
+Klienten sættes fast til dansk (`da-DK`) ved opstart, og alle sprogdata indlæses, så formateringen ikke afhænger af browserens sprog. Datoer vises som `dd-MM-yyyy` uden klokkeslæt og omregnes fra UTC til lokal tid før visning. Filstørrelse vises med 1.024 som grundtal, svarende til uploadgrænsens definition. Kategoriernes danske visningsnavne, fx "Finansiering/Låneaftale", defineres ét sted i klienten, da visningstekst er brugerfladens ansvar.
+
+#### Navigation
+
+Klienten får en sidemenu i `MainLayout` med "Dashboard" og "Dokumenter", bygget med Radzens layout- og menukomponenter (ADR-0005). Menuen er nødvendig for at nå dokumentsiderne og hører derfor til denne change; en midlertidig løsning med links mellem siderne ville skulle fjernes igen, når menuen alligevel kom. Log ud flyttes fra Dashboard til bunden af menuen. Login og Opret konto bruger et separat layout uden menu, da brugeren ikke er logget ind. "Konto" fra den tidlige skitse udelades, indtil der findes en kontoside.
+
+**Alternativer:** Links mellem siderne ville holde changen mindre, men give midlertidig kode. En separat change til navigation ville give en renere opdeling, men kræve en ekstra propose/apply-runde for en ændring, der er en forudsætning for denne changes brugerflade.
+
 ### Teststrategi
 
-Brug unit tests til PdfPig-baseret sidetekstudtræk, sideantal og klassifikation ved grænserne 15/16 sider og 19/20 tegn pr. side. Brug integrationstests gennem `WebApplicationFactory` med SQLite i hukommelsen til upload, valideringsfejl, liste, sletning, kaskader og ejerskab. Generér hver test-PDF i selve testkoden med en lille testhjælper, både med udtrækbar tekst og uden udtrækbar tekst; tilføj ingen PDF-fixtures fra testsættet eller testfiler i projektet. Test dokumentliste- og metadataadfærd i klienten med de tilgængelige eksisterende testmønstre; der er aktuelt ikke et separat Blazor-komponenttestprojekt.
+Brug unit tests til PdfPig-baseret sidetekstudtræk, sideantal og klassifikation ved grænserne 15/16 sider og 19/20 tegn pr. side. Brug integrationstests gennem `WebApplicationFactory` med SQLite i hukommelsen til upload, valideringsfejl, liste, sletning, kaskader og ejerskab. Generér hver test-PDF i selve testkoden med en lille testhjælper, både med udtrækbar tekst og uden udtrækbar tekst; tilføj ingen PDF-fixtures fra testsættet eller testfiler i projektet. Testprojektet får en reference til klienten, så formateringen af filstørrelse og kategoriernes visningsnavne kan dækkes af unit tests. Sider, dialoger og upload-flow verificeres manuelt i task 4.2, da der ikke er et komponenttestprojekt, og bUnit ikke indføres i denne change. Tidszoneomregning dækkes af den manuelle test, da resultatet afhænger af maskinens tidszone.
 
 Testene må ikke kræve SQL Server eller LocalDB. Følg navngivningsreglerne med `US_…` for issue-kriterier og `ADR_0002_…`/`ADR_0008_…` for ADR-krav.
 
