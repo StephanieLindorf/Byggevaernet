@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Byggevaernet.Api\Byggevaernet.Api.csproj" />
+    <ProjectReference Include="..\..\src\Byggevaernet.Client\Byggevaernet.Client.csproj" />
     <ProjectReference Include="..\..\src\Byggevaernet.Shared\Byggevaernet.Shared.csproj" />
   </ItemGroup>
 

@@ -9,15 +9,13 @@ public sealed class DokumentService(
     ByggevaernetDbContext context,
     PdfDokumentBehandler pdfDokumentBehandler)
 {
-    public const long MaksimalFilstoerrelseBytes = 20_971_520;
-
     public async Task<UploadDokumentResultat> UploadAsync(
         string brugerId,
         IFormFile fil,
         DokumentKategori? kategori,
         CancellationToken cancellationToken)
     {
-        if (fil.Length > MaksimalFilstoerrelseBytes)
+        if (fil.Length > DokumentKonstanter.MaksimalFilstoerrelseBytes)
         {
             return UploadDokumentResultat.Fejlet(["Filen må højst være 20 MB."]);
         }

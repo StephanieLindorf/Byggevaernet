@@ -1,4 +1,73 @@
 ﻿<RadzenComponents />
 @inherits LayoutComponentBase
 
-@Body
+@inject IBrugerkontoApi BrugerkontoApi
+@inject NavigationManager Navigation
+@using System.Net
+@using Refit
+
+<RadzenLayout>
+    <RadzenSidebar Style="width: 250px; display: flex; flex-direction: column;">
+        <RadzenPanelMenu>
+            <RadzenPanelMenuItem Text="Dashboard" Path="/dashboard" Icon="dashboard" />
+            <RadzenPanelMenuItem Text="Dokumenter" Path="/dokumenter" Icon="description" />
+        </RadzenPanelMenu>
+        <div style="flex: 1;"></div>
+        @if (!string.IsNullOrWhiteSpace(Fejlbesked))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                @Fejlbesked
+            </RadzenAlert>
+        }
+        <RadzenButton Text="Log ud"
+                      Click="@LogUdAsync"
+                      Disabled="@ErLogUdIgang"
+                      IsBusy="@ErLogUdIgang"
+                      ButtonStyle="ButtonStyle.Light"
+                      Style="width: 100%;" />
+    </RadzenSidebar>
+    <RadzenBody Style="padding: 1rem;">
+        @Body
+    </RadzenBody>
+</RadzenLayout>
+
+@code {
+    private string? Fejlbesked { get; set; }
+
+    private bool ErLogUdIgang { get; set; }
+
+    private async Task LogUdAsync()
+    {
+        ErLogUdIgang = true;
+        Fejlbesked = null;
+
+        try
+        {
+            var response = await BrugerkontoApi.LogUdAsync();
+            if (response.IsSuccessStatusCode
+                || response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Fejlbesked = "Du kunne ikke logges ud. Prøv igen.";
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException)
+        {
+            Fejlbesked = "Du kunne ikke logges ud. Prøv igen.";
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbesked = "Du kunne ikke logges ud. Prøv igen.";
+        }
+        finally
+        {
+            ErLogUdIgang = false;
+        }
+    }
+}

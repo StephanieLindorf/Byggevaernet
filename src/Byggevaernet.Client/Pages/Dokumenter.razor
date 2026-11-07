@@ -1,0 +1,329 @@
+@page "/dokumenter"
+@inject IDokumentApi DokumentApi
+@inject NavigationManager Navigation
+@inject DialogService DialogService
+@using System.Net
+@using Byggevaernet.Shared.Dokumenter
+@using Refit
+
+<PageTitle>Dokumenter</PageTitle>
+
+<RadzenStack Gap="1rem" Style="max-width: 48rem; margin: 2rem auto;">
+    <RadzenText TextStyle="TextStyle.H1">Dokumenter</RadzenText>
+
+    <RadzenText TextStyle="TextStyle.H4">Upload et dokument</RadzenText>
+    <RadzenText>Vælg en PDF-fil. Dokumenttypen er valgfri.</RadzenText>
+    <InputFile OnChange="@VaelgFil" accept=".pdf,application/pdf" />
+
+    @if (ValgtFil is not null)
+    {
+        <RadzenText>Valgt fil: @ValgtFil.Name</RadzenText>
+    }
+
+    <RadzenFormField Text="Dokumenttype (valgfri)">
+        <ChildContent>
+            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                <RadzenDropDown TValue="DokumentKategori?"
+                                Data="@DokumentFormatering.Kategorier"
+                                TextProperty="Navn"
+                                ValueProperty="Vaerdi"
+                                @bind-Value="ValgtKategori"
+                                Placeholder="Vælg dokumenttype"
+                                Style="width: 100%;" />
+                <RadzenButton Text="Ryd valg"
+                              Click="@RydKategori"
+                              Disabled="@(ValgtKategori is null)"
+                              ButtonStyle="ButtonStyle.Light" />
+            </RadzenStack>
+        </ChildContent>
+    </RadzenFormField>
+
+    @if (Fejlbeskeder.Count > 0)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            @foreach (var fejlbesked in Fejlbeskeder)
+            {
+                <div>@fejlbesked</div>
+            }
+        </RadzenAlert>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Besked))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">
+            @Besked
+        </RadzenAlert>
+    }
+
+    <RadzenButton Text="Upload dokument"
+                  Click="@UploadAsync"
+                  Disabled="@(ErIgang || ValgtFil is null)"
+                  IsBusy="@ErIgang" />
+
+    @if (!string.IsNullOrWhiteSpace(ListeFejlbesked))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            @ListeFejlbesked
+        </RadzenAlert>
+    }
+
+    @if (ErHenterDokumenter)
+    {
+        <RadzenText>Henter dokumenter...</RadzenText>
+    }
+    else if (ErDokumentlisteHentet && Dokumentliste.Count == 0)
+    {
+        <RadzenText>Du har endnu ikke uploadet dokumenter.</RadzenText>
+    }
+    else if (Dokumentliste.Count > 0)
+    {
+        <RadzenDataGrid TItem="DokumentDto" Data="@Dokumentliste">
+            <Columns>
+                <RadzenDataGridColumn TItem="DokumentDto" Property="Navn" Title="Dokument" />
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Dokumenttype">
+                    <Template Context="dokument">
+                        @DokumentFormatering.HentVisningsnavn(dokument.Kategori)
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Filstørrelse">
+                    <Template Context="dokument">
+                        @DokumentFormatering.FormaterFilstoerrelse(dokument.Filstoerrelse)
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Uploadet">
+                    <Template Context="dokument">
+                        @DokumentFormatering.FormaterDato(dokument.Uploadet)
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger">
+                    <Template Context="dokument">
+                        <RadzenButton Text="Detaljer"
+                                      Click="@(() => VisDetaljer(dokument))"
+                                      ButtonStyle="ButtonStyle.Light" />
+                        <RadzenButton Text="Slet"
+                                      Click="@(() => SletAsync(dokument))"
+                                      ButtonStyle="ButtonStyle.Danger" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    }
+</RadzenStack>
+
+@code {
+    private IReadOnlyList<DokumentDto> Dokumentliste { get; set; } = [];
+
+    private string? ListeFejlbesked { get; set; }
+
+    private IBrowserFile? ValgtFil { get; set; }
+
+    private DokumentKategori? ValgtKategori { get; set; }
+
+    private IReadOnlyList<string> Fejlbeskeder { get; set; } = [];
+
+    private string? Besked { get; set; }
+
+    private bool ErIgang { get; set; }
+
+    private bool ErHenterDokumenter { get; set; }
+
+    private bool ErDokumentlisteHentet { get; set; }
+
+    protected override Task OnInitializedAsync() => HentDokumenterAsync();
+
+    private void VaelgFil(InputFileChangeEventArgs args)
+    {
+        ValgtFil = args.File;
+        Fejlbeskeder = [];
+        Besked = null;
+    }
+
+    private void RydKategori()
+    {
+        ValgtKategori = null;
+    }
+
+    private async Task UploadAsync()
+    {
+        if (ValgtFil is null)
+        {
+            return;
+        }
+
+        Fejlbeskeder = [];
+        Besked = null;
+
+        if (ValgtFil.Size > DokumentKonstanter.MaksimalFilstoerrelseBytes)
+        {
+            Fejlbeskeder = ["Filen må højst være 20 MB."];
+            return;
+        }
+
+        ErIgang = true;
+
+        try
+        {
+            await using var stream = ValgtFil.OpenReadStream(
+                DokumentKonstanter.MaksimalFilstoerrelseBytes);
+            var fil = new StreamPart(
+                stream,
+                ValgtFil.Name,
+                ValgtFil.ContentType,
+                "fil");
+
+            var response = ValgtKategori is DokumentKategori kategori
+                ? await DokumentApi.UploadMedKategoriAsync(fil, kategori.ToString())
+                : await DokumentApi.UploadUdenKategoriAsync(fil);
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Fejlbeskeder = DokumentApiFejl.HentFejlbeskeder(
+                    response.Error as ApiException,
+                    "Dokumentet kunne ikke uploades. Prøv igen.");
+                return;
+            }
+
+            var dokument = response.Content?.Dokument;
+            if (dokument is null)
+            {
+                Fejlbeskeder = ["Dokumentet kunne ikke uploades. Prøv igen."];
+                return;
+            }
+
+            Besked = dokument.Analysegrundlag switch
+            {
+                Analysegrundlag.ForLang =>
+                    "Dokumentet er gemt, men kan ikke analyseres, fordi det har mere end 15 sider.",
+                Analysegrundlag.Scannet =>
+                    "Dokumentet er gemt, men kan ikke analyseres, fordi det er scannet.",
+                _ => "Dokumentet er gemt."
+            };
+            ValgtFil = null;
+            ValgtKategori = null;
+            await HentDokumenterAsync();
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException exception)
+        {
+            Fejlbeskeder = DokumentApiFejl.HentFejlbeskeder(
+                exception,
+                "Dokumentet kunne ikke uploades. Prøv igen.");
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbeskeder = ["Dokumentet kunne ikke uploades. Prøv igen."];
+        }
+        finally
+        {
+            ErIgang = false;
+        }
+    }
+
+    private async Task HentDokumenterAsync()
+    {
+        ErHenterDokumenter = true;
+        ErDokumentlisteHentet = false;
+        Dokumentliste = [];
+        ListeFejlbesked = null;
+
+        try
+        {
+            var response = await DokumentApi.HentListeAsync();
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode || response.Content is null)
+            {
+                ListeFejlbesked = DokumentApiFejl.HentFejlbeskeder(
+                    response.Error as ApiException,
+                    "Dokumentlisten kunne ikke hentes. Prøv igen.")[0];
+                return;
+            }
+
+            Dokumentliste = response.Content.Dokumenter;
+            ErDokumentlisteHentet = true;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException exception)
+        {
+            ListeFejlbesked = DokumentApiFejl.HentFejlbeskeder(
+                exception,
+                "Dokumentlisten kunne ikke hentes. Prøv igen.")[0];
+        }
+        catch (HttpRequestException)
+        {
+            ListeFejlbesked = "Dokumentlisten kunne ikke hentes. Prøv igen.";
+        }
+        finally
+        {
+            ErHenterDokumenter = false;
+        }
+    }
+
+    private void VisDetaljer(DokumentDto dokument)
+    {
+        Navigation.NavigateTo($"/dokumenter/{dokument.Id}");
+    }
+
+    private async Task SletAsync(DokumentDto dokument)
+    {
+        var bekraeftet = await DialogService.Confirm(
+            $"Vil du slette dokumentet \"{dokument.Navn}\"?",
+            "Bekræft sletning",
+            new ConfirmOptions
+            {
+                OkButtonText = "Slet",
+                CancelButtonText = "Annuller"
+            });
+        if (bekraeftet != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var response = await DokumentApi.SletAsync(dokument.Id);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                ListeFejlbesked = "Dokumentet kunne ikke slettes. Prøv igen.";
+                return;
+            }
+
+            ListeFejlbesked = null;
+            await HentDokumenterAsync();
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException)
+        {
+            ListeFejlbesked = "Dokumentet kunne ikke slettes. Prøv igen.";
+        }
+        catch (HttpRequestException)
+        {
+            ListeFejlbesked = "Dokumentet kunne ikke slettes. Prøv igen.";
+        }
+    }
+}
