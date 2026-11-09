@@ -22,6 +22,32 @@ namespace Byggevaernet.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Byggevaernet.Api.Models.Analyse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Fejlbesked")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("Oprettet")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DokumentId")
+                        .IsUnique();
+
+                    b.ToTable("Analyser");
+                });
+
             modelBuilder.Entity("Byggevaernet.Api.Models.Bruger", b =>
                 {
                     b.Property<string>("Id")
@@ -314,6 +340,17 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Byggevaernet.Api.Models.Analyse", b =>
+                {
+                    b.HasOne("Byggevaernet.Api.Models.Dokument", "Dokument")
+                        .WithOne("Analyse")
+                        .HasForeignKey("Byggevaernet.Api.Models.Analyse", "DokumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dokument");
+                });
+
             modelBuilder.Entity("Byggevaernet.Api.Models.Byggeprojekt", b =>
                 {
                     b.HasOne("Byggevaernet.Api.Models.Bruger", "Bruger")
@@ -422,6 +459,8 @@ namespace Byggevaernet.Api.Migrations
 
             modelBuilder.Entity("Byggevaernet.Api.Models.Dokument", b =>
                 {
+                    b.Navigation("Analyse");
+
                     b.Navigation("DokumentFil")
                         .IsRequired();
 

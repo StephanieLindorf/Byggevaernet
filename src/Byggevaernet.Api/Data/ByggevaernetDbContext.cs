@@ -15,6 +15,8 @@ public class ByggevaernetDbContext(DbContextOptions<ByggevaernetDbContext> optio
 
     public DbSet<Side> Sider => Set<Side>();
 
+    public DbSet<Analyse> Analyser => Set<Analyse>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -66,6 +68,17 @@ public class ByggevaernetDbContext(DbContextOptions<ByggevaernetDbContext> optio
             entity.HasKey(side => side.Id);
             entity.HasIndex(side => new { side.DokumentId, side.Sidenummer })
                 .IsUnique();
+        });
+
+        builder.Entity<Analyse>(entity =>
+        {
+            entity.HasKey(analyse => analyse.Id);
+
+            entity.HasOne(analyse => analyse.Dokument)
+                .WithOne(dokument => dokument.Analyse)
+                .HasForeignKey<Analyse>(analyse => analyse.DokumentId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -25,4 +25,6 @@ public class Dokument
     public DokumentFil DokumentFil { get; set; } = null!;
 
     public ICollection<Side> Sider { get; set; } = new List<Side>();
+
+    public Analyse? Analyse { get; set; }
 }

@@ -2,8 +2,8 @@
 
 ## 1. Analysemodel og lagring
 
-- [ ] 1.1 Tilføj `Analyse` og den delte statusenum samt relationen med højst én analyse pr. `Dokument` (US-2.5 kriterie 1, 4, 5, 6, 7 og 9); verificér relation, statusværdier og kaskadesletning med databasetests.
-- [ ] 1.2 Opret EF Core-migrationen for Analyse (US-2.5 kriterie 1); verificér med Release-build og `dotnet ef database update --project src\Byggevaernet.Api --startup-project src\Byggevaernet.Api` mod den lokale SQL Server, ikke SQLite-testdatabasen.
+- [x] 1.1 Tilføj `Analyse` og den delte statusenum samt relationen med højst én analyse pr. `Dokument` (US-2.5 kriterie 1, 4, 5, 6, 7 og 9); verificér relation, statusværdier og kaskadesletning med databasetests.
+- [x] 1.2 Opret EF Core-migrationen for Analyse (US-2.5 kriterie 1); verificér med Release-build og `dotnet ef database update --project src\Byggevaernet.Api --startup-project src\Byggevaernet.Api` mod den lokale SQL Server, ikke SQLite-testdatabasen.
 
 ## 2. Kø, analysator og genoprettelse
 
