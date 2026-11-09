@@ -1,0 +1,104 @@
+@page "/dokumenter/{Id:guid}"
+@inject IDokumentApi DokumentApi
+@inject NavigationManager Navigation
+@using System.Net
+@using Byggevaernet.Shared.Dokumenter
+@using Refit
+
+<PageTitle>Dokumentdetaljer</PageTitle>
+
+<RadzenStack Gap="1rem" Style="max-width: 48rem; margin: 2rem auto;">
+    <RadzenText TextStyle="TextStyle.H1">Dokumentdetaljer</RadzenText>
+
+    @if (ErIgang)
+    {
+        <RadzenText>Henter dokumentet...</RadzenText>
+    }
+    else if (Dokument is not null)
+    {
+        <RadzenText TextStyle="TextStyle.H4">@Dokument.Navn</RadzenText>
+        <RadzenText><strong>Uploaddato:</strong> @DokumentFormatering.FormaterDato(Dokument.Uploadet)</RadzenText>
+        <RadzenText><strong>Filstørrelse:</strong> @DokumentFormatering.FormaterFilstoerrelse(Dokument.Filstoerrelse)</RadzenText>
+        <RadzenText><strong>Dokumenttype:</strong> @DokumentFormatering.HentVisningsnavn(Dokument.Kategori)</RadzenText>
+    }
+    else if (!string.IsNullOrWhiteSpace(Fejlbesked))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            @Fejlbesked
+        </RadzenAlert>
+    }
+
+    @if (!ErIgang)
+    {
+        <RadzenButton Text="Tilbage til dokumenter"
+                      Click="@TilbageTilDokumenter"
+                      ButtonStyle="ButtonStyle.Light" />
+    }
+</RadzenStack>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private DokumentDto? Dokument { get; set; }
+
+    private string? Fejlbesked { get; set; }
+
+    private bool ErIgang { get; set; } = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        ErIgang = true;
+        Fejlbesked = null;
+        Dokument = null;
+
+        try
+        {
+            var response = await DokumentApi.HentDetaljerAsync(Id);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                Fejlbesked = "Dokumentet blev ikke fundet.";
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode || response.Content?.Dokument is null)
+            {
+                Fejlbesked = "Dokumentet kunne ikke hentes. Prøv igen.";
+                return;
+            }
+
+            Dokument = response.Content.Dokument;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            Fejlbesked = "Dokumentet blev ikke fundet.";
+        }
+        catch (ApiException)
+        {
+            Fejlbesked = "Dokumentet kunne ikke hentes. Prøv igen.";
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbesked = "Dokumentet kunne ikke hentes. Prøv igen.";
+        }
+        finally
+        {
+            ErIgang = false;
+        }
+    }
+
+    private void TilbageTilDokumenter()
+    {
+        Navigation.NavigateTo("/dokumenter");
+    }
+}

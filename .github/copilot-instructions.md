@@ -37,9 +37,18 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 ```
 
 - DTO'er placeres kun i `Byggevaernet.Shared`.
+- Enums, der bruges i DTO'er, ligger i `Byggevaernet.Shared` og deles af API'ets entiteter og DTO'erne.
 - Refit-interfaces ligger i `Byggevaernet.Client` og registreres med `AddRefitGeneratedClient`.
-- Fejlsvar fra API'et er 400 med en DTO med fejlbeskeder. Refit-interfaces bruger `ApiResponse<T>`
-  (eller `IApiResponse` uden indhold), og klienten læser fejlbeskeder fra `response.Error`.
+- Valideringsfejl i brugerens forespørgsel giver 400 med den fælles fejl-DTO `FejlResponse` med
+  danske fejlbeskeder. Svar-DTO'er ved succes indeholder kun data og intet flag, der gentager
+  statuskoden. De eksisterende `DokumentFejlResponse` og flagene i Brugerkontos svar-DTO'er
+  omlægges i en senere change.
+- Opslag på en ressource, der ikke findes eller tilhører en anden bruger, giver 404 med `NotFound()`
+  uden fejl-DTO.
+- Endpoints uden svarindhold (fx logout og sletning) svarer 204 No Content. Der laves ikke en
+  svar-DTO med en `bool`, der altid er `true`.
+- Refit-interfaces bruger `ApiResponse<T>` (eller `IApiResponse` uden indhold), og klienten læser
+  fejlbeskeder fra `response.Error`.
 - DTO'er, der bindes til formularer, er klasser med `get; set;`, så Radzen kan binde direkte til
   dem. Svar-DTO'er må være records.
 - Klienten refererer aldrig til `Byggevaernet.Api`, og EF Core-entiteter sendes aldrig til klienten.
@@ -54,6 +63,7 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
   `…Response` efter handlingen (fx `LogIndRequest`, `BrugerSessionResponse`). Typer, der indgår
   i en request eller response, fx elementer i en liste, navngives `…Dto` (fx `DokumentDto` i
   `DokumentlisteResponse`).
+- Databasetabeller får navn efter deres `DbSet` (flertal). Der bruges ikke `ToTable` med eksplicitte navne.
 - Al tekst i brugerfladen skrives på korrekt dansk med æ, ø og å.
 - Kommentarer skrives på dansk.
 - Øvrige navne følger Microsofts C#-konventioner.
@@ -70,7 +80,7 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 - **ADR-0004:** Ethvert AI-fund skal have sidetal og ordret citat. Backend kontrollerer, at citatet står på den angivne side, og markerer fundet som verificeret eller ikke verificeret.
 - **ADR-0006:** AI-funktionalitet og deterministisk kode implementeres i separate changes.
 - **ADR-0007:** Klienten kalder aldrig sprogmodellen direkte.
-- **ADR-0008:** PDF-filer gemmes i SQL Server. Filindhold ligger i `DokumentFil`, tekst pr. side i `DokumentSide`. Relationerne fra `Bruger` og ned er sat op med kaskadesletning.
+- **ADR-0008:** PDF-filer gemmes i SQL Server. Filindhold ligger i `DokumentFil`, tekst pr. side i `Side`. Relationerne fra `Bruger` og ned er sat op med kaskadesletning.
 - **ADR-0009:** Kontekstvinduet sættes eksplicit i hvert kald til Ollama. Er dokumentet for langt, afvises analysen; tekst må aldrig afkortes uden brugerens viden. Svaret valideres mod `prompts/dokumentanalyse.schema.json`.
 - **ADR-0010:** Sprogmodellen er qwen3.5:4b med num_ctx 16384, temperature 0 og think false. Dokumenter over 15 sider markeres som for lange til analyse. Filer over 20 MB afvises ved upload.
 - **ADR-0011:** Analyser lægges i en kø og afvikles én ad gangen af en baggrundstjeneste med eget scope. Statusforløbet er Afventer, I gang, Færdig eller Fejlet. Ved opstart sættes analyser med status I gang til Fejlet, og analyser med status Afventer lægges i køen igen.
@@ -96,5 +106,7 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
   eller en regel i denne fil, navngives `<Enhed>_<ForventetAdfaerd>` uden præfiks, hvor enheden
   er den handling eller metode, der testes (fx `LogUd_KraeverLogin`). Manglende `US_`- eller
   `ADR_`-præfiks betyder, at testen ikke indgår i sporbarheden til krav.
+- Eksisterende tests fra tidligere changes må ikke ændres eller omdøbes; nye krav dækkes af nye
+  tests.
 - Kald til Ollama erstattes af en fake i unit tests. Sprogmodellens kvalitet evalueres separat mod
   testsættet, ikke i unit tests.

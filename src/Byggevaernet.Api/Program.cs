@@ -24,6 +24,8 @@ builder.Services
     .AddErrorDescriber<DanskIdentityErrorDescriber>();
 
 builder.Services.AddScoped<BrugerkontoService>();
+builder.Services.AddSingleton<PdfDokumentBehandler>();
+builder.Services.AddScoped<DokumentService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

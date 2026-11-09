@@ -9,6 +9,12 @@ public class ByggevaernetDbContext(DbContextOptions<ByggevaernetDbContext> optio
 {
     public DbSet<Byggeprojekt> Byggeprojekter => Set<Byggeprojekt>();
 
+    public DbSet<Dokument> Dokumenter => Set<Dokument>();
+
+    public DbSet<DokumentFil> DokumentFiler => Set<DokumentFil>();
+
+    public DbSet<Side> Sider => Set<Side>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -22,6 +28,44 @@ public class ByggevaernetDbContext(DbContextOptions<ByggevaernetDbContext> optio
                 .HasForeignKey<Byggeprojekt>(byggeprojekt => byggeprojekt.BrugerId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Dokument>(entity =>
+        {
+            entity.HasKey(dokument => dokument.Id);
+
+            entity.Property(dokument => dokument.Navn)
+                .IsRequired();
+
+            entity.HasOne(dokument => dokument.Byggeprojekt)
+                .WithMany(byggeprojekt => byggeprojekt.Dokumenter)
+                .HasForeignKey(dokument => dokument.ByggeprojektId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(dokument => dokument.DokumentFil)
+                .WithOne(dokumentFil => dokumentFil.Dokument)
+                .HasForeignKey<DokumentFil>(dokumentFil => dokumentFil.DokumentId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(dokument => dokument.Sider)
+                .WithOne(side => side.Dokument)
+                .HasForeignKey(side => side.DokumentId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DokumentFil>(entity =>
+        {
+            entity.HasKey(dokumentFil => dokumentFil.DokumentId);
+        });
+
+        builder.Entity<Side>(entity =>
+        {
+            entity.HasKey(side => side.Id);
+            entity.HasIndex(side => new { side.DokumentId, side.Sidenummer })
+                .IsUnique();
         });
     }
 }

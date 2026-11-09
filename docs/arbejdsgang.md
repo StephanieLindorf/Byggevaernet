@@ -93,6 +93,15 @@ dotnet list Byggevaernet.slnx package --vulnerable --include-transitive
 
 Kommandoerne svarer til CI, så fejl fanges lokalt før PR.
 
+Før den manuelle test:
+
+```text
+dotnet ef database update --project src/Byggevaernet.Api
+```
+
+- [ ] Nye migrationer er kørt mod den lokale SQL Server (API'et kører ikke migrationer ved opstart)
+- [ ] Browseren er genindlæst uden cache (F12 → Network → Disable cache, Ctrl+Shift+R), så gamle Blazor-filer ikke bruges
+- [ ] Browserens automatiske oversættelse er slået fra, da den ændrer tekst, tal og filnavne
 - [ ] Hvert acceptkriterie er afprøvet manuelt i browseren
 - [ ] Testnavne følger `US_x_x_KriterieN_…`
 - [ ] Jeg kan forklare den genererede kode
