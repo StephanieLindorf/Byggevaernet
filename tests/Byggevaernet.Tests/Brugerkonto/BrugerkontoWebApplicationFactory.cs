@@ -1,4 +1,6 @@
 using Byggevaernet.Api.Data;
+using Byggevaernet.Api.Services;
+using Byggevaernet.Tests.Analyser;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -14,12 +16,28 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
 {
     private readonly SqliteConnection connection = new("Data Source=:memory:");
     private readonly SaveChangesInterceptor? saveChangesInterceptor;
+    private readonly Action<ByggevaernetDbContext>? initialiserDatabase;
 
-    public BrugerkontoWebApplicationFactory(SaveChangesInterceptor? saveChangesInterceptor = null)
+    public BrugerkontoWebApplicationFactory(
+        SaveChangesInterceptor? saveChangesInterceptor = null,
+        Action<ByggevaernetDbContext>? initialiserDatabase = null,
+        FakeDokumentAnalysator? analysator = null)
     {
         this.saveChangesInterceptor = saveChangesInterceptor;
+        this.initialiserDatabase = initialiserDatabase;
+        Analysator = analysator ?? new FakeDokumentAnalysator();
         connection.Open();
+
+        var options = new DbContextOptionsBuilder<ByggevaernetDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        using var context = new ByggevaernetDbContext(options);
+        context.Database.EnsureCreated();
+        this.initialiserDatabase?.Invoke(context);
+        context.SaveChanges();
     }
+
+    public FakeDokumentAnalysator Analysator { get; }
 
     public async Task EnsureDatabaseCreatedAsync()
     {
@@ -44,6 +62,8 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
                     options.AddInterceptors(saveChangesInterceptor);
                 }
             });
+
+            services.AddSingleton<IDokumentAnalysator>(Analysator);
         });
     }
 

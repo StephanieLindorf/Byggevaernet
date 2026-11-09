@@ -7,10 +7,10 @@
 
 ## 2. Kø, analysator og genoprettelse
 
-- [ ] 2.1 Definér analysatorgrænsefladen, registrér simuleringen kun i `Development`, og placér fake'en i testprojektet, hvor testopsætningen registrerer den (US-2.5 kriterie 1 og 3); verificér, at den simulerede analysator ikke registreres i `Testing`.
-- [ ] 2.2 Implementér oprettelse og sekventiel afvikling af analyser fra køen i separat scope pr. analyse (US-2.5 kriterie 1 og 5); brug en fake, der holdes tilbage, indtil testen slipper den, og verificér uden faste ventetider, at den første analyse er `IGang`, mens den næste står som `Afventer`, hvorefter begge afvikles i rækkefølge.
-- [ ] 2.3 Implementér statusopdatering til `IGang`, `Faerdig` eller `Fejlet` samt gemning af en forståelig fejlbesked ved generel fejl (US-2.5 kriterie 3); verificér med unit tests, at fejl kan startes igen uden bekræftelseskrav.
-- [ ] 2.4 Implementér opstartsgenoprettelse, der før API'et modtager requests sætter `IGang` til `Fejlet` med ADR-0011's præcise besked og lægger `Afventer` tilbage i køen i oprettelsesrækkefølge (US-2.5 kriterie 4 og 6); verificér med integrationstest af genstart, status og rækkefølge.
+- [x] 2.1 Definér analysatorgrænsefladen, registrér simuleringen kun i `Development`, og placér fake'en i testprojektet, hvor testopsætningen registrerer den (US-2.5 kriterie 1 og 3); verificér, at den simulerede analysator ikke registreres i `Testing`.
+- [x] 2.2 Implementér oprettelse og sekventiel afvikling af analyser fra køen i separat scope pr. analyse (US-2.5 kriterie 1 og 5); brug en fake, der holdes tilbage, indtil testen slipper den, og verificér uden faste ventetider, at den første analyse er `IGang`, mens den næste står som `Afventer`, hvorefter begge afvikles i rækkefølge.
+- [x] 2.3 Implementér statusopdatering til `IGang`, `Faerdig` eller `Fejlet` samt gemning af en forståelig fejlbesked ved generel fejl (US-2.5 kriterie 3); verificér med unit tests, at fejl kan startes igen uden bekræftelseskrav.
+- [x] 2.4 Implementér opstartsgenoprettelse, der før API'et modtager requests sætter `IGang` til `Fejlet` med ADR-0011's præcise besked og lægger `Afventer` tilbage i køen i oprettelsesrækkefølge (US-2.5 kriterie 4 og 6); verificér med integrationstest af genstart, status og rækkefølge.
 
 ## 3. API og dokumentdetaljeside
 
