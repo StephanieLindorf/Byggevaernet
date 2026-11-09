@@ -22,5 +22,5 @@
 
 ## 4. Samlet verifikation
 
-- [ ] 4.1 Kør `dotnet build Byggevaernet.slnx --configuration Release -warnaserror` og `dotnet test`; verificér at løsningen bygger uden advarsler, og at alle tests består uden SQL Server/LocalDB.
-- [ ] 4.2 Gennemfør de manuelle UI-flows mod alle inkluderede acceptkriterier: upload (gyldig, ikke-PDF, over 20 MB, over 15 sider, scannet, med og uden kategori), liste med og uden dokumenter, detaljevisning samt sletning med bekræftelse og annullering. Kontrollér desuden navigation via sidemenuen, at Login og Opret konto vises uden menu, og at log ud fra menuen virker. Krydses af af projektejer.
+- [x] 4.1 Kør `dotnet build Byggevaernet.slnx --configuration Release -warnaserror` og `dotnet test`; verificér at løsningen bygger uden advarsler, og at alle tests består uden SQL Server/LocalDB.
+- [x] 4.2 Gennemfør de manuelle UI-flows mod alle inkluderede acceptkriterier: upload (gyldig, ikke-PDF, over 20 MB, over 15 sider, scannet, med og uden kategori), liste med og uden dokumenter, detaljevisning samt sletning med bekræftelse og annullering. Kontrollér desuden navigation via sidemenuen, at Login og Opret konto vises uden menu, og at log ud fra menuen virker. Krydses af af projektejer.

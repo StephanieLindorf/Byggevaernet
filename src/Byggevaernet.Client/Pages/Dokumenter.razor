@@ -8,12 +8,19 @@
 
 <PageTitle>Dokumenter</PageTitle>
 
-<RadzenStack Gap="1rem" Style="max-width: 48rem; margin: 2rem auto;">
+<RadzenStack Gap="1rem" Style="max-width: 80rem; margin: 2rem auto;">
     <RadzenText TextStyle="TextStyle.H1">Dokumenter</RadzenText>
 
     <RadzenText TextStyle="TextStyle.H4">Upload et dokument</RadzenText>
     <RadzenText>Vælg en PDF-fil. Dokumenttypen er valgfri.</RadzenText>
-    <InputFile OnChange="@VaelgFil" accept=".pdf,application/pdf" />
+    <div style="position: relative; display: inline-flex;">
+        <RadzenButton Text="Vælg fil" ButtonStyle="ButtonStyle.Light" />
+        <InputFile @key="FilvaelgerNoegle"
+                   OnChange="@VaelgFil"
+                   accept=".pdf,application/pdf"
+                   aria-label="Vælg fil"
+                   style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;" />
+    </div>
 
     @if (ValgtFil is not null)
     {
@@ -22,18 +29,21 @@
 
     <RadzenFormField Text="Dokumenttype (valgfri)">
         <ChildContent>
-            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+            <RadzenStack Orientation="Orientation.Horizontal"
+                         AlignItems="AlignItems.Center"
+                         Gap="0.5rem">
                 <RadzenDropDown TValue="DokumentKategori?"
                                 Data="@DokumentFormatering.Kategorier"
                                 TextProperty="Navn"
                                 ValueProperty="Vaerdi"
                                 @bind-Value="ValgtKategori"
                                 Placeholder="Vælg dokumenttype"
-                                Style="width: 100%;" />
+                                Style="width: 100%; min-width: 0;" />
                 <RadzenButton Text="Ryd valg"
                               Click="@RydKategori"
                               Disabled="@(ValgtKategori is null)"
-                              ButtonStyle="ButtonStyle.Light" />
+                              ButtonStyle="ButtonStyle.Light"
+                              Style="white-space: nowrap; flex-shrink: 0;" />
             </RadzenStack>
         </ChildContent>
     </RadzenFormField>
@@ -77,32 +87,44 @@
     }
     else if (Dokumentliste.Count > 0)
     {
-        <RadzenDataGrid TItem="DokumentDto" Data="@Dokumentliste">
+        <RadzenDataGrid TItem="DokumentDto" Data="@Dokumentliste" Style="width: 100%;">
             <Columns>
-                <RadzenDataGridColumn TItem="DokumentDto" Property="Navn" Title="Dokument" />
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Dokumenttype">
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Dokument" Width="22rem">
                     <Template Context="dokument">
-                        @DokumentFormatering.HentVisningsnavn(dokument.Kategori)
+                        <div style="white-space: normal; overflow-wrap: anywhere;">
+                            @dokument.Navn
+                        </div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Filstørrelse">
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Dokumenttype" Width="14rem">
+                    <Template Context="dokument">
+                        <div style="white-space: normal; overflow-wrap: anywhere;">
+                            @DokumentFormatering.HentVisningsnavn(dokument.Kategori)
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Filstørrelse" Width="7rem">
                     <Template Context="dokument">
                         @DokumentFormatering.FormaterFilstoerrelse(dokument.Filstoerrelse)
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Uploadet">
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Uploadet" Width="9rem">
                     <Template Context="dokument">
                         @DokumentFormatering.FormaterDato(dokument.Uploadet)
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger">
+                <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger" Width="12rem">
                     <Template Context="dokument">
-                        <RadzenButton Text="Detaljer"
-                                      Click="@(() => VisDetaljer(dokument))"
-                                      ButtonStyle="ButtonStyle.Light" />
-                        <RadzenButton Text="Slet"
-                                      Click="@(() => SletAsync(dokument))"
-                                      ButtonStyle="ButtonStyle.Danger" />
+                        <div style="display: flex; flex-wrap: nowrap; gap: 0.5rem;">
+                            <RadzenButton Text="Detaljer"
+                                          Click="@(() => VisDetaljer(dokument))"
+                                          ButtonStyle="ButtonStyle.Light"
+                                          Style="white-space: nowrap;" />
+                            <RadzenButton Text="Slet"
+                                          Click="@(() => SletAsync(dokument))"
+                                          ButtonStyle="ButtonStyle.Danger"
+                                          Style="white-space: nowrap;" />
+                        </div>
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -116,6 +138,8 @@
     private string? ListeFejlbesked { get; set; }
 
     private IBrowserFile? ValgtFil { get; set; }
+
+    private int FilvaelgerNoegle { get; set; }
 
     private DokumentKategori? ValgtKategori { get; set; }
 
@@ -205,6 +229,7 @@
                 _ => "Dokumentet er gemt."
             };
             ValgtFil = null;
+            FilvaelgerNoegle++;
             ValgtKategori = null;
             await HentDokumenterAsync();
         }
