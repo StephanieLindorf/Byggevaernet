@@ -36,3 +36,6 @@ Eksempel for EPIC 4:
 **Negative / accepterede risici**
 - Flere changes og afhængigheder skal holdes ajour.
 - Opdelingen kræver skøn, når en user story indeholder både AI- og deterministisk funktionalitet.
+
+## Note (2026-11-09)
+Eksemplet for EPIC 4 er justeret i praksis: Da ét kald finder både frister og økonomiske forhold (ADR-0001), og prompten skal låses én gang før evalueringen mod testsættet, samles US-4.1, US-5.1 og AI-delen af US-2.5 i `add-dokumentanalyse`. Den deterministiske del af US-2.5 (kø og status, ADR-0011) placeres forud i `add-analysekoe`. Princippet i beslutningen er uændret.
