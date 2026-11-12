@@ -1,6 +1,8 @@
 @page "/dokumenter/{Id:guid}"
+@implements IAsyncDisposable
 @inject IDokumentApi DokumentApi
 @inject NavigationManager Navigation
+@inject DialogService DialogService
 @using System.Net
 @using Byggevaernet.Shared.Dokumenter
 @using Refit
@@ -20,6 +22,38 @@
         <RadzenText><strong>Uploaddato:</strong> @DokumentFormatering.FormaterDato(Dokument.Uploadet)</RadzenText>
         <RadzenText><strong>Filstørrelse:</strong> @DokumentFormatering.FormaterFilstoerrelse(Dokument.Filstoerrelse)</RadzenText>
         <RadzenText><strong>Dokumenttype:</strong> @DokumentFormatering.HentVisningsnavn(Dokument.Kategori)</RadzenText>
+
+        @if (Dokument.Analysegrundlag is Analysegrundlag.Scannet or Analysegrundlag.ForLang)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                Dokumentet @DokumentFormatering.HentBeskedOmIkkeAnalyserbart(Dokument.Analysegrundlag)
+            </RadzenAlert>
+        }
+
+        @if (Analyse?.Status is AnalyseStatus status)
+        {
+            <RadzenText>
+                <strong>Analysestatus:</strong> @DokumentFormatering.HentVisningsnavn(status)
+            </RadzenText>
+            @if (!string.IsNullOrWhiteSpace(Analyse.Fejlbesked))
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                    @Analyse.Fejlbesked
+                </RadzenAlert>
+            }
+        }
+
+        @if (!string.IsNullOrWhiteSpace(AnalyseFejlbesked))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                @AnalyseFejlbesked
+            </RadzenAlert>
+        }
+
+        <RadzenButton Text="Start analyse"
+                      Click="@StartAnalyseAsync"
+                      Disabled="@(!KanStarteAnalyse || StarterAnalyse)"
+                      IsBusy="@StarterAnalyse" />
     }
     else if (!string.IsNullOrWhiteSpace(Fejlbesked))
     {
@@ -42,15 +76,32 @@
 
     private DokumentDto? Dokument { get; set; }
 
+    private HentAnalyseStatusResponse? Analyse { get; set; }
+
     private string? Fejlbesked { get; set; }
+
+    private string? AnalyseFejlbesked { get; set; }
 
     private bool ErIgang { get; set; } = true;
 
+    private bool StarterAnalyse { get; set; }
+
+    private CancellationTokenSource? opdateringCancellation;
+
+    private Task? opdateringsopgave;
+
+    private bool KanStarteAnalyse =>
+        Dokument?.Analysegrundlag == Analysegrundlag.Analyserbar
+        && Analyse?.Status is not (AnalyseStatus.Afventer or AnalyseStatus.IGang);
+
     protected override async Task OnParametersSetAsync()
     {
+        await StopPollingAsync();
         ErIgang = true;
         Fejlbesked = null;
+        AnalyseFejlbesked = null;
         Dokument = null;
+        Analyse = null;
 
         try
         {
@@ -74,6 +125,10 @@
             }
 
             Dokument = response.Content.Dokument;
+            if (await HentAnalyseStatusAsync() && ErAnalyseAktiv)
+            {
+                StartPolling();
+            }
         }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
         {
@@ -97,8 +152,194 @@
         }
     }
 
+    private bool ErAnalyseAktiv =>
+        Analyse?.Status is AnalyseStatus.Afventer or AnalyseStatus.IGang;
+
+    private async Task<bool> HentAnalyseStatusAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await DokumentApi.HentAnalyseStatusAsync(Id, cancellationToken);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return false;
+            }
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                Dokument = null;
+                Fejlbesked = "Dokumentet blev ikke fundet.";
+                await InvokeAsync(StateHasChanged);
+                return false;
+            }
+
+            if (!response.IsSuccessStatusCode || response.Content is null)
+            {
+                AnalyseFejlbesked = DokumentApiFejl.HentFejlbeskeder(
+                    response.Error as ApiException,
+                    "Analysestatus kunne ikke hentes. Prøv igen.")[0];
+                await InvokeAsync(StateHasChanged);
+                return false;
+            }
+
+            Analyse = response.Content;
+            AnalyseFejlbesked = null;
+            await InvokeAsync(StateHasChanged);
+            return true;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+            return false;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            Dokument = null;
+            Fejlbesked = "Dokumentet blev ikke fundet.";
+            return false;
+        }
+        catch (ApiException)
+        {
+            AnalyseFejlbesked = "Analysestatus kunne ikke hentes. Prøv igen.";
+            await InvokeAsync(StateHasChanged);
+            return false;
+        }
+        catch (HttpRequestException)
+        {
+            AnalyseFejlbesked = "Analysestatus kunne ikke hentes. Prøv igen.";
+            await InvokeAsync(StateHasChanged);
+            return false;
+        }
+    }
+
+    private void StartPolling()
+    {
+        opdateringCancellation = new CancellationTokenSource();
+        opdateringsopgave = PollAsync(opdateringCancellation.Token);
+    }
+
+    private async Task PollAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                if (!await HentAnalyseStatusAsync(cancellationToken) || !ErAnalyseAktiv)
+                {
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private async Task StartAnalyseAsync()
+    {
+        if (!KanStarteAnalyse || Dokument is null)
+        {
+            return;
+        }
+
+        if (Analyse?.Status == AnalyseStatus.Faerdig)
+        {
+            var bekraeftet = await DialogService.Confirm(
+                "En ny analyse erstatter den eksisterende analyse. Vil du fortsætte?",
+                "Bekræft analyse",
+                new ConfirmOptions
+                {
+                    OkButtonText = "Start analyse",
+                    CancelButtonText = "Annuller"
+                });
+            if (bekraeftet != true)
+            {
+                return;
+            }
+        }
+
+        await StopPollingAsync();
+        StarterAnalyse = true;
+        AnalyseFejlbesked = null;
+
+        try
+        {
+            var response = await DokumentApi.StartAnalyseAsync(Id);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode || response.Content is null)
+            {
+                AnalyseFejlbesked = DokumentApiFejl.HentFejlbeskeder(
+                    response.Error as ApiException,
+                    "Analysen kunne ikke startes. Prøv igen.")[0];
+                return;
+            }
+
+            if (await HentAnalyseStatusAsync() && ErAnalyseAktiv)
+            {
+                StartPolling();
+            }
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException exception)
+        {
+            AnalyseFejlbesked = DokumentApiFejl.HentFejlbeskeder(
+                exception,
+                "Analysen kunne ikke startes. Prøv igen.")[0];
+        }
+        catch (HttpRequestException)
+        {
+            AnalyseFejlbesked = "Analysen kunne ikke startes. Prøv igen.";
+        }
+        finally
+        {
+            StarterAnalyse = false;
+        }
+    }
+
+    private async Task StopPollingAsync()
+    {
+        var cancellation = opdateringCancellation;
+        var task = opdateringsopgave;
+        opdateringCancellation = null;
+        opdateringsopgave = null;
+
+        if (cancellation is null)
+        {
+            return;
+        }
+
+        cancellation.Cancel();
+        if (task is not null)
+        {
+            try
+            {
+                await task;
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        cancellation.Dispose();
+    }
+
     private void TilbageTilDokumenter()
     {
         Navigation.NavigateTo("/dokumenter");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await StopPollingAsync();
     }
 }

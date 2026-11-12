@@ -42,4 +42,27 @@ public class DokumentFormateringTests
             ],
             visningsnavne);
     }
+
+    [Fact]
+    public void US_2_5_Kriterie1_ViserAlleAnalyseStatusserPaaDansk()
+    {
+        var visningsnavne = Enum.GetValues<AnalyseStatus>()
+            .Select(DokumentFormatering.HentVisningsnavn)
+            .ToArray();
+
+        Assert.Equal(["Afventer", "I gang", "Færdig", "Fejlet"], visningsnavne);
+    }
+
+    [Fact]
+    public void US_2_5_Kriterie8_FormatererAarsagTilIkkeAnalyserbartDokument()
+    {
+        Assert.Equal(
+            "kan ikke analyseres, fordi det har mere end 15 sider.",
+            DokumentFormatering.HentBeskedOmIkkeAnalyserbart(Analysegrundlag.ForLang));
+        Assert.Equal(
+            "kan ikke analyseres, fordi det er scannet.",
+            DokumentFormatering.HentBeskedOmIkkeAnalyserbart(Analysegrundlag.Scannet));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => DokumentFormatering.HentBeskedOmIkkeAnalyserbart(Analysegrundlag.Analyserbar));
+    }
 }

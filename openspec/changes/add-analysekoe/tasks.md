@@ -14,11 +14,11 @@
 
 ## 3. API og dokumentdetaljeside
 
-- [ ] 3.1 Tilføj brugerbeskyttede API-operationer til at starte en analyse og hente dens status (US-2.5 kriterie 1, 7 og 8); verificér med integrationstests, at egne dokumenter kan analyseres, aktive analyser afvises, ikke-analyserbare dokumenter afvises, og andre brugeres dokumenter ikke kan tilgås.
-- [ ] 3.2 Udvid Shared DTO'er, Refit-interface og `/dokumenter/{id}`, så status vises som "Afventer", "I gang", "Færdig" eller "Fejlet", fejlbesked vises, og status hentes periodisk indtil terminal status (US-2.5 kriterie 1, 3, 4 og 5); verificér klientens build og statusforløbet manuelt.
-- [ ] 3.3 Vis årsagen og deaktivér start for `Scannet` og `ForLang` på detaljesiden (US-2.5 kriterie 8); verificér begge analysegrundlag manuelt med dokumenter, der er uploadet via testmiljøet.
-- [ ] 3.4 Tilføj Radzen-bekræftelsesdialog ved erstatning af en `Faerdig` analyse (US-2.5 kriterie 9); verificér med integrationstest, at en bekræftet start erstatter den færdige analyse, og verificér manuelt i klienten, at annullering ikke starter en ny analyse og bevarer den eksisterende uændret.
-- [ ] 3.5 Gør genstart af en `Fejlet` analyse direkte mulig uden bekræftelsesdialog, og erstat den fejlede analyse ved genstart (US-2.5 kriterie 3); verificér med integrationstest, at en ny analyse oprettes uden bekræftelseskrav.
+- [x] 3.1 Tilføj brugerbeskyttede API-operationer til at starte en analyse og hente dens status (US-2.5 kriterie 1, 7 og 8); verificér med integrationstests, at egne dokumenter kan analyseres, aktive analyser afvises, ikke-analyserbare dokumenter afvises, og andre brugeres dokumenter ikke kan tilgås.
+- [x] 3.2 Udvid Shared DTO'er, Refit-interface og `/dokumenter/{id}`, så status vises som "Afventer", "I gang", "Færdig" eller "Fejlet", fejlbesked vises, og status hentes periodisk indtil terminal status (US-2.5 kriterie 1, 3, 4 og 5); verificér klientens build og statusforløbet manuelt.
+- [x] 3.3 Vis årsagen og deaktivér start for `Scannet` og `ForLang` på detaljesiden (US-2.5 kriterie 8); verificér begge analysegrundlag manuelt med dokumenter, der er uploadet via testmiljøet.
+- [x] 3.4 Tilføj Radzen-bekræftelsesdialog ved erstatning af en `Faerdig` analyse (US-2.5 kriterie 9); verificér med integrationstest, at en bekræftet start erstatter den færdige analyse, og verificér manuelt i klienten, at annullering ikke starter en ny analyse og bevarer den eksisterende uændret.
+- [x] 3.5 Gør genstart af en `Fejlet` analyse direkte mulig uden bekræftelsesdialog, og erstat den fejlede analyse ved genstart (US-2.5 kriterie 3); verificér med integrationstest, at en ny analyse oprettes uden bekræftelseskrav.
 
 ## 4. Samlet verifikation
 
