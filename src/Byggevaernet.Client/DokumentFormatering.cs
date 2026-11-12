@@ -27,9 +27,34 @@ public static class DokumentFormatering
         new(DokumentKategori.Andet, "Andet")
     ];
 
+    public static IReadOnlyList<AnalyseStatusVisning> AnalyseStatusser { get; } =
+    [
+        new(AnalyseStatus.Afventer, "Afventer"),
+        new(AnalyseStatus.IGang, "I gang"),
+        new(AnalyseStatus.Faerdig, "Færdig"),
+        new(AnalyseStatus.Fejlet, "Fejlet")
+    ];
+
     public static string HentVisningsnavn(DokumentKategori kategori) =>
         Kategorier.FirstOrDefault(visning => visning.Vaerdi == kategori)?.Navn
         ?? throw new ArgumentOutOfRangeException(nameof(kategori), kategori, null);
+
+    public static string HentVisningsnavn(AnalyseStatus status) =>
+        AnalyseStatusser.FirstOrDefault(visning => visning.Vaerdi == status)?.Navn
+        ?? throw new ArgumentOutOfRangeException(nameof(status), status, null);
+
+    public static string HentBeskedOmIkkeAnalyserbart(Analysegrundlag analysegrundlag) =>
+        analysegrundlag switch
+        {
+            Analysegrundlag.ForLang =>
+                "kan ikke analyseres, fordi det har mere end 15 sider.",
+            Analysegrundlag.Scannet =>
+                "kan ikke analyseres, fordi det er scannet.",
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(analysegrundlag),
+                analysegrundlag,
+                null)
+        };
 
     public static string FormaterFilstoerrelse(long bytes)
     {
@@ -54,3 +79,5 @@ public static class DokumentFormatering
 }
 
 public sealed record DokumentKategoriVisning(DokumentKategori Vaerdi, string Navn);
+
+public sealed record AnalyseStatusVisning(AnalyseStatus Vaerdi, string Navn);

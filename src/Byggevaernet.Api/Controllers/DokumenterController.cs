@@ -1,4 +1,5 @@
 using Byggevaernet.Api.Services;
+using Byggevaernet.Shared;
 using Byggevaernet.Shared.Dokumenter;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -75,6 +76,64 @@ public sealed class DokumenterController(DokumentService dokumentService) : Cont
         }
 
         return Ok(new HentDokumentDetaljerResponse(dokument));
+    }
+
+    [HttpPost("{dokumentId:guid}/analyse")]
+    [ProducesResponseType<StartAnalyseResponse>(StatusCodes.Status202Accepted)]
+    [ProducesResponseType<FejlResponse>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<StartAnalyseResponse>> StartAnalyseAsync(
+        Guid dokumentId,
+        CancellationToken cancellationToken)
+    {
+        var brugerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (brugerId is null)
+        {
+            return Unauthorized();
+        }
+
+        var resultat = await dokumentService.StartAnalyseAsync(
+            brugerId,
+            dokumentId,
+            cancellationToken);
+        if (!resultat.DokumentFindes)
+        {
+            return NotFound();
+        }
+
+        if (resultat.Fejlbesked is not null)
+        {
+            return BadRequest(new FejlResponse([resultat.Fejlbesked]));
+        }
+
+        return Accepted(
+            $"/api/dokumenter/{dokumentId}/analyse",
+            new StartAnalyseResponse(resultat.AnalyseId!.Value));
+    }
+
+    [HttpGet("{dokumentId:guid}/analyse")]
+    [ProducesResponseType<HentAnalyseStatusResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<HentAnalyseStatusResponse>> HentAnalyseStatusAsync(
+        Guid dokumentId,
+        CancellationToken cancellationToken)
+    {
+        var brugerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (brugerId is null)
+        {
+            return Unauthorized();
+        }
+
+        var resultat = await dokumentService.HentAnalyseStatusAsync(
+            brugerId,
+            dokumentId,
+            cancellationToken);
+        if (!resultat.DokumentFindes)
+        {
+            return NotFound();
+        }
+
+        return Ok(resultat.Status ?? new HentAnalyseStatusResponse(null, null));
     }
 
     [HttpDelete("{dokumentId:guid}")]

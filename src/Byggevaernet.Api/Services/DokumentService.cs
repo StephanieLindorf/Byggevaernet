@@ -2,12 +2,14 @@ using Byggevaernet.Api.Data;
 using Byggevaernet.Api.Models;
 using Byggevaernet.Shared.Dokumenter;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace Byggevaernet.Api.Services;
 
 public sealed class DokumentService(
     ByggevaernetDbContext context,
-    PdfDokumentBehandler pdfDokumentBehandler)
+    PdfDokumentBehandler pdfDokumentBehandler,
+    AnalyseKoe analyseKoe)
 {
     public async Task<UploadDokumentResultat> UploadAsync(
         string brugerId,
@@ -136,6 +138,133 @@ public sealed class DokumentService(
                 dokument.AntalSider,
                 dokument.Analysegrundlag))
             .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<StartAnalyseResultat> StartAnalyseAsync(
+        string brugerId,
+        Guid dokumentId,
+        CancellationToken cancellationToken)
+    {
+        Guid analyseId;
+        try
+        {
+            await using var transaktion = await context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
+                cancellationToken);
+
+            var byggeprojektId = await HentByggeprojektIdAsync(brugerId, cancellationToken);
+            if (byggeprojektId is null)
+            {
+                return StartAnalyseResultat.IkkeFundet;
+            }
+
+            var dokument = await context.Dokumenter
+                .Include(dokument => dokument.Analyse)
+                .SingleOrDefaultAsync(
+                    dokument =>
+                        dokument.ByggeprojektId == byggeprojektId.Value
+                        && dokument.Id == dokumentId,
+                    cancellationToken);
+            if (dokument is null)
+            {
+                return StartAnalyseResultat.IkkeFundet;
+            }
+
+            if (dokument.Analysegrundlag != Analysegrundlag.Analyserbar)
+            {
+                var fejlbesked = dokument.Analysegrundlag switch
+                {
+                    Analysegrundlag.ForLang =>
+                        "Dokumentet kan ikke analyseres, fordi det har mere end 15 sider.",
+                    Analysegrundlag.Scannet =>
+                        "Dokumentet kan ikke analyseres, fordi det er scannet.",
+                    _ => "Dokumentet kan ikke analyseres."
+                };
+                return StartAnalyseResultat.Fejlet(fejlbesked);
+            }
+
+            if (dokument.Analyse is { Status: AnalyseStatus.Afventer or AnalyseStatus.IGang })
+            {
+                return StartAnalyseResultat.Fejlet(
+                    "Dokumentet har allerede en analyse, der afventer eller er i gang.");
+            }
+
+            if (dokument.Analyse is not null)
+            {
+                context.Analyser.Remove(dokument.Analyse);
+                await context.SaveChangesAsync(cancellationToken);
+            }
+
+            var analyse = new Analyse
+            {
+                Id = Guid.NewGuid(),
+                DokumentId = dokument.Id,
+                Oprettet = DateTimeOffset.UtcNow,
+                Status = AnalyseStatus.Afventer
+            };
+            context.Analyser.Add(analyse);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaktion.CommitAsync(cancellationToken);
+            analyseId = analyse.Id;
+        }
+        catch (DbUpdateException)
+        {
+            context.ChangeTracker.Clear();
+            var byggeprojektId = await HentByggeprojektIdAsync(brugerId, cancellationToken);
+            if (byggeprojektId is null || !await context.Analyser.AnyAsync(
+                    analyse =>
+                        analyse.DokumentId == dokumentId
+                        && analyse.Dokument.ByggeprojektId == byggeprojektId.Value
+                        && (analyse.Status == AnalyseStatus.Afventer
+                            || analyse.Status == AnalyseStatus.IGang),
+                    cancellationToken))
+            {
+                throw;
+            }
+
+            return StartAnalyseResultat.Fejlet(
+                "Dokumentet har allerede en analyse, der afventer eller er i gang.");
+        }
+
+        analyseKoe.LaegIKoe(analyseId);
+        return StartAnalyseResultat.Startet(analyseId);
+    }
+
+    public async Task<(bool DokumentFindes, HentAnalyseStatusResponse? Status)>
+        HentAnalyseStatusAsync(
+            string brugerId,
+            Guid dokumentId,
+            CancellationToken cancellationToken)
+    {
+        var byggeprojektId = await HentByggeprojektIdAsync(brugerId, cancellationToken);
+        if (byggeprojektId is null)
+        {
+            return (false, null);
+        }
+
+        var dokument = await context.Dokumenter
+            .AsNoTracking()
+            .Where(dokument =>
+                dokument.ByggeprojektId == byggeprojektId.Value
+                && dokument.Id == dokumentId)
+            .Select(dokument => new
+            {
+                Status = dokument.Analyse == null
+                    ? (AnalyseStatus?)null
+                    : dokument.Analyse.Status,
+                Fejlbesked = dokument.Analyse == null
+                    ? null
+                    : dokument.Analyse.Fejlbesked
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (dokument is null)
+        {
+            return (false, null);
+        }
+
+        return (true, dokument.Status is null
+            ? null
+            : new HentAnalyseStatusResponse(dokument.Status.Value, dokument.Fejlbesked));
     }
 
     public async Task<bool> SletAsync(

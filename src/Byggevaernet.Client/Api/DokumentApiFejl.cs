@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Byggevaernet.Shared;
 using Byggevaernet.Shared.Dokumenter;
 using Refit;
 
@@ -20,7 +21,7 @@ public static class DokumentApiFejl
 
         try
         {
-            var fejlResponse = JsonSerializer.Deserialize<DokumentFejlResponse>(
+            var fejlResponse = JsonSerializer.Deserialize<FejlResponse>(
                 exception.Content,
                 JsonOptions);
             var fejlbeskeder = fejlResponse?.Fejlbeskeder?

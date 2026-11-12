@@ -220,14 +220,9 @@
                 return;
             }
 
-            Besked = dokument.Analysegrundlag switch
-            {
-                Analysegrundlag.ForLang =>
-                    "Dokumentet er gemt, men kan ikke analyseres, fordi det har mere end 15 sider.",
-                Analysegrundlag.Scannet =>
-                    "Dokumentet er gemt, men kan ikke analyseres, fordi det er scannet.",
-                _ => "Dokumentet er gemt."
-            };
+            Besked = dokument.Analysegrundlag is Analysegrundlag.Analyserbar
+                ? "Dokumentet er gemt."
+                : $"Dokumentet er gemt, men {DokumentFormatering.HentBeskedOmIkkeAnalyserbart(dokument.Analysegrundlag)}";
             ValgtFil = null;
             FilvaelgerNoegle++;
             ValgtKategori = null;
