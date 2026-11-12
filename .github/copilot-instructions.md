@@ -47,6 +47,10 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
   uden fejl-DTO.
 - Endpoints uden svarindhold (fx logout og sletning) svarer 204 No Content. Der laves ikke en
   svar-DTO med en `bool`, der altid er `true`.
+- Svar med 201 eller 202 bruger `Created(…)` eller `Accepted(…)` med en eksplicit adresse, ikke
+  `CreatedAtAction` eller `AcceptedAtAction` med `nameof(…Async)`. ASP.NET Core fjerner endelsen
+  `Async` fra handlingsnavne, så adressen ikke kan bygges, og svaret fejler, efter at handlingen
+  er udført.
 - Refit-interfaces bruger `ApiResponse<T>` (eller `IApiResponse` uden indhold), og klienten læser
   fejlbeskeder fra `response.Error`.
 - DTO'er, der bindes til formularer, er klasser med `get; set;`, så Radzen kan binde direkte til
@@ -65,6 +69,9 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
   `DokumentlisteResponse`).
 - Databasetabeller får navn efter deres `DbSet` (flertal). Der bruges ikke `ToTable` med eksplicitte navne.
 - Al tekst i brugerfladen skrives på korrekt dansk med æ, ø og å.
+- Mapper og navnerum navngives efter funktionsområdet (fx `Dokumenter`, `Analyser`, `Brugerkonto`)
+  og må ikke hedde det samme som en entitet. C# fortolker ellers entitetens navn som navnerummet
+  i andre filer, fx `new Analyse` som navnerummet `Analyse`.
 - Kommentarer skrives på dansk.
 - Øvrige navne følger Microsofts C#-konventioner.
 
