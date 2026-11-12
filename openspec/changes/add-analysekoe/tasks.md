@@ -22,5 +22,5 @@
 
 ## 4. Samlet verifikation
 
-- [ ] 4.1 Kør `dotnet build Byggevaernet.slnx --configuration Release -warnaserror`, `dotnet test` og `dotnet list Byggevaernet.slnx package --vulnerable --include-transitive`; verificér at Release-buildet er uden advarsler, alle tests består, og sårbarhedstjekket er gennemgået.
-- [ ] 4.2 Kør `dotnet ef database update --project src\Byggevaernet.Api --startup-project src\Byggevaernet.Api` mod den lokale SQL Server, og gennemfør de manuelle flows mod alle inkluderede acceptkriterier, herunder genstart af API'et under en analyse; krydses af af projektejer.
+- [x] 4.1 Kør `dotnet build Byggevaernet.slnx --configuration Release -warnaserror`, `dotnet test` og `dotnet list Byggevaernet.slnx package --vulnerable --include-transitive`; verificér at Release-buildet er uden advarsler, alle tests består, og sårbarhedstjekket er gennemgået.
+- [x] 4.2 Kør `dotnet ef database update --project src\Byggevaernet.Api --startup-project src\Byggevaernet.Api` mod den lokale SQL Server, og gennemfør de manuelle flows mod alle inkluderede acceptkriterier, herunder genstart af API'et under en analyse; krydses af af projektejer.
