@@ -1,0 +1,99 @@
+{
+  "dokument": "02_tilbud.pdf",
+  "annoteretAf": "Stephanie Lindorf",
+  "annoteret": "2026-11-13",
+  "fund": [
+    {
+      "id": "T1",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Køkkenelementer, hårde hvidevarer og el-installationer ud over stikkontakter og loftudtag er ikke omfattet af tilbuddet."
+    },
+    {
+      "id": "T2",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Den samlede pris for arbejdet er 487.500 kr. inkl. moms."
+    },
+    {
+      "id": "T3",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Prisen reguleres efter Danmarks Statistiks byggeomkostningsindeks for boliger, hvis arbejdet påbegyndes senere end tre måneder efter tilbuddets dato."
+    },
+    {
+      "id": "T4",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Ekstraarbejder, som bygherren ønsker under byggeriet, udføres som timearbejde og afregnes med 595 kr. pr. time inkl. moms med tillæg af materialer."
+    },
+    {
+      "id": "T5",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "En jordbundsundersøgelse er ikke indeholdt i prisen."
+    },
+    {
+      "id": "T6",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Viser det sig, at der skal funderes dybere end 1,2 meter, afregnes det ekstra arbejde særskilt."
+    },
+    {
+      "id": "T7",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Bortskaffelse af overskudsjord og eventuel forurenet jord er ikke indeholdt i prisen."
+    },
+    {
+      "id": "T8",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Gebyret for byggetilladelsen betales af bygherren."
+    },
+    {
+      "id": "T9",
+      "fundtype": "frist",
+      "side": 2,
+      "citat": "Forventet opstart er 15/3-2027.",
+      "fristtype": "absolut"
+    },
+    {
+      "id": "T10",
+      "fundtype": "frist",
+      "side": 2,
+      "citat": "Tilbygningen afleveres senest den 1. juni 2027, forudsat at byggetilladelsen foreligger inden opstart.",
+      "fristtype": "absolut"
+    },
+    {
+      "id": "T11",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Prisen betales i tre rater: 30 procent ved opstart, 40 procent når tilbygningen er lukket, og 30 procent ved aflevering."
+    },
+    {
+      "id": "T12",
+      "fundtype": "frist",
+      "side": 2,
+      "citat": "Tilbuddet er gældende til 31-01-2027.",
+      "fristtype": "absolut"
+    }
+  ],
+  "ikkeFund": [
+    {
+      "side": 1,
+      "citat": "Udarbejdet den 20. november 2026",
+      "begrundelse": "Datoen for, hvornår tilbuddet blev skrevet, ikke en frist."
+    },
+    {
+      "side": 1,
+      "citat": "en tilbygning på 24 m²",
+      "begrundelse": "Et mål, ikke en frist eller et økonomisk forhold."
+    },
+    {
+      "side": 2,
+      "citat": "Bygherren søger selv byggetilladelse hos kommunen.",
+      "begrundelse": "En opgave for husbyggeren uden frist; udgiften til gebyret er et selvstændigt fund (T8)."
+    }
+  ]
+}
