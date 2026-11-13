@@ -1,0 +1,61 @@
+{
+  "dokument": "02_laanetilbud.pdf",
+  "annoteretAf": "Stephanie Lindorf",
+  "annoteret": "2026-11-13",
+  "fund": [
+    {
+      "id": "L1",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Byggekreditten udgør 2.800.000 kr. og udbetales i takt med byggeriets fremdrift mod dokumentation i form af fakturaer fra jeres entreprenør."
+    },
+    {
+      "id": "L2",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Renten er variabel og udgør i dag 6,25 procent om året."
+    },
+    {
+      "id": "L3",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Ved etablering af byggekreditten betales en stiftelsesprovision på 0,5 procent af kreditbeløbet."
+    },
+    {
+      "id": "L4",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Ved hver udbetaling fra byggekreditten opkræves et gebyr på 250 kr."
+    },
+    {
+      "id": "L5",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Tinglysningsafgiften af pantebrevet betales af jer."
+    },
+    {
+      "id": "L6",
+      "fundtype": "frist",
+      "side": 2,
+      "citat": "Byggekreditten skal indfries med et realkreditlån senest 3 måneder efter, at ibrugtagningstilladelsen er udstedt.",
+      "fristtype": "relativ",
+      "haendelse": "ibrugtagningstilladelsen er udstedt",
+      "antal": 3,
+      "enhed": "maaneder"
+    },
+    {
+      "id": "L7",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Indfries kreditten ikke rettidigt, forhøjes renten med 2 procentpoint."
+    },
+    {
+      "id": "L8",
+      "fundtype": "frist",
+      "side": 2,
+      "citat": "Tilbuddet skal accepteres senest den 28. februar 2027.",
+      "fristtype": "absolut"
+    }
+  ],
+  "ikkeFund": []
+}
