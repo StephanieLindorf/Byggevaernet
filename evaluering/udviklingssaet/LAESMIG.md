@@ -11,7 +11,7 @@ Testsættet til evalueringen ligger adskilt på branchen `testsaet` (#59) og må
 | `01_aftale_badevaerelse` | 2 | 4 | 4 | Frister i hverdage, arbejdsdage og måneder før en hændelse; en dato med ugedag |
 | `02_laanetilbud` | 2 | 2 | 6 | Renter, provision og gebyrer i procent og kroner; en relativ frist i måneder efter en hændelse |
 
-For hvert dokument findes `.txt`, `.pdf` (lavet af `generer_pdf.py`) og `.forventet.json` med de forventede fund i samme format som testsættets facit.
+For hvert dokument findes `.txt`, `.pdf` (lavet af `generer_pdf.py`) og `.facit.json` med facit i samme format som testsættets.
 
 ## Tilblivelse
 
