@@ -2,5 +2,7 @@ namespace Byggevaernet.Api.Services;
 
 public interface IDokumentAnalysator
 {
-    Task AnalyserAsync(Guid analyseId, CancellationToken cancellationToken);
+    Task<DokumentAnalyseResultat> AnalyserAsync(
+        string dokumenttekst,
+        CancellationToken cancellationToken);
 }

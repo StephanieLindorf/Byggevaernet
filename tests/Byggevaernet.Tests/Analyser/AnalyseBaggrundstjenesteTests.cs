@@ -165,6 +165,7 @@ public class AnalyseBaggrundstjenesteTests
         {
             await context.Database.EnsureCreatedAsync();
         }
+        analysator.AngivDokumenttekstopslag(options);
 
         var koe = new AnalyseKoe();
         using var provider = new ServiceCollection()
@@ -239,7 +240,11 @@ public class AnalyseBaggrundstjenesteTests
             Id = Guid.NewGuid(),
             Navn = $"{analyseId}.pdf",
             Byggeprojekt = byggeprojekt,
-            DokumentFil = new DokumentFil { Indhold = [1, 2, 3] }
+            DokumentFil = new DokumentFil { Indhold = [1, 2, 3] },
+            Sider =
+            [
+                new Side { Sidenummer = 1, Tekst = $"Dokument {analyseId}" }
+            ]
         };
         dokument.Analyse = new Analyse
         {

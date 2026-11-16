@@ -17,6 +17,8 @@ public class ByggevaernetDbContext(DbContextOptions<ByggevaernetDbContext> optio
 
     public DbSet<Analyse> Analyser => Set<Analyse>();
 
+    public DbSet<Fund> Fund => Set<Fund>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -79,6 +81,33 @@ public class ByggevaernetDbContext(DbContextOptions<ByggevaernetDbContext> optio
                 .HasForeignKey<Analyse>(analyse => analyse.DokumentId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(analyse => analyse.Fund)
+                .WithOne(fund => fund.Analyse)
+                .HasForeignKey(fund => fund.AnalyseId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Fund>(entity =>
+        {
+            entity.HasKey(fund => fund.Id);
+
+            entity.Property(fund => fund.Beskrivelse)
+                .IsRequired();
+
+            entity.Property(fund => fund.Citat)
+                .IsRequired();
+
+            entity.HasOne(fund => fund.Side)
+                .WithMany()
+                .HasForeignKey(fund => fund.SideId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasDiscriminator<string>("Fundtype")
+                .HasValue<Frist>("Frist")
+                .HasValue<OekonomiskForhold>("OekonomiskForhold");
         });
     }
 }

@@ -8,7 +8,9 @@ public sealed class SimuleretDokumentAnalysator(IConfiguration configuration)
         ?? throw new InvalidOperationException(
             "Indstillingen 'Analyse:SimuleretVentetidSekunder' mangler.");
 
-    public Task AnalyserAsync(Guid analyseId, CancellationToken cancellationToken)
+    public async Task<DokumentAnalyseResultat> AnalyserAsync(
+        string dokumenttekst,
+        CancellationToken cancellationToken)
     {
         if (ventetidSekunder < 1)
         {
@@ -16,6 +18,7 @@ public sealed class SimuleretDokumentAnalysator(IConfiguration configuration)
                 "Indstillingen 'Analyse:SimuleretVentetidSekunder' skal være mindst 1.");
         }
 
-        return Task.Delay(TimeSpan.FromSeconds(ventetidSekunder), cancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(ventetidSekunder), cancellationToken);
+        return DokumentAnalyseResultat.Tomt;
     }
 }

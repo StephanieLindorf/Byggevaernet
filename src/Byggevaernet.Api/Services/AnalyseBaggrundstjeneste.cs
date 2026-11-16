@@ -82,6 +82,8 @@ public sealed class AnalyseBaggrundstjeneste(
         try
         {
             var analyse = await context.Analyser
+                .Include(analyse => analyse.Dokument)
+                .ThenInclude(dokument => dokument.Sider)
                 .SingleOrDefaultAsync(analyse => analyse.Id == analyseId, cancellationToken);
             if (analyse is null || analyse.Status != AnalyseStatus.Afventer)
             {
@@ -93,7 +95,10 @@ public sealed class AnalyseBaggrundstjeneste(
             await context.SaveChangesAsync(cancellationToken);
 
             var analysator = scope.ServiceProvider.GetRequiredService<IDokumentAnalysator>();
-            await analysator.AnalyserAsync(analyse.Id, cancellationToken);
+            var dokumenttekst = DokumentTekstBygger.Byg(
+                analyse.Dokument.Sider.Select(side =>
+                    new UdtrukketSide(side.Sidenummer, side.Tekst)));
+            _ = await analysator.AnalyserAsync(dokumenttekst, cancellationToken);
 
             cancellationToken.ThrowIfCancellationRequested();
             analyse.Status = AnalyseStatus.Faerdig;

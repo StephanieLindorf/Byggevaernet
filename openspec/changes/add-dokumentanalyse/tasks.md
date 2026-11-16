@@ -2,9 +2,9 @@
 
 ## 1. Fundmodel og analysekontrakt
 
-- [ ] 1.1 Opret API-entiteterne for `Fund`, `Frist` og `OekonomiskForhold`, relationerne til `Analyse` og `Side` samt migrationen; hold AI-fristen til fristtype, hændelse, antal og enhed uden datofelter, og verificér migrationen mod udviklingsdatabasen (US-4.1 kriterie 1–4, US-5.1 kriterie 1–2, ADR-0004).
-- [ ] 1.2 Ændr `IDokumentAnalysator`, så den modtager den samlede dokumenttekst og returnerer et typet analyseresultat; byg én fælles komponent til `[SIDE n]`-markører, som både baggrundstjenesten og evalueringsprogrammet bruger, og verificér med unit tests at begge bruger samme tekst og at ét komplet dokument sendes i ét kald (ADR-0001, US-4.1 kriterie 3–4).
-- [ ] 1.3 Implementér citatverifikation med ADR-0004-normalisering og mapping af analyseresultat til fund; verificér unit tests for korrekt side, verificeret/ikke-verificeret status og begge fundtyper (US-4.1 kriterie 5, US-5.1 kriterie 4, ADR-0004).
+- [x] 1.1 Opret API-entiteterne for `Fund`, `Frist` og `OekonomiskForhold`, relationerne til `Analyse` og `Side` samt migrationen; hold AI-fristen til fristtype, hændelse, antal og enhed uden datofelter, og verificér migrationen mod udviklingsdatabasen (US-4.1 kriterie 1–4, US-5.1 kriterie 1–2, ADR-0004).
+- [x] 1.2 Ændr `IDokumentAnalysator`, så den modtager den samlede dokumenttekst og returnerer et typet analyseresultat; byg én fælles komponent til `[SIDE n]`-markører, som både baggrundstjenesten og evalueringsprogrammet bruger, og verificér med unit tests at begge bruger samme tekst og at ét komplet dokument sendes i ét kald (ADR-0001, US-4.1 kriterie 3–4).
+- [x] 1.3 Implementér citatverifikation med ADR-0004-normalisering og mapping af analyseresultat til fund; verificér unit tests for korrekt side, verificeret/ikke-verificeret status og begge fundtyper (US-4.1 kriterie 5, US-5.1 kriterie 4, ADR-0004).
 
 ## 2. Ollama, skema og prompt
 
