@@ -30,6 +30,11 @@ public interface IDokumentApi
         Guid id,
         CancellationToken cancellationToken = default);
 
+    [Get("/api/dokumenter/{id}/analyse/fund")]
+    Task<ApiResponse<HentAnalyseFundResponse>> HentAnalyseFundAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
     [Delete("/api/dokumenter/{id}")]
     Task<IApiResponse> SletAsync(Guid id);
 }

@@ -18,7 +18,7 @@
     }
     else if (Dokument is not null)
     {
-        <RadzenText TextStyle="TextStyle.H4">@Dokument.Navn</RadzenText>
+        <RadzenText TextStyle="TextStyle.H4"><span translate="no">@Dokument.Navn</span></RadzenText>
         <RadzenText><strong>Uploaddato:</strong> @DokumentFormatering.FormaterDato(Dokument.Uploadet)</RadzenText>
         <RadzenText><strong>Filstørrelse:</strong> @DokumentFormatering.FormaterFilstoerrelse(Dokument.Filstoerrelse)</RadzenText>
         <RadzenText><strong>Dokumenttype:</strong> @DokumentFormatering.HentVisningsnavn(Dokument.Kategori)</RadzenText>
@@ -54,6 +54,64 @@
                       Click="@StartAnalyseAsync"
                       Disabled="@(!KanStarteAnalyse || StarterAnalyse)"
                       IsBusy="@StarterAnalyse" />
+
+        @if (AnalyseFund?.Frister is not null)
+        {
+            <RadzenText TextStyle="TextStyle.H5">Frister</RadzenText>
+            @if (AnalyseFund.Frister.Count == 0)
+            {
+                <RadzenText>Der blev ikke fundet nogen frister.</RadzenText>
+            }
+            else
+            {
+                <RadzenStack Gap="0.75rem">
+                    @foreach (var frist in AnalyseFund.Frister)
+                    {
+                        <RadzenStack Gap="0.25rem">
+                            <RadzenText><strong>@frist.Beskrivelse</strong></RadzenText>
+                            <RadzenText>@DokumentFormatering.FormaterFrist(frist)</RadzenText>
+                            <RadzenText>Side @frist.Sidenummer</RadzenText>
+                            <RadzenText>Citat: <span translate="no">@frist.Citat</span></RadzenText>
+                            @if (!frist.Verificeret)
+                            {
+                                <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                                    Kildehenvisningen kunne ikke bekræftes.
+                                </RadzenAlert>
+                            }
+                        </RadzenStack>
+                    }
+                </RadzenStack>
+            }
+        }
+
+        @if (AnalyseFund?.OekonomiskeForhold is not null)
+        {
+            <RadzenText TextStyle="TextStyle.H5">Økonomiske forhold</RadzenText>
+            @if (AnalyseFund.OekonomiskeForhold.Count == 0)
+            {
+                <RadzenText>Der blev ikke fundet nogen økonomiske forhold.</RadzenText>
+            }
+            else
+            {
+                <RadzenStack Gap="0.75rem">
+                    @foreach (var forhold in AnalyseFund.OekonomiskeForhold)
+                    {
+                        <RadzenStack Gap="0.25rem">
+                            <RadzenText><strong>@forhold.Beskrivelse</strong></RadzenText>
+                            <RadzenText><strong>AI-forklaring:</strong> @forhold.Forklaring</RadzenText>
+                            <RadzenText>Side @forhold.Sidenummer</RadzenText>
+                            <RadzenText>Citat: <span translate="no">@forhold.Citat</span></RadzenText>
+                            @if (!forhold.Verificeret)
+                            {
+                                <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                                    Kildehenvisningen kunne ikke bekræftes.
+                                </RadzenAlert>
+                            }
+                        </RadzenStack>
+                    }
+                </RadzenStack>
+            }
+        }
     }
     else if (!string.IsNullOrWhiteSpace(Fejlbesked))
     {
@@ -78,6 +136,8 @@
 
     private HentAnalyseStatusResponse? Analyse { get; set; }
 
+    private HentAnalyseFundResponse? AnalyseFund { get; set; }
+
     private string? Fejlbesked { get; set; }
 
     private string? AnalyseFejlbesked { get; set; }
@@ -100,6 +160,7 @@
         ErIgang = true;
         Fejlbesked = null;
         AnalyseFejlbesked = null;
+        AnalyseFund = null;
         Dokument = null;
         Analyse = null;
 
@@ -155,6 +216,63 @@
     private bool ErAnalyseAktiv =>
         Analyse?.Status is AnalyseStatus.Afventer or AnalyseStatus.IGang;
 
+    private async Task<bool> HentAnalyseFundAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await DokumentApi.HentAnalyseFundAsync(Id, cancellationToken);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return false;
+            }
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                Dokument = null;
+                Fejlbesked = "Dokumentet blev ikke fundet.";
+                await InvokeAsync(StateHasChanged);
+                return false;
+            }
+
+            if (!response.IsSuccessStatusCode || response.Content is null)
+            {
+                AnalyseFejlbesked = DokumentApiFejl.HentFejlbeskeder(
+                    response.Error as ApiException,
+                    "Analyseresultatet kunne ikke hentes. Prøv igen.")[0];
+                await InvokeAsync(StateHasChanged);
+                return false;
+            }
+
+            AnalyseFund = response.Content;
+            await InvokeAsync(StateHasChanged);
+            return true;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+            return false;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            Dokument = null;
+            Fejlbesked = "Dokumentet blev ikke fundet.";
+            return false;
+        }
+        catch (ApiException)
+        {
+            AnalyseFejlbesked = "Analyseresultatet kunne ikke hentes. Prøv igen.";
+            await InvokeAsync(StateHasChanged);
+            return false;
+        }
+        catch (HttpRequestException)
+        {
+            AnalyseFejlbesked = "Analyseresultatet kunne ikke hentes. Prøv igen.";
+            await InvokeAsync(StateHasChanged);
+            return false;
+        }
+    }
+
     private async Task<bool> HentAnalyseStatusAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -185,6 +303,16 @@
 
             Analyse = response.Content;
             AnalyseFejlbesked = null;
+
+            if (Analyse.Status == AnalyseStatus.Faerdig && AnalyseFund is null)
+            {
+                await HentAnalyseFundAsync(cancellationToken);
+            }
+            else if (Analyse.Status != AnalyseStatus.Faerdig)
+            {
+                AnalyseFund = null;
+            }
+
             await InvokeAsync(StateHasChanged);
             return true;
         }
@@ -247,7 +375,7 @@
         if (Analyse?.Status == AnalyseStatus.Faerdig)
         {
             var bekraeftet = await DialogService.Confirm(
-                "En ny analyse erstatter den eksisterende analyse. Vil du fortsætte?",
+                DokumentFormatering.GenanalyseBekraeftelseTekst,
                 "Bekræft analyse",
                 new ConfirmOptions
                 {
@@ -263,6 +391,7 @@
         await StopPollingAsync();
         StarterAnalyse = true;
         AnalyseFejlbesked = null;
+        AnalyseFund = null;
 
         try
         {

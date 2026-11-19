@@ -65,4 +65,117 @@ public class DokumentFormateringTests
         Assert.Throws<ArgumentOutOfRangeException>(
             () => DokumentFormatering.HentBeskedOmIkkeAnalyserbart(Analysegrundlag.Analyserbar));
     }
+
+    [Theory]
+    [InlineData(Fristtype.Absolut, "Fast dato")]
+    [InlineData(Fristtype.Relativ, "Afhænger af en hændelse")]
+    public void DokumentFormatering_ViserFristtypePaaDansk(
+        Fristtype fristtype,
+        string forventet)
+    {
+        Assert.Equal(forventet, DokumentFormatering.HentVisningsnavn(fristtype));
+    }
+
+    [Theory]
+    [InlineData(Enhed.Dage, "dag", "dage")]
+    [InlineData(Enhed.Uger, "uge", "uger")]
+    [InlineData(Enhed.Maaneder, "måned", "måneder")]
+    [InlineData(Enhed.Hverdage, "hverdag", "hverdage")]
+    [InlineData(Enhed.Arbejdsdage, "arbejdsdag", "arbejdsdage")]
+    public void DokumentFormatering_ViserEnhedMedKorrektBoejning(
+        Enhed enhed,
+        string forventetEntal,
+        string forventetFlertal)
+    {
+        Assert.Equal(forventetEntal, DokumentFormatering.HentVisningsnavn(enhed, 1));
+        Assert.Equal(forventetFlertal, DokumentFormatering.HentVisningsnavn(enhed, 2));
+    }
+
+    [Fact]
+    public void DokumentFormatering_AlleFristtyperOgEnhederHarForventetVisning()
+    {
+        var fristtypeTekster = new Dictionary<Fristtype, string>
+        {
+            [Fristtype.Absolut] = "Fast dato",
+            [Fristtype.Relativ] = "Afhænger af en hændelse"
+        };
+        var enhedTekster = new Dictionary<Enhed, (string Ental, string Flertal)>
+        {
+            [Enhed.Dage] = ("dag", "dage"),
+            [Enhed.Uger] = ("uge", "uger"),
+            [Enhed.Maaneder] = ("måned", "måneder"),
+            [Enhed.Hverdage] = ("hverdag", "hverdage"),
+            [Enhed.Arbejdsdage] = ("arbejdsdag", "arbejdsdage")
+        };
+
+        foreach (var fristtype in Enum.GetValues<Fristtype>())
+        {
+            Assert.True(fristtypeTekster.TryGetValue(fristtype, out var forventet));
+            Assert.Equal(forventet, DokumentFormatering.HentVisningsnavn(fristtype));
+        }
+
+        foreach (var enhed in Enum.GetValues<Enhed>())
+        {
+            Assert.True(enhedTekster.TryGetValue(enhed, out var forventet));
+            Assert.Equal(
+                forventet.Ental,
+                DokumentFormatering.HentVisningsnavn(enhed, 1));
+            Assert.Equal(
+                forventet.Flertal,
+                DokumentFormatering.HentVisningsnavn(enhed, 2));
+        }
+    }
+
+    [Theory]
+    [InlineData(
+        Fristtype.Relativ,
+        "ved overtagelsen",
+        1,
+        Enhed.Uger,
+        "Afhænger af en hændelse: ved overtagelsen (1 uge)")]
+    [InlineData(
+        Fristtype.Relativ,
+        "ved aflevering",
+        3,
+        Enhed.Dage,
+        "Afhænger af en hændelse: ved aflevering (3 dage)")]
+    [InlineData(
+        Fristtype.Relativ,
+        "ved overtagelsen",
+        null,
+        null,
+        "Afhænger af en hændelse: ved overtagelsen")]
+    [InlineData(
+        Fristtype.Absolut,
+        null,
+        null,
+        null,
+        "Fast dato")]
+    public void DokumentFormatering_FormatererFristUdenDato(
+        Fristtype fristtype,
+        string? haendelse,
+        int? antal,
+        Enhed? enhed,
+        string forventet)
+    {
+        var frist = new FristDto(
+            "Beskrivelse",
+            "Citat",
+            2,
+            true,
+            fristtype,
+            haendelse,
+            antal,
+            enhed);
+
+        Assert.Equal(forventet, DokumentFormatering.FormaterFrist(frist));
+    }
+
+    [Fact]
+    public void DokumentFormatering_BekraeftelsestekstErDenFastsatteTekst()
+    {
+        Assert.Equal(
+            "De eksisterende fund og de datoer, du har angivet for dem, slettes.",
+            DokumentFormatering.GenanalyseBekraeftelseTekst);
+    }
 }

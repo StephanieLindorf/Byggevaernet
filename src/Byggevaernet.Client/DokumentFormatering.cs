@@ -43,6 +43,47 @@ public static class DokumentFormatering
         AnalyseStatusser.FirstOrDefault(visning => visning.Vaerdi == status)?.Navn
         ?? throw new ArgumentOutOfRangeException(nameof(status), status, null);
 
+    public static string HentVisningsnavn(Fristtype fristtype) =>
+        fristtype switch
+        {
+            Fristtype.Absolut => "Fast dato",
+            Fristtype.Relativ => "Afhænger af en hændelse",
+            _ => throw new ArgumentOutOfRangeException(nameof(fristtype), fristtype, null)
+        };
+
+    public static string HentVisningsnavn(Enhed enhed, int antal) =>
+        (enhed, antal == 1) switch
+        {
+            (Enhed.Dage, true) => "dag",
+            (Enhed.Dage, false) => "dage",
+            (Enhed.Uger, true) => "uge",
+            (Enhed.Uger, false) => "uger",
+            (Enhed.Maaneder, true) => "måned",
+            (Enhed.Maaneder, false) => "måneder",
+            (Enhed.Hverdage, true) => "hverdag",
+            (Enhed.Hverdage, false) => "hverdage",
+            (Enhed.Arbejdsdage, true) => "arbejdsdag",
+            (Enhed.Arbejdsdage, false) => "arbejdsdage",
+            _ => throw new ArgumentOutOfRangeException(nameof(enhed), enhed, null)
+        };
+
+    public static string FormaterFrist(FristDto frist)
+    {
+        var detaljer = frist.Fristtype == Fristtype.Relativ
+            ? $"{HentVisningsnavn(frist.Fristtype)}: {frist.Haendelse}"
+            : HentVisningsnavn(frist.Fristtype);
+
+        if (frist.Antal is int antal && frist.Enhed is Enhed enhed)
+        {
+            detaljer += $" ({antal} {HentVisningsnavn(enhed, antal)})";
+        }
+
+        return detaljer;
+    }
+
+    public const string GenanalyseBekraeftelseTekst =
+        "De eksisterende fund og de datoer, du har angivet for dem, slettes.";
+
     public static string HentBeskedOmIkkeAnalyserbart(Analysegrundlag analysegrundlag) =>
         analysegrundlag switch
         {
