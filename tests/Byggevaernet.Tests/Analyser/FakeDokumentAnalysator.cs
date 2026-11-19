@@ -9,9 +9,17 @@ internal sealed class FakeDokumentAnalysator : IDokumentAnalysator
 {
     private readonly ConcurrentDictionary<string, Guid> analyserEfterDokumenttekst =
         new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, DokumentAnalyseResultat> resultaterEfterDokumenttekst =
+        new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, TaskCompletionSource> starter =
         new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte> fejledeDokumenttekster =
+        new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Exception> undtagelserEfterDokumenttekst =
+        new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, byte> returnerVedAnnullering =
+        new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, TaskCompletionSource> svarReturneret =
         new(StringComparer.Ordinal);
     private readonly ConcurrentQueue<Guid> startedeAnalyser = new();
     private readonly ConcurrentQueue<string> dokumenttekster = new();
@@ -27,6 +35,12 @@ internal sealed class FakeDokumentAnalysator : IDokumentAnalysator
     public int AntalKald => dokumenttekster.Count;
 
     public IReadOnlyCollection<string> Dokumenttekster => dokumenttekster.ToArray();
+
+    public void AngivResultatFor(Guid analyseId, DokumentAnalyseResultat resultat)
+    {
+        var dokumenttekst = RegistrerAnalyse(analyseId);
+        resultaterEfterDokumenttekst[dokumenttekst] = resultat;
+    }
 
     public void AngivDokumenttekstopslag(DbContextOptions<ByggevaernetDbContext> options)
     {
@@ -62,6 +76,27 @@ internal sealed class FakeDokumentAnalysator : IDokumentAnalysator
         fejledeDokumenttekster.TryAdd(dokumenttekst, 0);
     }
 
+    public void FejlFor(Guid analyseId, Exception fejl)
+    {
+        var dokumenttekst = RegistrerAnalyse(analyseId);
+        undtagelserEfterDokumenttekst[dokumenttekst] = fejl;
+    }
+
+    public void ReturnerVedAnnulleringFor(Guid analyseId)
+    {
+        var dokumenttekst = RegistrerAnalyse(analyseId);
+        returnerVedAnnullering.TryAdd(dokumenttekst, 0);
+    }
+
+    public Task SvarReturneretFor(Guid analyseId)
+    {
+        var dokumenttekst = RegistrerAnalyse(analyseId);
+        return svarReturneret.GetOrAdd(
+                dokumenttekst,
+                _ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .Task;
+    }
+
     public void Frigiv() => frigivelse.TrySetResult();
 
     public Task VentPaaStartAsync(Guid analyseId, CancellationToken cancellationToken)
@@ -92,12 +127,30 @@ internal sealed class FakeDokumentAnalysator : IDokumentAnalysator
             await frigivelse.Task.WaitAsync(cancellationToken);
         }
 
+        if (returnerVedAnnullering.ContainsKey(dokumenttekst))
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken)
+                .ContinueWith(_ => { }, CancellationToken.None);
+        }
+
         if (fejledeDokumenttekster.ContainsKey(dokumenttekst))
         {
             throw new InvalidOperationException("Denne fejltekst må ikke vises eller logges.");
         }
 
-        return DokumentAnalyseResultat.Tomt;
+        if (undtagelserEfterDokumenttekst.TryGetValue(dokumenttekst, out var fejl))
+        {
+            throw fejl;
+        }
+
+        var resultat = resultaterEfterDokumenttekst.GetValueOrDefault(
+            dokumenttekst,
+            DokumentAnalyseResultat.Tomt);
+        svarReturneret.GetOrAdd(
+                dokumenttekst,
+                _ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .TrySetResult();
+        return resultat;
     }
 
     private Guid FindAnalyse(string dokumenttekst)

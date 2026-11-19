@@ -67,6 +67,7 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
                 }
             });
 
+            services.RemoveAll<IDokumentAnalysator>();
             services.AddSingleton<IDokumentAnalysator>(Analysator);
         });
     }
