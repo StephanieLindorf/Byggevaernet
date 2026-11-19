@@ -6,7 +6,12 @@ public sealed record DokumentAnalyseResultat(
     IReadOnlyList<FristAnalyseResultat> Frister,
     IReadOnlyList<OekonomiskForholdAnalyseResultat> OekonomiskeForhold)
 {
+    public string? RaaModelsvar { get; init; }
+
     public static DokumentAnalyseResultat Tomt { get; } = new([], []);
+
+    public override string ToString() =>
+        $"{nameof(DokumentAnalyseResultat)} {{ Frister = {Frister.Count}, OekonomiskeForhold = {OekonomiskeForhold.Count} }}";
 }
 
 public sealed record FristAnalyseResultat(
