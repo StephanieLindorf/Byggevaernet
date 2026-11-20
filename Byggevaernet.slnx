@@ -2,5 +2,6 @@
   <Project Path="src/Byggevaernet.Api/Byggevaernet.Api.csproj" Id="643fcaf3-395a-46b2-bcf6-c497e066b7dd" />
   <Project Path="src/Byggevaernet.Client/Byggevaernet.Client.csproj" Id="10408d4e-6609-4832-bf2c-6d94f9132cfa" />
   <Project Path="src/Byggevaernet.Shared/Byggevaernet.Shared.csproj" Id="6016832d-b4e2-4748-802c-0cc85a7d1f2c" />
+  <Project Path="evaluering/Byggevaernet.Evaluering/Byggevaernet.Evaluering.csproj" />
   <Project Path="tests/Byggevaernet.Tests/Byggevaernet.Tests.csproj" Id="3dea2124-2e45-4c83-8801-bf1d8b45338a" />
 </Solution>
