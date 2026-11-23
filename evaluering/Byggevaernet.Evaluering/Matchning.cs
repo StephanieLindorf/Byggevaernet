@@ -68,6 +68,41 @@ public static class Matchning
             umatchedeFacitfund);
     }
 
+    public static int BeregnCitatoverlap(string citatA, string citatB)
+    {
+        var ordA = OpdelIOrd(citatA);
+        var ordB = OpdelIOrd(citatB);
+
+        if (ordA.Length == 0 || ordB.Length == 0)
+        {
+            return 0;
+        }
+
+        var laengsteSekvens = 0;
+
+        for (var startA = 0; startA < ordA.Length; startA++)
+        {
+            for (var startB = 0; startB < ordB.Length; startB++)
+            {
+                var sekvenslaengde = 0;
+
+                while (startA + sekvenslaengde < ordA.Length
+                    && startB + sekvenslaengde < ordB.Length
+                    && ordA[startA + sekvenslaengde]
+                        .Equals(ordB[startB + sekvenslaengde], StringComparison.Ordinal))
+                {
+                    sekvenslaengde++;
+                }
+
+                laengsteSekvens = Math.Max(laengsteSekvens, sekvenslaengde);
+            }
+        }
+
+        return laengsteSekvens * 2 >= Math.Min(ordA.Length, ordB.Length)
+            ? laengsteSekvens
+            : 0;
+    }
+
     private static void ValiderFacitId(IReadOnlyList<Facitfund> facitfund)
     {
         var facitIdSet = new HashSet<string>(StringComparer.Ordinal);
@@ -90,37 +125,7 @@ public static class Matchning
             return 0;
         }
 
-        var modelord = OpdelIOrd(modelfund.Citat);
-        var facitord = OpdelIOrd(facitfund.Citat);
-
-        if (modelord.Length == 0 || facitord.Length == 0)
-        {
-            return 0;
-        }
-
-        var laengsteSekvens = 0;
-
-        for (var modelStart = 0; modelStart < modelord.Length; modelStart++)
-        {
-            for (var facitStart = 0; facitStart < facitord.Length; facitStart++)
-            {
-                var sekvenslaengde = 0;
-
-                while (modelStart + sekvenslaengde < modelord.Length
-                    && facitStart + sekvenslaengde < facitord.Length
-                    && modelord[modelStart + sekvenslaengde]
-                        .Equals(facitord[facitStart + sekvenslaengde], StringComparison.Ordinal))
-                {
-                    sekvenslaengde++;
-                }
-
-                laengsteSekvens = Math.Max(laengsteSekvens, sekvenslaengde);
-            }
-        }
-
-        return laengsteSekvens * 2 >= Math.Min(modelord.Length, facitord.Length)
-            ? laengsteSekvens
-            : 0;
+        return BeregnCitatoverlap(modelfund.Citat, facitfund.Citat);
     }
 
     private static string[] OpdelIOrd(string citat) =>

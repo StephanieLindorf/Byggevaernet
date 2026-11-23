@@ -266,8 +266,9 @@ public sealed class EvalueringsKoererTests
             Path.Combine(testdata.Sti, "prompts", "dokumentanalyse.schema.json"),
             "{}");
 
-        Assert.Throws<EvalueringsInputException>(
+        var fejl = Assert.Throws<EvalueringsInputException>(
             () => EvalueringsKonfiguration.Indlaes(testdata.Sti));
+        Assert.Contains("Ollama", fejl.Message);
     }
 
     [Fact]
@@ -339,6 +340,7 @@ public sealed class EvalueringsKoererTests
             new UndtagelsesAnalysator(new DokumentAnalyseTimeoutException()))).Single();
 
         Assert.Equal(EvalueringsUdfald.Timeout, resultat.Udfald);
+        Assert.Empty(resultat.Modelfund);
         Assert.False(File.Exists(
             Path.Combine(testdata.Output, "01_a.raasvar.txt")));
     }
@@ -467,6 +469,8 @@ public sealed class EvalueringsKoererTests
 
         Assert.Equal(EvalueringsFundtype.Frist, fund.Fundtype);
         Assert.Equal("Citat paa side to.", fund.Citat);
+        Assert.Equal(2, fund.Sidenummer);
+        Assert.Equal(Fristtype.Relativ, fund.Fristtype);
         Assert.True(fund.Verificeret);
     }
 

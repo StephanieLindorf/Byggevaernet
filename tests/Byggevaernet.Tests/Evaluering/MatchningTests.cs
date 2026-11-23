@@ -228,4 +228,28 @@ public class MatchningTests
 
         Assert.Throws<ArgumentException>(() => Matchning.Match([], facitfund));
     }
+
+    [Fact]
+    public void Matchning_BeregnCitatoverlapMedIdentiskeCitater()
+    {
+        Assert.Equal(4, Matchning.BeregnCitatoverlap("a b c d", "a b c d"));
+    }
+
+    [Fact]
+    public void Matchning_BeregnCitatoverlapMedPraecisHalvtOverlap()
+    {
+        Assert.Equal(2, Matchning.BeregnCitatoverlap("a b c d", "a b x y"));
+    }
+
+    [Fact]
+    public void Matchning_BeregnCitatoverlapAfviserOverlapUnderHalvdelen()
+    {
+        Assert.Equal(0, Matchning.BeregnCitatoverlap("a b c d", "a x y z"));
+    }
+
+    [Fact]
+    public void Matchning_BeregnCitatoverlapGiverNulVedTomtCitat()
+    {
+        Assert.Equal(0, Matchning.BeregnCitatoverlap("", "a b"));
+    }
 }

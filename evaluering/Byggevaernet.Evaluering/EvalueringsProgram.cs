@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Byggevaernet.Api.Services;
 
 namespace Byggevaernet.Evaluering;
@@ -28,6 +30,32 @@ public static class EvalueringsProgram
             var konfiguration = EvalueringsKonfiguration.Indlaes(AppContext.BaseDirectory);
             using var httpClient = new HttpClient();
             var analysator = new OllamaDokumentAnalysator(httpClient, konfiguration);
+            var promptmappe = Path.Combine(AppContext.BaseDirectory, "prompts");
+            var systemprompt = File.ReadAllText(
+                Path.Combine(promptmappe, "dokumentanalyse.systemprompt.txt"));
+            var skema = File.ReadAllText(
+                Path.Combine(promptmappe, "dokumentanalyse.schema.json"));
+            var overskrift = new EvalueringsrapportOverskrift(
+                DateTimeOffset.Now,
+                konfiguration["Ollama:Model"]
+                    ?? throw new EvalueringsInputException(
+                        "Konfigurationen mangler Ollama:Model."),
+                int.Parse(
+                    konfiguration["Ollama:Kontekstvindue"]
+                        ?? throw new EvalueringsInputException(
+                            "Konfigurationen mangler Ollama:Kontekstvindue."),
+                    CultureInfo.InvariantCulture),
+                decimal.Parse(
+                    konfiguration["Ollama:Temperatur"]
+                        ?? throw new EvalueringsInputException(
+                            "Konfigurationen mangler Ollama:Temperatur."),
+                    CultureInfo.InvariantCulture),
+                bool.Parse(
+                    konfiguration["Ollama:Think"]
+                        ?? throw new EvalueringsInputException(
+                            "Konfigurationen mangler Ollama:Think.")),
+                PromptHash.BeregnPromptSha256(systemprompt),
+                PromptHash.BeregnPromptSha256(skema));
 
             Console.WriteLine(
                 $"Model: {konfiguration["Ollama:Model"]}, adresse: {konfiguration["Ollama:Adresse"]}");
@@ -38,7 +66,13 @@ public static class EvalueringsProgram
                 outputmappe,
                 Console.Out);
 
-            await koerer.KoerAsync(cancellationSource.Token);
+            var resultater = await koerer.KoerAsync(cancellationSource.Token);
+            var rapport = EvalueringsrapportFormatter.Formater(
+                Evalueringsrapport.Beregn(resultater),
+                overskrift);
+            var rapportsti = Path.Combine(outputmappe, "rapport.md");
+            File.WriteAllText(rapportsti, rapport, new UTF8Encoding(false));
+            Console.WriteLine($"Rapport: {rapportsti}");
             return 0;
         }
         catch (EvalueringsInputException exception)
