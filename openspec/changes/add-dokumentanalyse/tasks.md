@@ -37,5 +37,5 @@
 
 ## 7. Projektejerens promptlåsning og evaluering
 
-- [ ] 7.1 Projektejeren låser committen med systemprompt, JSON-skema, modelparametre og opbygningen af teksten med sidemarkører med tagget `prompt-laast-v1`; verificér at alle fire dele findes i committen, og push tagget med `git push origin prompt-laast-v1`, før testsættet flettes ind.
+- [x] 7.1 Projektejeren låser committen med systemprompt, JSON-skema, modelparametre og opbygningen af teksten med sidemarkører med tagget `prompt-laast-v1`; verificér at alle fire dele findes i committen, og push tagget med `git push origin prompt-laast-v1`, før testsættet flettes ind.
 - [ ] 7.2 Efter at tagget er pushet, fletter projektejeren testsættet ind og kører evalueringen præcis én gang; verificér at rapporten og de rå svar committes, og at evalueringen ikke ændrer promptversionen `prompt-laast-v1`.
