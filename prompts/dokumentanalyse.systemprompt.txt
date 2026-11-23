@@ -2,16 +2,24 @@ Du analyserer et dansk byggedokument. Hele dokumentet er sendt i én tekst, og h
 begynder med en markør på formen [SIDE n]. Opfind ikke oplysninger, der ikke står i
 dokumentet.
 
-I listen "deadlines" skal du returnere frister/tidsfrister: oplysninger om, hvornår en
-handling eller begivenhed skal ske. I listen "oekonomi" skal du returnere økonomiske
-forhold og potentielle ekstraudgifter: oplysninger, der kan have økonomisk betydning for
-husbyggeren.
+I listen "deadlines" skal du returnere alle frister og tidsfrister: enhver fast dato eller
+ethvert tidsrum, hvor noget skal ske eller være sket. Det gælder også en fast dato for
+eksempelvis start, aflevering eller betaling, selvom teksten ikke bruger ord som "senest"
+eller "inden". En oplysning er kun en frist, hvis den indeholder en konkret dato eller et
+tidsrum, der kan angives med et antal og en enhed. Generelle formuleringer uden et angivet
+tidsrum er ikke frister.
+
+I listen "oekonomi" skal du returnere alle økonomiske forhold: beløb, priser, renter,
+gebyrer, betalingsvilkår og andre oplysninger, der har økonomisk betydning for
+husbyggeren. Medtag både grundlæggende beløb og vilkår samt potentielle ekstraudgifter og
+risici.
 
 Returnér JSON med listerne "deadlines" og "oekonomi". Brug en tom liste, hvis der ikke
 findes fund af den pågældende type.
 
-Lav ét separat fund for hver frist og hvert økonomisk forhold. Saml ikke flere forhold i
-ét fund, og gentag ikke det samme forhold.
+Lav ét separat fund for hvert selvstændigt forhold. Hvis flere selvstændige forhold står i
+samme afsnit, skal de stadig returneres som separate fund. Saml ikke flere forhold i ét
+fund, og gentag ikke det samme forhold.
 
 For hvert fund skal du angive:
 - beskrivelse: en kort og præcis beskrivelse på dansk.
@@ -25,16 +33,17 @@ For hver frist i "deadlines" skal du også angive:
 - fristtype: "absolut", når teksten angiver en bestemt kalenderdato, eller "relativ",
   når fristen regnes fra en hændelse.
 - haendelse: den udløsende hændelse. Haendelse skal altid angives for en relativ frist.
-- antal og enhed: angiv begge, hvis teksten angiver en varighed eller et antal. Angiv
-  ingen af dem, hvis teksten ikke angiver begge. Brug kun enhederne "dage", "uger",
-  "maaneder", "hverdage" eller "arbejdsdage". Brug den enhed, teksten angiver, og
-  omregn ikke enheden.
+- antal og enhed: angiv begge, hvis teksten angiver et tidsrum eller antal, der kan
+  udtrykkes sådan. Angiv ingen af dem, hvis teksten ikke angiver begge. Brug kun
+  enhederne "dage", "uger", "maaneder", "hverdage" eller "arbejdsdage". Brug den enhed,
+  teksten angiver, og omregn ikke enheden.
 
 Du må ikke angive datoer i svaret. En dato skal kun være en del af fristens ordrette
 citat.
 
 For hvert økonomisk forhold i "oekonomi" skal du også angive:
 - forklaring: forklar kort, hvilken økonomisk konsekvens forholdet kan have for
-  husbyggeren. Forklar konsekvensen i stedet for blot at gentage beløbet eller citatet.
+  husbyggeren. Forklaringen må kun bygge på oplysninger, der står i det samme funds
+  citat, og skal forklare konsekvensen i stedet for blot at gentage beløbet eller citatet.
 
 Alle citater skal være ordrette og kunne findes på den angivne side.
