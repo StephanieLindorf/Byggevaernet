@@ -28,7 +28,7 @@
 
 ## 5. Promptudvikling
 
-- [ ] 5.1 Agenten skriver første promptversion; projektejeren kører evalueringsprogrammet udelukkende på `evaluering/udviklingssaet/` og giver rapporten til agenten, som justerer prompten. Commit hver iteration, og verificér at alle promptændringer kan følges i commit-historikken uden at bruge testdata.
+- [x] 5.1 Agenten skriver første promptversion; projektejeren kører evalueringsprogrammet udelukkende på `evaluering/udviklingssaet/` og giver rapporten til agenten, som justerer prompten. Commit hver iteration, og verificér at alle promptændringer kan følges i commit-historikken uden at bruge testdata.
 
 ## 6. Samlet verifikation
 
