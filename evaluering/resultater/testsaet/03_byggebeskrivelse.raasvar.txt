@@ -1,0 +1,11 @@
+{
+  "deadlines": [],
+  "oekonomi": [
+    {
+      "beskrivelse": "Tagstenene har en produktgaranti på 30 år.",
+      "forklaring": "Garantien sikrer, at tagstenene ikke skal udskiftes inden for 30 år, hvilket kan spare husbyggeren for fremtidige udgiftsrisici ved erstatning af materialer.",
+      "side": 1,
+      "citat": "Tagstenene har 30 års produktgaranti fra producenten."
+    }
+  ]
+}

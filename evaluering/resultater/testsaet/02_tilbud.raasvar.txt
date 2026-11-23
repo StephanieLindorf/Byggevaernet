@@ -1,0 +1,60 @@
+{
+  "deadlines": [
+    {
+      "beskrivelse": "Bygherren skal returnere det underskrevne tilbud for at gøre det gældende.",
+      "fristtype": "absolut",
+      "side": 2,
+      "citat": "Tilbuddet er gældende til 31-01-2027. Ønsker I at acceptere tilbuddet, bedes I returnere det underskrevet inden denne dato."
+    },
+    {
+      "beskrivelse": "Byggeriet skal påbegyndes senest tre måneder efter tilbuddets dato for at undgå prisregulering.",
+      "fristtype": "relativ",
+      "side": 1,
+      "citat": "Prisen reguleres efter Danmarks Statistiks byggeomkostningsindeks for boliger, hvis arbejdet påbegyndes senere end tre måneder efter tilbuddets dato."
+    },
+    {
+      "beskrivelse": "Byggeriet skal afsluttes og tilbygningen afleveres senest den 1. juni 2027.",
+      "fristtype": "absolut",
+      "side": 2,
+      "citat": "Tilbygningen afleveres senest den 1. juni 2027, forudsat at byggetilladelsen foreligger inden opstart."
+    }
+  ],
+  "oekonomi": [
+    {
+      "beskrivelse": "Prisen kan øges med reguleringsindeks, hvis arbejdet påbegyndes senere end tre måneder efter tilbuddets dato.",
+      "forklaring": "Hvis byggeriet ikke starter inden for tre måneder fra tilbuddets udstedelse, vil den oprindelige pris blive ændret baseret på Danmarks Statistiks byggeomkostningsindeks, hvilket kan medføre en højere end forventet samlede omkostning.",
+      "side": 1,
+      "citat": "Prisen reguleres efter Danmarks Statistiks byggeomkostningsindeks for boliger, hvis arbejdet påbegyndes senere end tre måneder efter tilbuddets dato."
+    },
+    {
+      "beskrivelse": "Bygherren skal betale gebyret for byggetilladelsen selv.",
+      "forklaring": "Selvom tilbudshaveren har inkluderet arbejdet, er der ikke omfattet prisen selve gebyret for at få byggetilladelsen fra kommunen, hvilket udgør en ekstra økonomisk byrde for bygherren.",
+      "side": 2,
+      "citat": "Bygherren søger selv byggetilladelse hos kommunen. Gebyret for byggetilladelsen betales af bygherren."
+    },
+    {
+      "beskrivelse": "En jordbundsundersøgelse er ikke omfattet i prisen.",
+      "forklaring": "Bygherren skal selv arrangere og betale for en jordbundsundersøgelse, hvilket udgør en ekstra udgift, der ikke er inkluderet i den samlede pris på 487.500 kr.",
+      "side": 2,
+      "citat": "Tilbuddet forudsætter normale funderingsforhold. En jordbundsundersøgelse er ikke indeholdt i prisen."
+    },
+    {
+      "beskrivelse": "Ekstraarbejder afregnes med en timepris på 595 kr. inkl. moms plus materialer.",
+      "forklaring": "Hvis bygherren ønsker ændringer eller ekstra arbejde under løbetiden, skal disse afregnes separat til en timepris på 595 kr. (inkl. moms) i kombination med materialerne, hvilket kan føre til usikrede ekstra omkostninger.",
+      "side": 1,
+      "citat": "Ekstraarbejder, som bygherren ønsker under byggeriet, udføres som timearbejde og afregnes med 595 kr. pr. time inkl. moms med tillæg af materialer."
+    },
+    {
+      "beskrivelse": "Der skal funderes dybere end 1,2 meter for at afregne ekstra arbejde.",
+      "forklaring": "Hvis jordbundsundersøgelsen viser, at der kræves en dybere fundering end de normale 1,2 meter, vil dette ekstra arbejde blive afregnet særskilt og dermed medføre yderligere omkostninger.",
+      "side": 2,
+      "citat": "Viser det sig, at der skal funderes dybere end 1,2 meter, afregnes det ekstra arbejde særskilt."
+    },
+    {
+      "beskrivelse": "Bortskaffelse af overskudsjord og forurenet jord er ikke omfattet i prisen.",
+      "forklaring": "Hvis der opstår overskud eller forurenet jord under arbejdet, skal bortskaffelsen af disse håndteres separat, hvilket udgør en potentiel ekstra udgift for bygherren.",
+      "side": 2,
+      "citat": "Bortskaffelse af overskudsjord og eventuel forurenet jord er ikke indeholdt i prisen."
+    }
+  ]
+}

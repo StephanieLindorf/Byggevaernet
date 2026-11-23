@@ -1,0 +1,81 @@
+{
+  "deadlines": [
+    {
+      "beskrivelse": "Byggeriet skal påbegyndes den 1. marts 2027.",
+      "fristtype": "absolut",
+      "side": 1,
+      "citat": "Byggeriet påbegyndes den 1. marts 2027."
+    },
+    {
+      "beskrivelse": "Ønsker om tilvalg skal meddeles skriftligt senest 6 uger før byggestart.",
+      "fristtype": "relativ",
+      "side": 1,
+      "citat": "Ønsker om tilvalg skal meddeles entreprenøren skriftligt senest 6 uger før byggestart.",
+      "haendelse": "Byggestart",
+      "antal": 6,
+      "enhed": "uger"
+    },
+    {
+      "beskrivelse": "Afleveringen skal ske i uge 34, 2027.",
+      "fristtype": "absolut",
+      "side": 2,
+      "citat": "Afleveringen sker i uge 34, 2027."
+    },
+    {
+      "beskrivelse": "Fakturaer skal betales senest 8 dage efter modtagelsen.",
+      "fristtype": "relativ",
+      "side": 2,
+      "citat": "Fakturaer skal betales senest 8 dage efter modtagelsen.",
+      "haendelse": "Modtagelse af faktura",
+      "antal": 8,
+      "enhed": "dage"
+    },
+    {
+      "beskrivelse": "Mangler skal meddeles entreprenøren skriftligt senest 14 dage efter afleveringen.",
+      "fristtype": "relativ",
+      "side": 3,
+      "citat": "Mangler, som bygherren opdager efter afleveringen, skal meddeles entreprenøren skriftligt senest 14 dage efter afleveringen.",
+      "haendelse": "Aflevering",
+      "antal": 14,
+      "enhed": "dage"
+    },
+    {
+      "beskrivelse": "Entreprenøren skal afhjælpe mangler inden 10 arbejdsdage efter modtagelse af bygherrens reklamation.",
+      "fristtype": "relativ",
+      "side": 3,
+      "citat": "Entreprenøren skal afhjælpe mangler inden 10 arbejdsdage efter modtagelse af bygherrens reklamation.",
+      "haendelse": "Modtagelse af reklamation",
+      "antal": 10,
+      "enhed": "arbejdsdage"
+    },
+    {
+      "beskrivelse": "Bygherren skal indkaldes til et-årsgennemgang senest 12 måneder efter afleveringen.",
+      "fristtype": "relativ",
+      "side": 3,
+      "citat": "Entreprenøren indkalder bygherren til et-årsgennemgang senest 12 måneder efter afleveringen.",
+      "haendelse": "Aflevering",
+      "antal": 12,
+      "enhed": "maaneder"
+    }
+  ],
+  "oekonomi": [
+    {
+      "beskrivelse": "Kontraktsummen er en fast pris på 3.450.000 kr. inklusive moms.",
+      "forklaring": "Bygherren skal forvente at betale dette beløb som totalpris for arbejdet, uanset om der opstår ekstraomkostninger under byggeriet, medmindre der aftales ændringer.",
+      "side": 2,
+      "citat": "Kontraktsummen er en fast pris på 3.450.000 kr. inklusive moms."
+    },
+    {
+      "beskrivelse": "Ekstraarbejder afregnes efter medgået tid og materialer, medmindre der er aftalt en fast pris for det enkelte arbejde.",
+      "forklaring": "Hvis bygherren ønsker ændringer eller ekstraarbejder, der ikke har en fast aftalt pris, kan udgifterne blive ubestemte afhængigt af den tid og materialer, der faktisk bruges.",
+      "side": 2,
+      "citat": "Ekstraarbejder afregnes efter medgået tid og materialer, medmindre der er aftalt en fast pris for det enkelte arbejde."
+    },
+    {
+      "beskrivelse": "Dagboden på 1.500 kr. pr. arbejdsdag trækkes fra den sidste rate, hvis huset afleveres senere end aftalt.",
+      "forklaring": "Hvis entreprenøren er skyldig i forsinkelse, vil bygherren modtage en reduktion af den sidste betalingsrate svarende til antallet af forsinkede arbejdsdage ganget med 1.500 kr.",
+      "side": 2,
+      "citat": "betaler entreprenøren en dagbod på 1.500 kr. pr. arbejdsdag, indtil huset er afleveret."
+    }
+  ]
+}
