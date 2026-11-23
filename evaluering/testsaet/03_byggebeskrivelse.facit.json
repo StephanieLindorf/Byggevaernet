@@ -1,0 +1,23 @@
+{
+  "dokument": "03_byggebeskrivelse.pdf",
+  "annoteretAf": "Stephanie Lindorf",
+  "annoteret": "2026-11-13",
+  "fund": [],
+  "ikkeFund": [
+    {
+      "side": 1,
+      "citat": "Udgave af 15. november 2026",
+      "begrundelse": "Datoen for dokumentets udgave, ikke en frist."
+    },
+    {
+      "side": 1,
+      "citat": "Gulvet skal tørre i mindst 3 døgn før belægning.",
+      "begrundelse": "En tidsangivelse for udførelsen af arbejdet, som entreprenøren skal overholde, ikke en frist for husbyggeren."
+    },
+    {
+      "side": 1,
+      "citat": "Tagstenene har 30 års produktgaranti fra producenten.",
+      "begrundelse": "En garanti fra producenten, ikke en frist eller en udgift for husbyggeren."
+    }
+  ]
+}

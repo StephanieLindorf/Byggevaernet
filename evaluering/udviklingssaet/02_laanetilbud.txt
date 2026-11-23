@@ -1,0 +1,36 @@
+--- Side 1 ---
+TILBUD OM BYGGEKREDIT
+
+Dette dokument er konstrueret til udvikling af Byggeværnets prompt. Parter, adresser og beløb er opdigtede.
+
+Testbanken A/S, Bankpladsen 1, 9999 Testrup
+Kundenummer 000000
+Testrup, den 10. januar 2027
+
+Kære Jesper og Line Bach
+
+Vi kan hermed tilbyde jer en byggekredit til opførelse af jeres nye bolig på Engbakken 22, 9999 Testrup.
+
+Byggekreditten
+Byggekreditten udgør 2.800.000 kr. og udbetales i takt med byggeriets fremdrift mod dokumentation i form af fakturaer fra jeres entreprenør.
+
+Renten er variabel og udgør i dag 6,25 procent om året. Renten beregnes af det til enhver tid udnyttede beløb og tilskrives kvartalsvis.
+
+Ved etablering af byggekreditten betales en stiftelsesprovision på 0,5 procent af kreditbeløbet. Ved hver udbetaling fra byggekreditten opkræves et gebyr på 250 kr.
+
+--- Side 2 ---
+Sikkerhed
+Byggekreditten sikres ved pant i ejendommen. Tinglysningsafgiften af pantebrevet betales af jer.
+
+Indfrielse
+Byggekreditten skal indfries med et realkreditlån senest 3 måneder efter, at ibrugtagningstilladelsen er udstedt. Indfries kreditten ikke rettidigt, forhøjes renten med 2 procentpoint.
+
+Byggeregnskab
+I skal løbende sende os en opgørelse over afholdte og forventede byggeudgifter, så vi kan følge med i byggeriets økonomi.
+
+Accept
+Tilbuddet skal accepteres senest den 28. februar 2027. Herefter bortfalder tilbuddet.
+
+Med venlig hilsen
+Testbanken A/S
+Kunderådgiver Camilla Berg

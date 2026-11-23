@@ -267,6 +267,78 @@ public sealed class DokumentService(
             : new HentAnalyseStatusResponse(dokument.Status.Value, dokument.Fejlbesked));
     }
 
+    public async Task<(bool DokumentFindes, HentAnalyseFundResponse? Fund)>
+        HentAnalyseFundAsync(
+            string brugerId,
+            Guid dokumentId,
+            CancellationToken cancellationToken)
+    {
+        var byggeprojektId = await HentByggeprojektIdAsync(brugerId, cancellationToken);
+        if (byggeprojektId is null)
+        {
+            return (false, null);
+        }
+
+        var dokument = await context.Dokumenter
+            .AsNoTracking()
+            .Where(dokument =>
+                dokument.ByggeprojektId == byggeprojektId.Value
+                && dokument.Id == dokumentId)
+            .Select(dokument => new
+            {
+                AnalyseId = dokument.Analyse == null
+                    ? (Guid?)null
+                    : dokument.Analyse.Id,
+                Status = dokument.Analyse == null
+                    ? (AnalyseStatus?)null
+                    : dokument.Analyse.Status
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (dokument is null)
+        {
+            return (false, null);
+        }
+
+        if (dokument.Status != AnalyseStatus.Faerdig)
+        {
+            return (true, new HentAnalyseFundResponse(null, null));
+        }
+
+        var analyseId = dokument.AnalyseId!.Value;
+        var frister = await context.Fund
+            .AsNoTracking()
+            .OfType<Frist>()
+            .Where(fund => fund.AnalyseId == analyseId)
+            .OrderBy(fund => fund.Sidenummer)
+            .ThenBy(fund => fund.Citat)
+            .Select(fund => new FristDto(
+                fund.Beskrivelse,
+                fund.Citat,
+                fund.Sidenummer,
+                fund.Verificeret,
+                fund.Fristtype,
+                fund.Haendelse,
+                fund.Antal,
+                fund.Enhed))
+            .ToListAsync(cancellationToken);
+
+        var oekonomiskeForhold = await context.Fund
+            .AsNoTracking()
+            .OfType<OekonomiskForhold>()
+            .Where(fund => fund.AnalyseId == analyseId)
+            .OrderBy(fund => fund.Sidenummer)
+            .ThenBy(fund => fund.Citat)
+            .Select(fund => new OekonomiskForholdDto(
+                fund.Beskrivelse,
+                fund.Citat,
+                fund.Sidenummer,
+                fund.Verificeret,
+                fund.Forklaring))
+            .ToListAsync(cancellationToken);
+
+        return (true, new HentAnalyseFundResponse(frister, oekonomiskeForhold));
+    }
+
     public async Task<bool> SletAsync(
         string brugerId,
         Guid dokumentId,

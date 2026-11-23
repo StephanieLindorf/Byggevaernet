@@ -10,6 +10,8 @@ public sealed class AnalyseBaggrundstjeneste(
     ILogger<AnalyseBaggrundstjeneste> logger) : BackgroundService
 {
     private const string GenerelFejlbesked = "Analysen kunne ikke gennemføres. Start den igen.";
+    private const string KontekstOverskredetFejlbesked =
+        "Dokumentet indeholder for meget tekst til at kunne analyseres.";
     private const string Afbrudsbesked = "Analysen blev afbrudt. Start den igen.";
 
     public override async Task StartAsync(CancellationToken cancellationToken)
@@ -82,6 +84,8 @@ public sealed class AnalyseBaggrundstjeneste(
         try
         {
             var analyse = await context.Analyser
+                .Include(analyse => analyse.Dokument)
+                .ThenInclude(dokument => dokument.Sider)
                 .SingleOrDefaultAsync(analyse => analyse.Id == analyseId, cancellationToken);
             if (analyse is null || analyse.Status != AnalyseStatus.Afventer)
             {
@@ -93,30 +97,63 @@ public sealed class AnalyseBaggrundstjeneste(
             await context.SaveChangesAsync(cancellationToken);
 
             var analysator = scope.ServiceProvider.GetRequiredService<IDokumentAnalysator>();
-            await analysator.AnalyserAsync(analyse.Id, cancellationToken);
+            var dokumenttekst = DokumentTekstBygger.Byg(
+                analyse.Dokument.Sider.Select(side =>
+                    new UdtrukketSide(side.Sidenummer, side.Tekst)));
+            var resultat = await analysator.AnalyserAsync(dokumenttekst, cancellationToken);
 
             cancellationToken.ThrowIfCancellationRequested();
-            analyse.Status = AnalyseStatus.Faerdig;
-            await context.SaveChangesAsync(cancellationToken);
+
+            await using var transaction =
+                await context.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                var fund = DokumentAnalyseFundMapper.OpretFund(
+                    analyse.Id,
+                    resultat,
+                    analyse.Dokument.Sider);
+                context.AddRange(fund);
+                analyse.Status = AnalyseStatus.Faerdig;
+                analyse.Fejlbesked = null;
+
+                cancellationToken.ThrowIfCancellationRequested();
+                await context.SaveChangesAsync(cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+                await transaction.CommitAsync(CancellationToken.None);
+            }
+            catch
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                throw;
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
-        catch
+        catch (Exception exception)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 throw new OperationCanceledException(cancellationToken);
             }
 
-            await MarkerFejletAsync(context, analyseId, cancellationToken);
+            var fejlbesked = exception is DokumentAnalyseKontekstOverskredetException
+                ? KontekstOverskredetFejlbesked
+                : GenerelFejlbesked;
+            logger.LogError(
+                "Analyse {AnalyseId} fejlede med {Fejltype}.",
+                analyseId,
+                exception.GetType().Name);
+            context.ChangeTracker.Clear();
+            await MarkerFejletAsync(context, analyseId, fejlbesked, cancellationToken);
         }
     }
 
     private async Task MarkerFejletAsync(
         ByggevaernetDbContext context,
         Guid analyseId,
+        string fejlbesked,
         CancellationToken cancellationToken)
     {
         try
@@ -129,7 +166,7 @@ public sealed class AnalyseBaggrundstjeneste(
             }
 
             analyse.Status = AnalyseStatus.Fejlet;
-            analyse.Fejlbesked = GenerelFejlbesked;
+            analyse.Fejlbesked = fejlbesked;
             await context.SaveChangesAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

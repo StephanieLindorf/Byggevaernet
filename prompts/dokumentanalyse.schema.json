@@ -18,10 +18,6 @@
             "enum": ["absolut", "relativ"],
             "description": "absolut: en bestemt dato står i teksten. relativ: fristen regnes fra en hændelse."
           },
-          "dato": {
-            "type": "string",
-            "description": "Kun for absolutte frister: datoen fra teksten i formatet ÅÅÅÅ-MM-DD. Udelades for relative frister."
-          },
           "haendelse": {
             "type": "string",
             "description": "Kun for relative frister: den hændelse, fristen regnes fra."

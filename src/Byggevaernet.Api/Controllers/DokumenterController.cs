@@ -136,6 +136,31 @@ public sealed class DokumenterController(DokumentService dokumentService) : Cont
         return Ok(resultat.Status ?? new HentAnalyseStatusResponse(null, null));
     }
 
+    [HttpGet("{dokumentId:guid}/analyse/fund")]
+    [ProducesResponseType<HentAnalyseFundResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<HentAnalyseFundResponse>> HentAnalyseFundAsync(
+        Guid dokumentId,
+        CancellationToken cancellationToken)
+    {
+        var brugerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (brugerId is null)
+        {
+            return Unauthorized();
+        }
+
+        var resultat = await dokumentService.HentAnalyseFundAsync(
+            brugerId,
+            dokumentId,
+            cancellationToken);
+        if (!resultat.DokumentFindes)
+        {
+            return NotFound();
+        }
+
+        return Ok(resultat.Fund);
+    }
+
     [HttpDelete("{dokumentId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

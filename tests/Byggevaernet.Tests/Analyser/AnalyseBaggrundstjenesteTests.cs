@@ -156,20 +156,22 @@ public class AnalyseBaggrundstjenesteTests
     public async Task US_2_5_Kriterie4_ApiStopBevarerIGangStatus()
     {
         var analysator = new FakeDokumentAnalysator { HoldesTilbage = true };
-        await using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var connectionString = $"Data Source=api-stop-{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
+        await using var aabentAnker = new SqliteConnection(connectionString);
+        await aabentAnker.OpenAsync();
         var options = new DbContextOptionsBuilder<ByggevaernetDbContext>()
-            .UseSqlite(connection)
+            .UseSqlite(connectionString)
             .Options;
         await using (var context = new ByggevaernetDbContext(options))
         {
             await context.Database.EnsureCreatedAsync();
         }
+        analysator.AngivDokumenttekstopslag(options);
 
         var koe = new AnalyseKoe();
         using var provider = new ServiceCollection()
             .AddLogging()
-            .AddDbContext<ByggevaernetDbContext>(dbOptions => dbOptions.UseSqlite(connection))
+            .AddDbContext<ByggevaernetDbContext>(dbOptions => dbOptions.UseSqlite(connectionString))
             .AddSingleton<IDokumentAnalysator>(analysator)
             .BuildServiceProvider();
         var tjeneste = new AnalyseBaggrundstjeneste(
@@ -239,7 +241,11 @@ public class AnalyseBaggrundstjenesteTests
             Id = Guid.NewGuid(),
             Navn = $"{analyseId}.pdf",
             Byggeprojekt = byggeprojekt,
-            DokumentFil = new DokumentFil { Indhold = [1, 2, 3] }
+            DokumentFil = new DokumentFil { Indhold = [1, 2, 3] },
+            Sider =
+            [
+                new Side { Sidenummer = 1, Tekst = $"Dokument {analyseId}" }
+            ]
         };
         dokument.Analyse = new Analyse
         {

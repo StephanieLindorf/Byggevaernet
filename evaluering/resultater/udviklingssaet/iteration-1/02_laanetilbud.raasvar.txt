@@ -1,0 +1,57 @@
+{
+  "deadlines": [
+    {
+      "beskrivelse": "Frist for at acceptere byggekredittilbudket.",
+      "fristtype": "absolut",
+      "side": 2,
+      "citat": "Tilbuddet skal accepteres senest den 28. februar 2027."
+    },
+    {
+      "beskrivelse": "Frist for at indfri byggekreditten med et realkreditlån.",
+      "fristtype": "relativ",
+      "side": 2,
+      "citat": "Byggekreditten skal indfries med et realkreditlån senest 3 måneder efter, at ibrugtagningstilladelsen er udstedt.",
+      "haendelse": "ibrugtagningstilladelsen er udstedt",
+      "antal": 3,
+      "enhed": "maaneder"
+    }
+  ],
+  "oekonomi": [
+    {
+      "beskrivelse": "Beløb for byggekreditten.",
+      "forklaring": "Dette er det samlede beløb, der skal lånes til opførelse af boligen.",
+      "side": 1,
+      "citat": "Byggekreditten udgør 2.800.000 kr."
+    },
+    {
+      "beskrivelse": "Årlig rente på byggekreditten.",
+      "forklaring": "Husbyggeren skal betale denne variabel rente på det beløb, der er udlånt i løbet af året.",
+      "side": 1,
+      "citat": "Renten er variabel og udgør i dag 6,25 procent om året."
+    },
+    {
+      "beskrivelse": "Stiftelsesprovision ved etablering af kreditten.",
+      "forklaring": "Husbyggeren skal betale en provision på 0,5 procent af det samlede kreditbeløb, når kreditten oprettes.",
+      "side": 1,
+      "citat": "Ved etablering af byggekreditten betales en stiftelsesprovision på 0,5 procent af kreditbeløbet."
+    },
+    {
+      "beskrivelse": "Gebyr ved hver udbetaling fra kreditten.",
+      "forklaring": "Husbyggeren skal betale et fast gebyr på 250 kr. hver gang der sker en udbetaling fra byggekreditten.",
+      "side": 1,
+      "citat": "Ved hver udbetaling fra byggekreditten opkræves et gebyr på 250 kr."
+    },
+    {
+      "beskrivelse": "Tinglysningsafgift for pantebrevet.",
+      "forklaring": "Husbyggeren skal selv betale tinglysningsafgiften, der er forbundet med at sikre kreditten ved pant i ejendommen.",
+      "side": 2,
+      "citat": "Tinglysningsafgiften af pantebrevet betales af jer."
+    },
+    {
+      "beskrivelse": "Rentehøjelse ved forsinket indfrielse.",
+      "forklaring": "Hvis byggekreditten ikke indfries inden for den aftalte frist, vil renten stige med 2 procentpoint.",
+      "side": 2,
+      "citat": "Indfries kreditten ikke rettidigt, forhøjes renten med 2 procentpoint."
+    }
+  ]
+}

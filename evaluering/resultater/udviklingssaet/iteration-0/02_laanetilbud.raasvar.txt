@@ -1,0 +1,51 @@
+{
+  "deadlines": [
+    {
+      "beskrivelse": "Tilbuddet skal accepteres.",
+      "fristtype": "absolut",
+      "side": 2,
+      "citat": "Tilbuddet skal accepteres senest den 28. februar 2027."
+    },
+    {
+      "beskrivelse": "Byggekreditten skal indfries med et realkreditlån.",
+      "fristtype": "relativ",
+      "side": 2,
+      "citat": "Byggekreditten skal indfries med et realkreditlån senest 3 måneder efter, at ibrugtagningstilladelsen er udstedt.",
+      "haendelse": "ibrugtagningstilladelsen er udstedt",
+      "antal": 3,
+      "enhed": "maaneder"
+    }
+  ],
+  "oekonomi": [
+    {
+      "beskrivelse": "Der betales en stiftelsesprovision ved etablering af kreditten.",
+      "forklaring": "Husbyggeren skal forvente en ekstra udgift på 0,5 procent af kreditbeløbet, når byggekreditten oprettes.",
+      "side": 1,
+      "citat": "Ved etablering af byggekreditten betales en stiftelsesprovision på 0,5 procent af kreditbeløbet."
+    },
+    {
+      "beskrivelse": "Der opkræves et gebyr ved hver udbetaling.",
+      "forklaring": "Husbyggeren skal forvente en løbende ekstra udgift på 250 kr. hver gang der udbetales fra kreditten.",
+      "side": 1,
+      "citat": "Ved hver udbetaling fra byggekreditten opkræves et gebyr på 250 kr."
+    },
+    {
+      "beskrivelse": "Tinglysningsafgiften for pantebrevet skal betales af husbyggeren.",
+      "forklaring": "Husbyggeren bærer selve omkostningen ved at tinglyse sikkerheden i form af pant i ejendommen.",
+      "side": 2,
+      "citat": "Tinglysningsafgiften af pantebrevet betales af jer."
+    },
+    {
+      "beskrivelse": "Renten kan forhøjes ved sen indfrielse.",
+      "forklaring": "Hvis byggekreditten ikke indfries rettidigt, vil husbyggeren skulle forvente en øget rente på 2 procentpoint.",
+      "side": 2,
+      "citat": "Indfries kreditten ikke rettidigt, forhøjes renten med 2 procentpoint."
+    },
+    {
+      "beskrivelse": "Husbyggeren skal løbende sende en opgørelse over byggeudgifter.",
+      "forklaring": "Husbyggeren har en pålæggelse om at dokumentere og rapportere de afholdte og forventede udgifter løbende for at give banken mulighed for at følge med i økonomien.",
+      "side": 2,
+      "citat": "I skal løbende sende os en opgørelse over afholdte og forventede byggeudgifter, så vi kan følge med i byggeriets økonomi."
+    }
+  ]
+}

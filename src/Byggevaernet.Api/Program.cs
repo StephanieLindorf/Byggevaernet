@@ -27,10 +27,7 @@ builder.Services.AddScoped<BrugerkontoService>();
 builder.Services.AddSingleton<PdfDokumentBehandler>();
 builder.Services.AddScoped<DokumentService>();
 builder.Services.AddSingleton<AnalyseKoe>();
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddScoped<IDokumentAnalysator, SimuleretDokumentAnalysator>();
-}
+builder.Services.AddHttpClient<IDokumentAnalysator, OllamaDokumentAnalysator>();
 
 builder.Services.AddHostedService<AnalyseBaggrundstjeneste>();
 

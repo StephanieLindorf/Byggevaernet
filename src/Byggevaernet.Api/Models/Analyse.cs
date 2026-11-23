@@ -15,4 +15,6 @@ public class Analyse
     public string? Fejlbesked { get; set; }
 
     public Dokument Dokument { get; set; } = null!;
+
+    public ICollection<Fund> Fund { get; set; } = new List<Fund>();
 }

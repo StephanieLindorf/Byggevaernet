@@ -1,0 +1,80 @@
+{
+  "dokument": "01_aftale_badevaerelse.pdf",
+  "annoteretAf": "Stephanie Lindorf",
+  "annoteret": "2026-11-13",
+  "fund": [
+    {
+      "id": "B1",
+      "fundtype": "frist",
+      "side": 1,
+      "citat": "Arbejdet påbegyndes mandag den 6. september 2027.",
+      "fristtype": "absolut"
+    },
+    {
+      "id": "B2",
+      "fundtype": "frist",
+      "side": 1,
+      "citat": "Arbejdet forventes afsluttet inden for 15 arbejdsdage efter opstart, medmindre der findes skjulte skader.",
+      "fristtype": "relativ",
+      "haendelse": "opstart",
+      "antal": 15,
+      "enhed": "arbejdsdage"
+    },
+    {
+      "id": "B3",
+      "fundtype": "frist",
+      "side": 1,
+      "citat": "Valget skal være truffet senest 2 måneder før arbejdets start, så materialerne kan nå at blive leveret.",
+      "fristtype": "relativ",
+      "haendelse": "arbejdets start",
+      "antal": 2,
+      "enhed": "maaneder"
+    },
+    {
+      "id": "B4",
+      "fundtype": "frist",
+      "side": 1,
+      "citat": "Badeværelset skal være tømt for løse genstande senest 2 hverdage før arbejdets start.",
+      "fristtype": "relativ",
+      "haendelse": "arbejdets start",
+      "antal": 2,
+      "enhed": "hverdage"
+    },
+    {
+      "id": "B5",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Den aftalte pris er 168.000 kr. inkl. moms og omfatter alle arbejder og materialer beskrevet ovenfor."
+    },
+    {
+      "id": "B6",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Vælger kunden dyrere fliser, betaler kunden forskellen."
+    },
+    {
+      "id": "B7",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Findes der skjulte skader, fx råd i gulvbjælker eller utætte afløb i etageadskillelsen, afregnes udbedringen efter regning."
+    },
+    {
+      "id": "B8",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Ved underskrift betales et depositum på 20 procent af prisen."
+    }
+  ],
+  "ikkeFund": [
+    {
+      "side": 1,
+      "citat": "Kunden sørger for, at håndværkerne har adgang til boligen mellem kl. 7 og 16 i arbejdsperioden.",
+      "begrundelse": "En forpligtelse uden frist."
+    },
+    {
+      "side": 2,
+      "citat": "Fejl og mangler skal meddeles firmaet inden rimelig tid, efter at de er opdaget.",
+      "begrundelse": "Intet tidsrum, så fristen kan ikke angives med antal og enhed."
+    }
+  ]
+}

@@ -14,7 +14,9 @@ namespace Byggevaernet.Tests.Brugerkonto;
 
 internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<Program>
 {
-    private readonly SqliteConnection connection = new("Data Source=:memory:");
+    private readonly string connectionString =
+        $"Data Source=Byggevaernet-{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
+    private readonly SqliteConnection connection;
     private readonly SaveChangesInterceptor? saveChangesInterceptor;
     private readonly Action<ByggevaernetDbContext>? initialiserDatabase;
 
@@ -26,15 +28,17 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
         this.saveChangesInterceptor = saveChangesInterceptor;
         this.initialiserDatabase = initialiserDatabase;
         Analysator = analysator ?? new FakeDokumentAnalysator();
+        connection = new SqliteConnection(connectionString);
         connection.Open();
 
         var options = new DbContextOptionsBuilder<ByggevaernetDbContext>()
-            .UseSqlite(connection)
+            .UseSqlite(connectionString)
             .Options;
         using var context = new ByggevaernetDbContext(options);
         context.Database.EnsureCreated();
         this.initialiserDatabase?.Invoke(context);
         context.SaveChanges();
+        Analysator.AngivDokumenttekstopslag(options);
     }
 
     public FakeDokumentAnalysator Analysator { get; }
@@ -56,13 +60,14 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
 
             services.AddDbContext<ByggevaernetDbContext>(options =>
             {
-                options.UseSqlite(connection);
+                options.UseSqlite(connectionString);
                 if (saveChangesInterceptor is not null)
                 {
                     options.AddInterceptors(saveChangesInterceptor);
                 }
             });
 
+            services.RemoveAll<IDokumentAnalysator>();
             services.AddSingleton<IDokumentAnalysator>(Analysator);
         });
     }
