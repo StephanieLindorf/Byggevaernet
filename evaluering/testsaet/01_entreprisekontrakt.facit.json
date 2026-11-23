@@ -1,0 +1,128 @@
+{
+  "dokument": "01_entreprisekontrakt.pdf",
+  "annoteretAf": "Stephanie Lindorf",
+  "annoteret": "2026-11-13",
+  "fund": [
+    {
+      "id": "K1",
+      "fundtype": "oekonomi",
+      "side": 1,
+      "citat": "Udenomsarealer, carport og terrasse er ikke omfattet af aftalen."
+    },
+    {
+      "id": "K2",
+      "fundtype": "frist",
+      "side": 1,
+      "citat": "Byggeriet påbegyndes den 1. marts 2027.",
+      "fristtype": "absolut"
+    },
+    {
+      "id": "K3",
+      "fundtype": "frist",
+      "side": 1,
+      "citat": "Ønsker om tilvalg skal meddeles entreprenøren skriftligt senest 6 uger før byggestart.",
+      "fristtype": "relativ",
+      "haendelse": "byggestart",
+      "antal": 6,
+      "enhed": "uger"
+    },
+    {
+      "id": "K4",
+      "fundtype": "frist",
+      "side": 2,
+      "citat": "Afleveringen sker i uge 34, 2027.",
+      "fristtype": "absolut"
+    },
+    {
+      "id": "K5",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Kontraktsummen er en fast pris på 3.450.000 kr. inklusive moms."
+    },
+    {
+      "id": "K6",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Prisen reguleres ikke i byggeperioden."
+    },
+    {
+      "id": "K7",
+      "fundtype": "frist",
+      "side": 2,
+      "citat": "Fakturaer skal betales senest 8 dage efter modtagelsen.",
+      "fristtype": "relativ",
+      "haendelse": "modtagelsen af fakturaen",
+      "antal": 8,
+      "enhed": "dage"
+    },
+    {
+      "id": "K8",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Ekstraarbejder afregnes efter medgået tid og materialer, medmindre der er aftalt en fast pris for det enkelte arbejde."
+    },
+    {
+      "id": "K9",
+      "fundtype": "oekonomi",
+      "side": 2,
+      "citat": "Afleveres huset senere end aftalt, og skyldes forsinkelsen forhold, som entreprenøren bærer ansvaret for, betaler entreprenøren en dagbod på 1.500 kr. pr. arbejdsdag, indtil huset er afleveret."
+    },
+    {
+      "id": "K10",
+      "fundtype": "frist",
+      "side": 3,
+      "citat": "Mangler, som bygherren opdager efter afleveringen, skal meddeles entreprenøren skriftligt senest 14 dage efter afleveringen.",
+      "fristtype": "relativ",
+      "haendelse": "afleveringen",
+      "antal": 14,
+      "enhed": "dage"
+    },
+    {
+      "id": "K11",
+      "fundtype": "frist",
+      "side": 3,
+      "citat": "Entreprenøren skal afhjælpe mangler inden 10 arbejdsdage efter modtagelse af bygherrens reklamation.",
+      "fristtype": "relativ",
+      "haendelse": "modtagelse af bygherrens reklamation",
+      "antal": 10,
+      "enhed": "arbejdsdage"
+    },
+    {
+      "id": "K12",
+      "fundtype": "frist",
+      "side": 3,
+      "citat": "Entreprenøren indkalder bygherren til et-årsgennemgang senest 12 måneder efter afleveringen.",
+      "fristtype": "relativ",
+      "haendelse": "afleveringen",
+      "antal": 12,
+      "enhed": "maaneder"
+    }
+  ],
+  "ikkeFund": [
+    {
+      "side": 1,
+      "citat": "i overensstemmelse med byggebeskrivelsen af 15. november 2026",
+      "begrundelse": "En dato, der identificerer et dokument, ikke en frist."
+    },
+    {
+      "side": 1,
+      "citat": "Boligens bruttoareal er 142 m²",
+      "begrundelse": "Et mål, ikke en frist eller et økonomisk forhold."
+    },
+    {
+      "side": 1,
+      "citat": "Kontrakten er underskrevet den 3. januar 2027.",
+      "begrundelse": "En dato for en afsluttet handling, ikke en frist."
+    },
+    {
+      "side": 2,
+      "citat": "Forsinkelse, der skyldes usædvanligt vejrlig, offentlige påbud eller forhold hos bygherren, giver entreprenøren ret til tidsfristforlængelse.",
+      "begrundelse": "Angiver ingen frist eller tidsrum; beskriver kun, hvornår afleveringsfristen kan forlænges."
+    },
+    {
+      "side": 3,
+      "citat": "Entreprenøren har tegnet en byggeskadeforsikring og en entrepriseforsikring, der dækker skader på byggeriet i byggeperioden.",
+      "begrundelse": "Beskytter husbyggeren, men indeholder hverken en frist eller en udgift for husbyggeren."
+    }
+  ]
+}
