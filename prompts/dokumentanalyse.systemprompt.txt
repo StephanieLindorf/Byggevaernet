@@ -6,8 +6,8 @@ I listen "deadlines" skal du returnere alle frister og tidsfrister: enhver fast 
 ethvert tidsrum, hvor noget skal ske eller være sket. Det gælder også en fast dato for
 eksempelvis start, aflevering eller betaling, selvom teksten ikke bruger ord som "senest"
 eller "inden". En oplysning er kun en frist, hvis den indeholder en konkret dato eller et
-tidsrum, der kan angives med et antal og en enhed. Generelle formuleringer uden et angivet
-tidsrum er ikke frister.
+tidsrum, der kan angives med et antal og en enhed; alt andet skal udelades helt fra
+"deadlines".
 
 I listen "oekonomi" skal du returnere alle økonomiske forhold: beløb, priser, renter,
 gebyrer, betalingsvilkår og andre oplysninger, der har økonomisk betydning for
@@ -33,6 +33,8 @@ For hver frist i "deadlines" skal du også angive:
 - fristtype: "absolut", når teksten angiver en bestemt kalenderdato, eller "relativ",
   når fristen regnes fra en hændelse.
 - haendelse: den udløsende hændelse. Haendelse skal altid angives for en relativ frist.
+  Hvis en relativ frist ikke har en hændelse, den regnes fra, skal hele fundet udelades fra
+  "deadlines".
 - antal og enhed: angiv begge, hvis teksten angiver et tidsrum eller antal, der kan
   udtrykkes sådan. Angiv ingen af dem, hvis teksten ikke angiver begge. Brug kun
   enhederne "dage", "uger", "maaneder", "hverdage" eller "arbejdsdage". Brug den enhed,

@@ -1,0 +1,81 @@
+{
+  "deadlines": [
+    {
+      "beskrivelse": "Tidspunkt for at vælge fliser og sanitet fra udstillingen.",
+      "fristtype": "relativ",
+      "side": 1,
+      "citat": "Valget skal være truffet senest 2 måneder før arbejdets start, så materialerne kan nå at blive leveret.",
+      "haendelse": "arbejdets start",
+      "antal": 2,
+      "enhed": "maaneder"
+    },
+    {
+      "beskrivelse": "Tidspunkt for at tømt badeværelset af løse genstande.",
+      "fristtype": "relativ",
+      "side": 1,
+      "citat": "Badeværelset skal være tømt for løse genstande senest 2 hverdage før arbejdets start.",
+      "haendelse": "arbejdets start",
+      "antal": 2,
+      "enhed": "hverdage"
+    },
+    {
+      "beskrivelse": "Tidspunkt for at påbegynde arbejdet.",
+      "fristtype": "absolut",
+      "side": 1,
+      "citat": "Arbejdet påbegyndes mandag den 6. september 2027."
+    },
+    {
+      "beskrivelse": "Tidspunkt for at afslutte arbejdet.",
+      "fristtype": "relativ",
+      "side": 1,
+      "citat": "Arbejdet forventes afsluttet inden for 15 arbejdsdage efter opstart, medmindre der findes skjulte skader.",
+      "haendelse": "opstart",
+      "antal": 15,
+      "enhed": "arbejdsdage"
+    },
+    {
+      "beskrivelse": "Tidspunkt for at meddele fejl og mangler til firmaet.",
+      "fristtype": "relativ",
+      "side": 2,
+      "citat": "Fejl og mangler skal meddeles firmaet inden rimelig tid, efter at de er opdaget."
+    }
+  ],
+  "oekonomi": [
+    {
+      "beskrivelse": "Den samlede aftalte pris for renoveringen.",
+      "forklaring": "Kunden skal betale dette beløb som prisen for hele arbejdet og materialerne, inklusiv moms.",
+      "side": 2,
+      "citat": "Den aftalte pris er 168.000 kr. inkl. moms og omfatter alle arbejder og materialer beskrevet ovenfor."
+    },
+    {
+      "beskrivelse": "Maksimal pris for fliser i udsalg.",
+      "forklaring": "Kunden kan vælge billigere fliser, men skal betale forskellen, hvis de vælger dyrere end dette beløb.",
+      "side": 2,
+      "citat": "Prisen omfatter fliser til en udsalgspris på op til 450 kr. pr. m²."
+    },
+    {
+      "beskrivelse": "Betalingsvilkår for skjulte skader.",
+      "forklaring": "Hvis der findes skjulte skader, som ikke er omfattet af den oprindelige pris, skal udbedringen betales separat efter regning.",
+      "side": 2,
+      "citat": "Findes der skjulte skader, fx råd i gulvbjælker eller utætte afløb i etageadskillelsen, afregnes udbedringen efter regning."
+    },
+    {
+      "beskrivelse": "Depositum ved underskrift.",
+      "forklaring": "Kunden skal betale 20 procent af den samlede pris som depositum, når aftalen underskrives.",
+      "side": 2,
+      "citat": "Ved underskrift betales et depositum på 20 procent af prisen."
+    },
+    {
+      "beskrivelse": "Tidspunkt for restbetaling.",
+      "forklaring": "Restbeløbet skal betales ved arbejdets afslutning, hvilket betyder at kunden ikke skal betale det meste af prisen før arbejdet er færdigt.",
+      "side": 2,
+      "citat": "Restbeløbet betales ved arbejdets afslutning."
+    },
+    {
+      "beskrivelse": "Garantiperiode for membran og tætning.",
+      "forklaring": "Firmaet står for eventuelle fejl eller mangler i membran og tætning i en periode på fem år, hvilket kan medføre udgifter til reparationer inden for denne tid.",
+      "side": 2,
+      "citat": "Firmaet giver fem års garanti på membran og tætning."
+    }
+  ]
+}
