@@ -32,7 +32,7 @@
 
 ## 6. Samlet verifikation
 
-- [ ] 6.1 Kør Release-build med `-warnaserror`, alle automatiske tests og sårbarhedstjek af pakker; verificér at alle kommandoer består, og at tests ikke kræver Ollama.
+- [x] 6.1 Kør Release-build med `-warnaserror`, alle automatiske tests og sårbarhedstjek af pakker; verificér at alle kommandoer består, og at tests ikke kræver Ollama.
 - [ ] 6.2 Kør manuel app-test mod udviklingssættet med Ollama startet, og gentag med Ollama stoppet; verificér fund, tomt resultat, citater, status og fast fejlbesked uden delvise fund. Projektejer gennemgår og afkrydser den manuelle test (US-2.5 kriterie 2–3, US-4.1 kriterie 1–5, US-5.1 kriterie 1–4).
 
 ## 7. Projektejerens promptlåsning og evaluering
