@@ -23,6 +23,7 @@ builder.Services
     .AddRefitGeneratedClient<IDokumentApi>()
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress))
     .AddHttpMessageHandler<CookieHandler>();
+builder.Services.AddSingleton<DisclaimerTilstand>();
 builder.Services.AddRadzenComponents();
 
 await builder.Build().RunAsync();

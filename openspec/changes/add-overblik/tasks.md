@@ -2,19 +2,19 @@
 
 ## 1. Disclaimer (US-11.1) og bekræftelsestekst
 
-- [ ] 1.1 Tilføj en klienttilstandsklasse for disclaimerens sessions-lokale
+- [x] 1.1 Tilføj en klienttilstandsklasse for disclaimerens sessions-lokale
   lukkestatus, registrér den som singleton, og vis en lukkbar `RadzenAlert` på
   `src\Byggevaernet.Client\Pages\DokumentDetaljer.razor`, når analysen er
   `Faerdig`. Unit-test tilstanden isoleret, så lukning respekteres under
   navigation, men ny instans efter genindlæsning eller ny fane viser
   disclaimeren igen (US-11.1 kriterie 1–2).
-- [ ] 1.2 Ændr genanalysens faste tekst til "De eksisterende fund slettes.",
+- [x] 1.2 Ændr genanalysens faste tekst til "De eksisterende fund slettes.",
   opdatér kun den forventede tekst i
   `DokumentFormatering_BekraeftelsestekstErDenFastsatteTekst`, og behold
   testens navn og kontrol uændret. Kør de berørte
   `DokumentFormateringTests` og analyse-API-tests for at verificere den
   godkendte undtagelse (US-2.5 kriterie 9).
-- [ ] 1.3 Kør solution-build og de fokuserede klient-/dokumenttests efter
+- [x] 1.3 Kør solution-build og de fokuserede klient-/dokumenttests efter
   sektion 1; alle skal bestå, så sektionen kan merges uafhængigt (US-11.1,
   US-2.5 kriterie 9).
 

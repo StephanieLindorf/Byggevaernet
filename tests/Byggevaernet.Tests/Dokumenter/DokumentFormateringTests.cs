@@ -175,7 +175,15 @@ public class DokumentFormateringTests
     public void DokumentFormatering_BekraeftelsestekstErDenFastsatteTekst()
     {
         Assert.Equal(
-            "De eksisterende fund og de datoer, du har angivet for dem, slettes.",
+            "De eksisterende fund slettes.",
             DokumentFormatering.GenanalyseBekraeftelseTekst);
+    }
+
+    [Fact]
+    public void US_11_1_Kriterie1_DisclaimerTekstErDenFastsatteTekst()
+    {
+        Assert.Equal(
+            "Analysen er lavet med AI og er et supplement til, ikke en erstatning for, professionel rådgivning. Kontrollér fundene i dokumentet, og spørg din rådgiver eller entreprenør, hvis du er i tvivl.",
+            DokumentFormatering.DisclaimerTekst);
     }
 }

@@ -3,6 +3,7 @@
 @inject IDokumentApi DokumentApi
 @inject NavigationManager Navigation
 @inject DialogService DialogService
+@inject DisclaimerTilstand Disclaimer
 @using System.Net
 @using Byggevaernet.Shared.Dokumenter
 @using Refit
@@ -54,6 +55,17 @@
                       Click="@StartAnalyseAsync"
                       Disabled="@(!KanStarteAnalyse || StarterAnalyse)"
                       IsBusy="@StarterAnalyse" />
+
+        @if (Analyse?.Status == AnalyseStatus.Faerdig)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Info"
+                         Variant="Variant.Flat"
+                         AllowClose="true"
+                         Visible="@(!Disclaimer.ErLukket)"
+                         Close="@Disclaimer.Luk">
+                @DokumentFormatering.DisclaimerTekst
+            </RadzenAlert>
+        }
 
         @if (AnalyseFund?.Frister is not null)
         {

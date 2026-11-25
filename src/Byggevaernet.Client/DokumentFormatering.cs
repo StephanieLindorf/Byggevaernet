@@ -82,7 +82,10 @@ public static class DokumentFormatering
     }
 
     public const string GenanalyseBekraeftelseTekst =
-        "De eksisterende fund og de datoer, du har angivet for dem, slettes.";
+        "De eksisterende fund slettes.";
+
+    public const string DisclaimerTekst =
+        "Analysen er lavet med AI og er et supplement til, ikke en erstatning for, professionel rådgivning. Kontrollér fundene i dokumentet, og spørg din rådgiver eller entreprenør, hvis du er i tvivl.";
 
     public static string HentBeskedOmIkkeAnalyserbart(Analysegrundlag analysegrundlag) =>
         analysegrundlag switch
