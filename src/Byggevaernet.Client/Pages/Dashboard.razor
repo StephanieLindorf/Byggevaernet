@@ -1,7 +1,10 @@
 @page "/dashboard"
 @inject IBrugerkontoApi BrugerkontoApi
+@inject IDokumentApi DokumentApi
 @inject NavigationManager Navigation
 @using System.Net
+@using Byggevaernet.Client.Api
+@using Byggevaernet.Shared.Dokumenter
 @using Refit
 
 <PageTitle>Dashboard</PageTitle>
@@ -16,6 +19,109 @@
     else if (Session is not null)
     {
         <RadzenText>Du er logget ind som @Session.Email.</RadzenText>
+
+        @if (OverblikErIgang)
+        {
+            <RadzenText>Henter overblikket...</RadzenText>
+        }
+        else if (!string.IsNullOrEmpty(Fejlbesked))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                @Fejlbesked
+            </RadzenAlert>
+        }
+        else if (Overblik is not null && Overblik.AntalFaerdigeAnalyser == 0)
+        {
+            <RadzenText>@DokumentFormatering.OverblikTomTilstandTekst</RadzenText>
+            <RadzenButton Text="Gå til dokumenter"
+                          Click="@GaaTilDokumenter" />
+        }
+        else if (Overblik is not null)
+        {
+            <RadzenSelectBar @bind-Value="ValgtFilter" TValue="OverblikFilter">
+                <Items>
+                    <RadzenSelectBarItem Text="Alle" Value="OverblikFilter.Alle" />
+                    <RadzenSelectBarItem Text="Frister" Value="OverblikFilter.Frister" />
+                    <RadzenSelectBarItem Text="Økonomi" Value="OverblikFilter.Oekonomi" />
+                </Items>
+            </RadzenSelectBar>
+
+            @if (FilterVisning.ViserFrister(ValgtFilter))
+            {
+                <RadzenText TextStyle="TextStyle.H5">Frister</RadzenText>
+                @if (Overblik.Frister.Count == 0)
+                {
+                    <RadzenText>@DokumentFormatering.OverblikIngenFristerTekst</RadzenText>
+                }
+                else
+                {
+                    <RadzenStack Gap="0.75rem">
+                        @foreach (var item in Overblik.Frister)
+                        {
+                            <RadzenStack Gap="0.25rem">
+                                <RadzenText><strong>@item.Frist.Beskrivelse</strong></RadzenText>
+                                <RadzenText>@DokumentFormatering.FormaterFrist(item.Frist)</RadzenText>
+                                <RadzenText>Side @item.Frist.Sidenummer</RadzenText>
+                                <RadzenText>
+                                    Citat: <span translate="no">@item.Frist.Citat</span>
+                                </RadzenText>
+                                <RadzenText>
+                                    Dokument:
+                                    <RadzenLink Path="@($"/dokumenter/{item.DokumentId}")">
+                                        <span translate="no">@item.Dokumentnavn</span>
+                                    </RadzenLink>
+                                </RadzenText>
+                                @if (!item.Frist.Verificeret)
+                                {
+                                    <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                                        Kildehenvisningen kunne ikke bekræftes.
+                                    </RadzenAlert>
+                                }
+                            </RadzenStack>
+                        }
+                    </RadzenStack>
+                }
+            }
+
+            @if (FilterVisning.ViserOekonomiskeForhold(ValgtFilter))
+            {
+                <RadzenText TextStyle="TextStyle.H5">Økonomiske forhold</RadzenText>
+                @if (Overblik.OekonomiskeForhold.Count == 0)
+                {
+                    <RadzenText>@DokumentFormatering.OverblikIngenOekonomiskeForholdTekst</RadzenText>
+                }
+                else
+                {
+                    <RadzenStack Gap="0.75rem">
+                        @foreach (var item in Overblik.OekonomiskeForhold)
+                        {
+                            <RadzenStack Gap="0.25rem">
+                                <RadzenText><strong>@item.Forhold.Beskrivelse</strong></RadzenText>
+                                <RadzenText>
+                                    <strong>AI-forklaring:</strong> @item.Forhold.Forklaring
+                                </RadzenText>
+                                <RadzenText>Side @item.Forhold.Sidenummer</RadzenText>
+                                <RadzenText>
+                                    Citat: <span translate="no">@item.Forhold.Citat</span>
+                                </RadzenText>
+                                <RadzenText>
+                                    Dokument:
+                                    <RadzenLink Path="@($"/dokumenter/{item.DokumentId}")">
+                                        <span translate="no">@item.Dokumentnavn</span>
+                                    </RadzenLink>
+                                </RadzenText>
+                                @if (!item.Forhold.Verificeret)
+                                {
+                                    <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                                        Kildehenvisningen kunne ikke bekræftes.
+                                    </RadzenAlert>
+                                }
+                            </RadzenStack>
+                        }
+                    </RadzenStack>
+                }
+            }
+        }
     }
     else if (!string.IsNullOrEmpty(Fejlbesked))
     {
@@ -26,9 +132,17 @@
 @code {
     private BrugerSessionResponse? Session { get; set; }
 
+    private HentOverblikResponse? Overblik { get; set; }
+
     private string? Fejlbesked { get; set; }
 
     private bool ErIgang { get; set; } = true;
+
+    private bool OverblikErIgang { get; set; }
+
+    private OverblikFilter ValgtFilter { get; set; } = OverblikFilter.Alle;
+
+    private OverblikFilterVisning FilterVisning { get; } = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -63,5 +177,55 @@
             ErIgang = false;
         }
     }
+    
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Session is null || Overblik is not null || !string.IsNullOrEmpty(Fejlbesked))
+        {
+            return;
+        }
 
+        await HentOverblikAsync();
+    }
+
+    private async Task HentOverblikAsync()
+    {
+        OverblikErIgang = true;
+        try
+        {
+            var response = await DokumentApi.HentOverblikAsync();
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode || response.Content is null)
+            {
+                Fejlbesked = "Overblikket kunne ikke hentes. Prøv igen.";
+                return;
+            }
+
+            Overblik = response.Content;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException)
+        {
+            Fejlbesked = "Overblikket kunne ikke hentes. Prøv igen.";
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbesked = "Overblikket kunne ikke hentes. Prøv igen.";
+        }
+        finally
+        {
+            OverblikErIgang = false;
+        }
+    }
+
+    private void GaaTilDokumenter() =>
+        Navigation.NavigateTo("/dokumenter");
 }

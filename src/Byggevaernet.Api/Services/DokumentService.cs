@@ -3,6 +3,7 @@ using Byggevaernet.Api.Models;
 using Byggevaernet.Shared.Dokumenter;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using System.Globalization;
 
 namespace Byggevaernet.Api.Services;
 
@@ -337,6 +338,76 @@ public sealed class DokumentService(
             .ToListAsync(cancellationToken);
 
         return (true, new HentAnalyseFundResponse(frister, oekonomiskeForhold));
+    }
+
+    public async Task<HentOverblikResponse> HentOverblikAsync(
+        string brugerId,
+        CancellationToken cancellationToken)
+    {
+        var byggeprojektId = await HentByggeprojektIdAsync(brugerId, cancellationToken);
+        if (byggeprojektId is null)
+        {
+            return new HentOverblikResponse(0, [], []);
+        }
+
+        var dokumenter = await context.Dokumenter
+            .AsNoTracking()
+            .Where(dokument =>
+                dokument.ByggeprojektId == byggeprojektId.Value
+                && dokument.Analyse != null
+                && dokument.Analyse.Status == AnalyseStatus.Faerdig)
+            .Select(dokument => new
+            {
+                dokument.Id,
+                dokument.Navn,
+                Frister = dokument.Analyse!.Fund
+                    .OfType<Frist>()
+                    .Select(fund => new FristDto(
+                        fund.Beskrivelse,
+                        fund.Citat,
+                        fund.Sidenummer,
+                        fund.Verificeret,
+                        fund.Fristtype,
+                        fund.Haendelse,
+                        fund.Antal,
+                        fund.Enhed))
+                    .ToList(),
+                OekonomiskeForhold = dokument.Analyse!.Fund
+                    .OfType<OekonomiskForhold>()
+                    .Select(fund => new OekonomiskForholdDto(
+                        fund.Beskrivelse,
+                        fund.Citat,
+                        fund.Sidenummer,
+                        fund.Verificeret,
+                        fund.Forklaring))
+                    .ToList()
+            })
+            .ToListAsync(cancellationToken);
+
+        var danskSammenligner = StringComparer.Create(
+            CultureInfo.GetCultureInfo("da-DK"),
+            ignoreCase: true);
+
+        var frister = dokumenter
+            .SelectMany(dokument => dokument.Frister.Select(frist =>
+                new OverblikFristDto(dokument.Id, dokument.Navn, frist)))
+            .OrderBy(item => item.Dokumentnavn, danskSammenligner)
+            .ThenBy(item => item.Frist.Sidenummer)
+            .ThenBy(item => item.Frist.Citat, danskSammenligner)
+            .ToList();
+
+        var oekonomiskeForhold = dokumenter
+            .SelectMany(dokument => dokument.OekonomiskeForhold.Select(forhold =>
+                new OverblikOekonomiskForholdDto(dokument.Id, dokument.Navn, forhold)))
+            .OrderBy(item => item.Dokumentnavn, danskSammenligner)
+            .ThenBy(item => item.Forhold.Sidenummer)
+            .ThenBy(item => item.Forhold.Citat, danskSammenligner)
+            .ToList();
+
+        return new HentOverblikResponse(
+            dokumenter.Count,
+            frister,
+            oekonomiskeForhold);
     }
 
     public async Task<bool> SletAsync(

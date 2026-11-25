@@ -82,7 +82,19 @@ public static class DokumentFormatering
     }
 
     public const string GenanalyseBekraeftelseTekst =
-        "De eksisterende fund og de datoer, du har angivet for dem, slettes.";
+        "De eksisterende fund slettes.";
+
+    public const string DisclaimerTekst =
+        "Analysen er lavet med AI og er et supplement til, ikke en erstatning for, professionel rådgivning. Kontrollér fundene i dokumentet, og spørg din rådgiver eller entreprenør, hvis du er i tvivl.";
+
+    public const string OverblikTomTilstandTekst =
+        "Du har endnu ingen analyserede dokumenter. Upload et dokument, og start en analyse for at se dine frister og økonomiske forhold her.";
+
+    public const string OverblikIngenFristerTekst =
+        "Der er ingen frister i de analyserede dokumenter.";
+
+    public const string OverblikIngenOekonomiskeForholdTekst =
+        "Der er ingen økonomiske forhold i de analyserede dokumenter.";
 
     public static string HentBeskedOmIkkeAnalyserbart(Analysegrundlag analysegrundlag) =>
         analysegrundlag switch

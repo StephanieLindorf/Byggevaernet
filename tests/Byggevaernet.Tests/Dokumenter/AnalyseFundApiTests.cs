@@ -498,6 +498,342 @@ public sealed class AnalyseFundApiTests
         Assert.Equal(HttpStatusCode.NotFound, ukendtResponse.StatusCode);
     }
 
+    [Fact]
+    public async Task US_11_2_Kriterie1_OverblikReturnererFristerOgOekonomiFraAlleFaerdigeDokumenter()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-alle-fund@example.com");
+        var foersteDokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Foerste.pdf",
+            "Dette er det første dokument til analyse.");
+        var andetDokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Andet.pdf",
+            "Dette er det andet dokument til analyse.");
+
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            foersteDokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Første frist",
+                Citat = "Første citat",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }],
+            [new OekonomiskForhold
+            {
+                Beskrivelse = "Første økonomi",
+                Citat = "Første økonomicitat",
+                Sidenummer = 1,
+                Verificeret = true,
+                Forklaring = "Første forklaring"
+            }]);
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            andetDokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Anden frist",
+                Citat = "Andet citat",
+                Sidenummer = 1,
+                Verificeret = false,
+                Fristtype = Fristtype.Relativ,
+                Haendelse = "ved aflevering"
+            }],
+            [new OekonomiskForhold
+            {
+                Beskrivelse = "Anden økonomi",
+                Citat = "Andet økonomicitat",
+                Sidenummer = 1,
+                Verificeret = false,
+                Forklaring = "Anden forklaring"
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(2, overblik!.AntalFaerdigeAnalyser);
+        Assert.Equal(2, overblik.Frister.Count);
+        Assert.Equal(2, overblik.OekonomiskeForhold.Count);
+        Assert.Equal(
+            ["Andet.pdf", "Foerste.pdf"],
+            overblik.Frister.Select(item => item.Dokumentnavn));
+        Assert.Equal(
+            ["Andet.pdf", "Foerste.pdf"],
+            overblik.OekonomiskeForhold.Select(item => item.Dokumentnavn));
+    }
+
+    [Fact]
+    public async Task US_11_2_Kriterie2_OverblikReturnererDokumentOgVerificeringForHvertFund()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-mapping@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Mapping.pdf",
+            "Dette dokument bruges til mapping af alle felter.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Frist beskrivelse",
+                Citat = "Frist citat",
+                Sidenummer = 2,
+                Verificeret = false,
+                Fristtype = Fristtype.Relativ,
+                Haendelse = "ved overtagelsen",
+                Antal = 3,
+                Enhed = Enhed.Uger
+            }],
+            [new OekonomiskForhold
+            {
+                Beskrivelse = "Økonomisk beskrivelse",
+                Citat = "Økonomisk citat",
+                Sidenummer = 1,
+                Verificeret = true,
+                Forklaring = "Økonomisk forklaring"
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+        var frist = Assert.Single(overblik!.Frister);
+        var forhold = Assert.Single(overblik.OekonomiskeForhold);
+
+        Assert.Equal(dokumentId, frist.DokumentId);
+        Assert.Equal("Mapping.pdf", frist.Dokumentnavn);
+        Assert.Equal("Frist beskrivelse", frist.Frist.Beskrivelse);
+        Assert.Equal("Frist citat", frist.Frist.Citat);
+        Assert.Equal(2, frist.Frist.Sidenummer);
+        Assert.False(frist.Frist.Verificeret);
+        Assert.Equal(Fristtype.Relativ, frist.Frist.Fristtype);
+        Assert.Equal("ved overtagelsen", frist.Frist.Haendelse);
+        Assert.Equal(3, frist.Frist.Antal);
+        Assert.Equal(Enhed.Uger, frist.Frist.Enhed);
+        Assert.Equal(dokumentId, forhold.DokumentId);
+        Assert.Equal("Mapping.pdf", forhold.Dokumentnavn);
+        Assert.Equal("Økonomisk beskrivelse", forhold.Forhold.Beskrivelse);
+        Assert.Equal("Økonomisk citat", forhold.Forhold.Citat);
+        Assert.Equal(1, forhold.Forhold.Sidenummer);
+        Assert.True(forhold.Forhold.Verificeret);
+        Assert.Equal("Økonomisk forklaring", forhold.Forhold.Forklaring);
+    }
+
+    [Fact]
+    public async Task Overblik_UdelukkerAndreBrugeresDokumenter()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var ejerKlient = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-ejer@example.com");
+        using var andenKlient = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-anden@example.com");
+        var ejerDokumentId = await UploadDokumentMedNavnAsync(
+            ejerKlient,
+            "Ejer.pdf",
+            "Ejerens dokument til overblikket.");
+        var andenDokumentId = await UploadDokumentMedNavnAsync(
+            andenKlient,
+            "Anden.pdf",
+            "Den anden brugers dokument til overblikket.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            ejerDokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Ejerfund",
+                Citat = "Ejerens citat",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            andenDokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Andet fund",
+                Citat = "Anden brugers citat",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+
+        using var response = await ejerKlient.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(1, overblik!.AntalFaerdigeAnalyser);
+        var frist = Assert.Single(overblik.Frister);
+        Assert.Equal(ejerDokumentId, frist.DokumentId);
+        Assert.Equal("Ejer.pdf", frist.Dokumentnavn);
+    }
+
+    [Theory]
+    [MemberData(nameof(AnalyseStatusserUdenFaerdigAnalyse))]
+    public async Task Overblik_UdelukkerAnalyserDerIkkeErFaerdige(
+        string scenarie,
+        AnalyseStatus? status)
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            $"overblik-status-{scenarie.GetHashCode()}@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Ikke-færdig.pdf",
+            "Dette dokument har ikke en færdig analyse.");
+        if (status is AnalyseStatus analyseStatus)
+        {
+            await TilfoejAnalyseAsync(factory, dokumentId, analyseStatus);
+        }
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(0, overblik!.AntalFaerdigeAnalyser);
+        Assert.Empty(overblik.Frister);
+        Assert.Empty(overblik.OekonomiskeForhold);
+    }
+
+    [Fact]
+    public async Task US_11_2_Kriterie4_IngenFaerdigeAnalyserGiverNulOgTommeLister()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-ingen-faerdige@example.com");
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(0, overblik!.AntalFaerdigeAnalyser);
+        Assert.Empty(overblik.Frister);
+        Assert.Empty(overblik.OekonomiskeForhold);
+    }
+
+    [Fact]
+    public async Task US_11_2_Kriterie4_FaerdigAnalyseUdenFundTaellesMed()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-faerdig-uden-fund@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "TomAnalyse.pdf",
+            "Dette dokument har en færdig analyse uden fund.");
+        await TilfoejAnalyseAsync(factory, dokumentId, AnalyseStatus.Faerdig);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(1, overblik!.AntalFaerdigeAnalyser);
+        Assert.Empty(overblik.Frister);
+        Assert.Empty(overblik.OekonomiskeForhold);
+    }
+
+    [Fact]
+    public async Task Overblik_SortererEfterDokumentnavnSideOgCitat()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-sortering@example.com");
+        var dokumenter = new[]
+        {
+            ("Åbyhøj.pdf", "Aabyhoej dokument tekst til test"),
+            ("Aftale.pdf", "Aftale dokument tekst til test"),
+            ("Østergade.pdf", "Oester gade dokument tekst"),
+            ("Zoneplan.pdf", "Zoneplan dokument tekst til test"),
+            ("Ærø.pdf", "Aeroe dokument tekst til test")
+        };
+        var dokumentIder = new Dictionary<string, Guid>();
+        foreach (var (navn, tekst) in dokumenter)
+        {
+            dokumentIder[navn] = await UploadDokumentMedNavnAsync(client, navn, tekst);
+        }
+
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentIder["Åbyhøj.pdf"],
+            [
+                new Frist
+                {
+                    Beskrivelse = "Side 2",
+                    Citat = "A-citat",
+                    Sidenummer = 2,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                },
+                new Frist
+                {
+                    Beskrivelse = "Side 1 Z",
+                    Citat = "Z-citat",
+                    Sidenummer = 1,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                },
+                new Frist
+                {
+                    Beskrivelse = "Side 1 A",
+                    Citat = "A-citat",
+                    Sidenummer = 1,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                }
+            ]);
+        foreach (var navn in new[] { "Aftale.pdf", "Zoneplan.pdf", "Ærø.pdf", "Østergade.pdf" })
+        {
+            await TilfoejFaerdigAnalyseAsync(
+                factory,
+                dokumentIder[navn],
+                [new Frist
+                {
+                    Beskrivelse = navn,
+                    Citat = navn,
+                    Sidenummer = 1,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                }]);
+        }
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(
+            [
+                "Aftale.pdf",
+                "Zoneplan.pdf",
+                "Ærø.pdf",
+                "Østergade.pdf",
+                "Åbyhøj.pdf",
+                "Åbyhøj.pdf",
+                "Åbyhøj.pdf"
+            ],
+            overblik!.Frister.Select(item => item.Dokumentnavn));
+        Assert.Equal(
+            ["A-citat", "Z-citat", "A-citat"],
+            overblik.Frister
+                .Where(item => item.Dokumentnavn == "Åbyhøj.pdf")
+                .Select(item => item.Frist.Citat));
+    }
+
     private static async Task<Guid> UploadDokumentAsync(
         HttpClient client,
         string tekst,
@@ -507,6 +843,22 @@ public sealed class AnalyseFundApiTests
         var filindhold = new ByteArrayContent(OpretPdf(tekst, antalSider));
         filindhold.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
         formular.Add(filindhold, "fil", "analyse.pdf");
+        using var response = await client.PostAsync("/api/dokumenter", formular);
+        var upload = await response.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(Analysegrundlag.Analyserbar, upload!.Dokument.Analysegrundlag);
+        return upload.Dokument.Id;
+    }
+
+    private static async Task<Guid> UploadDokumentMedNavnAsync(
+        HttpClient client,
+        string filnavn,
+        string tekst)
+    {
+        using var formular = new MultipartFormDataContent();
+        var filindhold = new ByteArrayContent(OpretPdf(tekst, 1));
+        filindhold.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        formular.Add(filindhold, "fil", filnavn);
         using var response = await client.PostAsync("/api/dokumenter", formular);
         var upload = await response.Content.ReadFromJsonAsync<UploadDokumentResponse>();
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
