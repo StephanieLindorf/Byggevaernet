@@ -35,6 +35,10 @@ public interface IDokumentApi
         Guid id,
         CancellationToken cancellationToken = default);
 
+    [Get("/api/dokumenter/overblik")]
+    Task<ApiResponse<HentOverblikResponse>> HentOverblikAsync(
+        CancellationToken cancellationToken = default);
+
     [Delete("/api/dokumenter/{id}")]
     Task<IApiResponse> SletAsync(Guid id);
 }

@@ -20,7 +20,7 @@
 
 ## 2. Overblik (US-11.2): endpoint, DTO'er, Dashboard-lister, filter og tom-tilstand
 
-- [ ] 2.1 Tilføj nye Shared overbliks-response- og fund-DTO'er uden at ændre
+- [x] 2.1 Tilføj nye Shared overbliks-response- og fund-DTO'er uden at ændre
   eksisterende DTO'er, og implementér et beskyttet endpoint med Refit-kontrakt,
   der returnerer antal dokumenter med færdig analyse samt frister og
   økonomiske forhold med dokumentnavn, side, citat og verificeringsstatus.
@@ -30,7 +30,7 @@
   udelukkes, at hvert fund har dokumentnavn, og at ingen færdige analyser
   giver antal `0` og tomme lister (US-11.2 kriterie 1–2 og
   integrationstestkravene).
-- [ ] 2.2 Udvid den eksisterende
+- [x] 2.2 Udvid den eksisterende
   `src\Byggevaernet.Client\Pages\Dashboard.razor` til at hente overblikket og
   vise frister og økonomiske forhold som separate lister med dokumentnavn,
   side, citat og verificeringsadvarsel. Tilføj klientfilteret "Alle",
@@ -39,7 +39,7 @@
   separate faste sektionsbeskeder. Verificér filter- og tom-tilstandsdata via
   endpointets kontrakt og manuel visning i sektion 5, da klienten ikke bruger
   bUnit (US-11.2 kriterie 1–4, ADR-0004).
-- [ ] 2.3 Kør solution-build og alle relevante API-integrationstests efter
+- [x] 2.3 Kør solution-build og alle relevante API-integrationstests efter
   sektion 2, inklusive brugerisolering, færdig-status, dokumentnavn,
   nul/tomme lister og de eksisterende analysefundtests; alle skal bestå, så
   overblikket kan merges til `master` før dato- og tidslinjearbejdet

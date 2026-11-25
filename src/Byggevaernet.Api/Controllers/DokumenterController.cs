@@ -161,6 +161,20 @@ public sealed class DokumenterController(DokumentService dokumentService) : Cont
         return Ok(resultat.Fund);
     }
 
+    [HttpGet("overblik")]
+    [ProducesResponseType<HentOverblikResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<HentOverblikResponse>> HentOverblikAsync(
+        CancellationToken cancellationToken)
+    {
+        var brugerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (brugerId is null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(await dokumentService.HentOverblikAsync(brugerId, cancellationToken));
+    }
+
     [HttpDelete("{dokumentId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
