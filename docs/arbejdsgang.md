@@ -58,7 +58,7 @@ Lav kun planlægningsartefakter. Skriv ingen kode.
 - [ ] Deterministisk kode har tasks til unit tests
 
 ```text
-openspec validate <change-navn>
+openspec.cmd validate <change-navn>
 git add openspec
 git commit -m "Propose <change-navn>"
 ```
@@ -81,7 +81,12 @@ Fortsæt først til næste sektion, når jeg skriver "fortsæt".
 ```
 
 - [ ] Commit efter hver godkendt sektion
-- [ ] Godkend kun `dotnet`, `dotnet ef` og `openspec` som kommandoer, aldrig generel tilladelse
+- [ ] Godkend kun `dotnet`, `dotnet ef` og `openspec.cmd` som kommandoer, aldrig generel tilladelse
+- [ ] Bed om testlisten før koden, skrevet som almindelig tekst i chatten
+- [ ] Ved ændringer over ca. 15 linjer: bed agenten vise hele filen i chatten før godkendelse, da godkendelsesdialogen afkorter store diffs
+- [ ] Det er filen på disken, der gælder: kontrollér med `type`, især efter flere runder med delvise rettelser. Passer linjetallet ikke med chatversionen, sammenlignes filen med den godkendte version uden mellemrum og linjeskift
+- [ ] Store testfiler skrives i trin (fx hjælpeklasser, derefter testgrupper). Sig eksplicit, at senere trin indsættes før klassens afsluttende klammeparentes og ikke tilføjer en ny
+- [ ] Nye mapper kontrolleres med `git add --dry-run` før commit, da `git status` kun viser mappen
 
 ## Fase 3: Verifikation
 
@@ -92,6 +97,11 @@ dotnet list Byggevaernet.slnx package --vulnerable --include-transitive
 ```
 
 Kommandoerne svarer til CI, så fejl fanges lokalt før PR.
+
+- [ ] Det forventede antal tests er beregnet ud fra den godkendte testliste før kørslen (`[Theory]` med `InlineData` tæller pr. tilfælde)
+- [ ] Antallet aflæses fra opsummeringen i en faktisk kørsel (`Passed: N`), ikke fra `--list-tests`
+- [ ] Ved kode med samtidighed køres hele testsuiten 5–10 gange. Fejler én kørsel, stoppes der, og årsagen findes; der køres ikke igen, til det bliver grønt
+- [ ] `--no-build` bruges kun lige efter et nyt Release-build
 
 Før den manuelle test:
 
@@ -124,7 +134,7 @@ Indsættes i hvert issue, changen dækker.
 ## Fase 5: Archive og pull request
 
 ```text
-openspec archive <change-navn>
+openspec.cmd archive <change-navn>
 git add openspec
 git commit -m "Arkivér <change-navn>"
 git push -u origin <change-navn>
@@ -133,3 +143,14 @@ git push -u origin <change-navn>
 - [ ] PR'en har `Closes #n` for hvert issue, der er fuldt implementeret
 - [ ] Delvist implementerede issues står som `Relateret til #n` med begrundelse
 - [ ] CI er grøn, og Definition of Done er krydset af
+
+## Miljø og kommandoer
+
+- En opdatering af Visual Studio kan fjerne .NET 10 SDK. Kør `dotnet --list-sdks` efter hver opdatering; .NET-SDK'er installeres med Microsofts standalone-installer.
+- Fra PowerShell kaldes OpenSpec som `openspec.cmd`, ikke `openspec` (execution policy), ikke via `cmd /c` og ikke via `npm exec` (kan hente pakker fra registret).
+- Tekstfiler læses i Windows PowerShell 5.1 med `-Encoding UTF8`, ellers bliver æ, ø og å forkerte ved optælling og sammenligning.
+- I Command Prompt kopieres kun kommandoer ind, aldrig udskrift. Linjer som `C:\...>git status` læses som en kommando med `>` og laver tomme filer.
+- I Command Prompt er `^` et escape-tegn. Git-kommandoer med `^` (fx `prompt-laast-v1^{commit}`) sættes i anførselstegn, eller man bruger `git rev-list -n 1 <tag>`.
+- `git checkout <commit> -- <fil>` stager filen med det samme, så den vises med `git diff --cached`, ikke med `git diff`.
+- `ollama list` starter selv Ollama-serveren og kan ikke bruges til at kontrollere, at Ollama er stoppet. Brug `tasklist | findstr /i ollama` og `curl http://localhost:11434`.
+- "Stop Debugging" i Visual Studio stopper ikke altid `Byggevaernet.Api.exe`. Kontrollér med `tasklist | findstr /i Byggevaernet`, og stop med `taskkill /im Byggevaernet.Api.exe /f`.

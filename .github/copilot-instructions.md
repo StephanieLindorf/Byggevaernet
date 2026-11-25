@@ -9,6 +9,8 @@ Byggeværnet er et proof of concept, der hjælper private husbyggere med at find
 - Er specifikationen uklar, eller vil opgaven afvige fra en vedtagen ADR, så stop og spørg i stedet for at gætte.
 - Tilføj ikke NuGet-pakker ud over dem, der er nævnt nedenfor, uden at spørge først.
 - Afslut hver opgave med et kort resumé: hvad du har lavet, hvilke filer der er ændret, og hvad projektejer bør kontrollere. Resuméet bruges i issuets AI-standup-log.
+- OpenSpec kaldes fra PowerShell som `openspec.cmd`, ikke som `openspec` (execution policy), ikke via `cmd /c` (Copilot CLI læser `/c` som C-drevet) og ikke via `npm exec` (kan hente pakker fra registret).
+- Tekstfiler læses i Windows PowerShell 5.1 med `-Encoding UTF8`. Ellers bliver æ, ø og å forkerte ved optælling og sammenligning.
 
 ## Teknologi
 
@@ -38,6 +40,7 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 
 - DTO'er placeres kun i `Byggevaernet.Shared`.
 - Enums, der bruges i DTO'er, ligger i `Byggevaernet.Shared` og deles af API'ets entiteter og DTO'erne.
+- Enums, der gemmes som tal (fx `Fristtype` og `Enhed`), må ikke få ændret rækkefølge. Nye værdier tilføjes til sidst.
 - Refit-interfaces ligger i `Byggevaernet.Client` og registreres med `AddRefitGeneratedClient`.
 - Valideringsfejl i brugerens forespørgsel giver 400 med den fælles fejl-DTO `FejlResponse` med
   danske fejlbeskeder. Svar-DTO'er ved succes indeholder kun data og intet flag, der gentager
@@ -72,6 +75,8 @@ prompts/                    Prompt og JSON-skema til dokumentanalysen
 - Mapper og navnerum navngives efter funktionsområdet (fx `Dokumenter`, `Analyser`, `Brugerkonto`)
   og må ikke hedde det samme som en entitet. C# fortolker ellers entitetens navn som navnerummet
   i andre filer, fx `new Analyse` som navnerummet `Analyse`.
+- Identifikatorer må ikke indeholde apostrof. Brug sammenskrevne former: `Pdfer`, `Ider`, ikke `Pdf'er`.
+- Metoder må ikke hedde det samme som en type, der bruges i samme klasse (fx en metode `Fristtype(string)` i en klasse, der bruger enummet `Fristtype`).
 - Kommentarer skrives på dansk.
 - Øvrige navne følger Microsofts C#-konventioner.
 
@@ -92,6 +97,11 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 - **ADR-0010:** Sprogmodellen er qwen3.5:4b med num_ctx 16384, temperature 0 og think false. Dokumenter over 15 sider markeres som for lange til analyse. Filer over 20 MB afvises ved upload.
 - **ADR-0011:** Analyser lægges i en kø og afvikles én ad gangen af en baggrundstjeneste med eget scope. Statusforløbet er Afventer, I gang, Færdig eller Fejlet. Ved opstart sættes analyser med status I gang til Fejlet, og analyser med status Afventer lægges i køen igen.
 
+## Tekst og formatering
+
+- Tekst til sprogmodellen bruger `"\n"` som linjeskift, aldrig `Environment.NewLine`. Promptfiler normaliseres til `"\n"` ved indlæsning.
+- Formatering med `da-DK` bruger eksplicitte formatstrenge (fx `"0.0"`) frem for standardformater som `P1`, hvis output afhænger af platformens kulturdata. Dato- og tidsformater, der ikke vises for brugeren, formateres med `InvariantCulture`.
+
 ## Sikkerhed
 
 - Alle endpoints kræver login, undtagen oprettelse af konto og login.
@@ -100,6 +110,8 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 - Alle databaseopslag filtreres på den indloggede brugers id. En bruger må aldrig kunne se eller ændre andres data, heller ikke ved at ændre et id i en URL.
 - Ingen hemmeligheder eller forbindelsesstrenge i klientprojektet.
 - Dokumentindhold og AI-svar må ikke skrives i logfiler.
+- Beskeder til brugeren er faste danske konstanter, som vælges ud fra fejlens type. `exception.Message` må aldrig vises, gemmes eller logges, heller ikke når beskeden er dansk og fast.
+- En `record`, der bærer følsomt indhold (dokumenttekst, råt modelsvar), overskriver `ToString()` og udelader indholdet, da den automatiske `ToString()` skriver alle offentlige egenskaber ud.
 
 ## Test
 
@@ -108,12 +120,29 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
   og kaldes sådan i planer og resuméer.
 - Hvert acceptkriterie i changen skal så vidt muligt dækkes af mindst én test. Testnavnet henviser
   til user story og kriterie, fx `US_2_1_Kriterie2_AfviserFilDerIkkeErPdf`.
-- Tests af krav fra en ADR navngives `ADR_NNNN_…`, fx `ADR_0008_ByggeprojektHarObligatoriskEnTilEnRelationMedKaskadesletning`.
+- Tests af krav fra en ADR navngives `ADR_NNNN_…`, fx `ADR_0008_ByggeprojektHarObligatoriskEnTilEnRelationMedKaskadesletning`. Præfikset skal pege på den ADR, testen beviser.
 - Tests, der hverken dækker et acceptkriterie eller en ADR, men et teknisk krav fra design.md
   eller en regel i denne fil, navngives `<Enhed>_<ForventetAdfaerd>` uden præfiks, hvor enheden
   er den handling eller metode, der testes (fx `LogUd_KraeverLogin`). Manglende `US_`- eller
   `ADR_`-præfiks betyder, at testen ikke indgår i sporbarheden til krav.
 - Eksisterende tests fra tidligere changes må ikke ændres eller omdøbes; nye krav dækkes af nye
-  tests.
+  tests. Testmetoder og kontroller ændres aldrig. Testdata og hjælpeklasser må kun ændres, når det er
+  nødvendigt for en ny grænseflade, og testen stadig beviser det samme; ændringen begrundes i
+  resuméet. En ændring af en hjælpeklasse, der ændrer, hvad testen beviser, svarer til at ændre testen.
+- Typer, som eksisterende tests bruger, får ikke nye positionelle parametre. Ny data lægges i nye typer.
+- Tests af en klasse lægges i den eksisterende testklasse for klassen (`<Klasse>Tests`). Der oprettes
+  ikke en ny testklasse pr. change.
+- Mappingtests bruger forskellige værdier i alle felter og kontrollerer hvert felt, så ombyttede felter
+  opdages.
+- Tests af en hashfunktion eller anden ren beregning kontrollerer mod en fast, uafhængigt beregnet
+  værdi, ikke kun at to kald giver det samme.
+- Tests af formatering med en bestemt kultur sætter `CurrentCulture` til en anden kultur (fx `en-US`),
+  så de ikke består tilfældigt på en dansk maskine.
+- SQLite i hukommelsen bruges med en eksplicit åbnet `SqliteConnection`. Tilgår en baggrundstjeneste
+  og testen databasen samtidig, må de ikke dele én forbindelse; brug en navngiven in-memory-database
+  med `Cache=Shared`. Det gælder også tests, der bygger baggrundstjenesten uden testfabrikken, og
+  testtrådens egne opslag.
+- Test-PDF'er til analyse har mindst 20 tegn pr. side, og testen kontrollerer `Analyserbar` efter
+  upload. PDF'er bygget med PdfPigs Standard14-skrifttyper bruger kun ASCII (Helvetica kan ikke skrive "å").
 - Kald til Ollama erstattes af en fake i unit tests. Sprogmodellens kvalitet evalueres separat mod
   testsættet, ikke i unit tests.

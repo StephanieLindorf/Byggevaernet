@@ -47,3 +47,12 @@ Grænsen på 15 sider giver plads til ca. 12.900 tokens og efterlader en margen 
 - Valget bygger på én kørsel pr. model med en testkontrakt og et facit af samme ophav. Modellens kvalitet er derfor ikke målt endnu og skal evalueres mod testsættet. Viser testsættet, at modellen ikke er god nok, træffes et nyt valg i en ny ADR.
 - Spiket viste, at modellen ikke ser JSON-skemaets feltbeskrivelser. Systemprompten skal derfor beskrive felterne, når AI-changen implementeres.
 - Svartider og kapacitet gælder for udviklingsmaskinen og kan ikke overføres direkte til anden hardware.
+
+## Tillæg (2026-11-25): Tokenestimat i add-dokumentanalyse
+Beslutningerne ovenfor er uændrede. Tillægget dokumenterer, hvordan grænsen håndhæves før kaldet til sprogmodellen, og en justering, der blev besluttet under implementeringen (#14, sektion 2).
+
+Analysatoren estimerer kaldets størrelse som `ceil(antal tegn / 2,5)` for systemprompten og den sidemarkørmærkede tekst, plus et protokoloverhead, plus 600 outputtokens pr. side og 10 % sikkerhedsmargin. Overskrides 16384, afvises analysen uden kald (`KontekstOverskredet`), og teksten afkortes aldrig.
+
+Grænsetesten med 15 sider à ca. 760 tegn gav 16.452 tokens med et protokoloverhead på 512 og blev derfor afvist, selvom dokumentet overholder sidegrænsen. Protokoloverheadet er sænket til 128 tokens, hvilket giver 16.030 tokens (ca. 350 tokens tilbage). Beslutningen bygger på spikets målte basislinje på ca. 80 tokens inklusive systemprompten; skemaet indgår ikke i det, modellen læser. Tegn pr. token (2,5), outputreserven og marginen blev bevidst ikke løsnet, da tegn pr. token er den største usikkerhed i estimatet.
+
+Konsekvens: Sidegrænsen på 15 sider gælder for sider på ca. 760 tegn. Tættere dokumenter under 15 sider kan stadig afvises af estimatet, når analysen starter. At beregne estimatet allerede ved upload er foreslået i "Forbedringer af AI-analysen efter v1". Modellens kvalitet er evalueret mod testsættet i #59.
