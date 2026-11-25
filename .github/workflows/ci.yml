@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Hent koden
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Installér .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
 
