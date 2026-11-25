@@ -834,6 +834,339 @@ public sealed class AnalyseFundApiTests
                 .Select(item => item.Frist.Citat));
     }
 
+    [Fact]
+    public async Task US_4_2_Kriterie1_OverblikSortererFristerMedDatoEfterDatoDokumentnavnOgSide()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory(
+            tidsudbyder: new FastTidsudbyder(
+                new DateTimeOffset(2027, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-dato-sortering@example.com");
+        var dokumentIder = new Dictionary<string, Guid>
+        {
+            ["Zeta.pdf"] = await UploadDokumentMedNavnAsync(
+                client,
+                "Zeta.pdf",
+                "Zeta dokumenttekst med mindst tyve tegn."),
+            ["Alpha.pdf"] = await UploadDokumentMedNavnAsync(
+                client,
+                "Alpha.pdf",
+                "Alpha dokumenttekst med mindst tyve tegn.")
+        };
+
+        await TilfoejFaerdigAnalyseAsync(
+        factory,
+        dokumentIder["Zeta.pdf"],
+        [
+              new Frist
+                {
+                    Beskrivelse = "Sen frist",
+                    Citat = "20. januar 2027",
+                    Sidenummer = 2,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                },
+                new Frist
+                {
+                    Beskrivelse = "Tidlig frist",
+                    Citat = "16. januar 2027",
+                    Sidenummer = 1,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                },
+                new Frist
+                {
+                    Beskrivelse = "Samme dato side 1",
+                    Citat = "20. januar 2027",
+                    Sidenummer = 1,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                }
+            ]);
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentIder["Alpha.pdf"],
+            [new Frist
+            {
+                Beskrivelse = "Samme dato",
+                Citat = "20. januar 2027",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(
+            ["Tidlig frist", "Samme dato", "Samme dato side 1", "Sen frist"],
+            overblik!.Frister.Select(item => item.Frist.Beskrivelse));
+        Assert.Equal(
+            ["Zeta.pdf", "Alpha.pdf", "Zeta.pdf", "Zeta.pdf"],
+            overblik.Frister.Select(item => item.Dokumentnavn));
+        Assert.All(overblik.Frister, item => Assert.NotNull(item.Dato));
+    }
+
+    [Fact]
+    public async Task Overblik_FristerUdenDatoKommerEfterFristerMedDato()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory(
+            tidsudbyder: new FastTidsudbyder(
+                new DateTimeOffset(2027, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-uden-dato-sortering@example.com");
+        var dokumentIder = new Dictionary<string, Guid>
+        {
+            ["B-Uden.pdf"] = await UploadDokumentMedNavnAsync(
+                client,
+                "B-Uden.pdf",
+                "B dokumenttekst med mindst tyve tegn."),
+            ["Z-Dato.pdf"] = await UploadDokumentMedNavnAsync(
+                client,
+                "Z-Dato.pdf",
+                "Z dato dokumenttekst med tyve tegn."),
+            ["A-Uden.pdf"] = await UploadDokumentMedNavnAsync(
+                client,
+                "A-Uden.pdf",
+                "A dokumenttekst med mindst tyve tegn.")
+        };
+
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentIder["B-Uden.pdf"],
+            [new Frist
+            {
+                Beskrivelse = "B uden dato",
+                Citat = "Fristen afhænger af en hændelse",
+                Sidenummer = 2,
+                Verificeret = true,
+                Fristtype = Fristtype.Relativ,
+                Enhed = Enhed.Uger
+            }]);
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentIder["Z-Dato.pdf"],
+            [new Frist
+            {
+                Beskrivelse = "Med dato",
+                Citat = "15. januar 2027",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentIder["A-Uden.pdf"],
+            [new Frist
+            {
+                Beskrivelse = "A uden dato",
+                Citat = "Ingen dato i dette citat",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(
+            ["Z-Dato.pdf", "A-Uden.pdf", "B-Uden.pdf"],
+            overblik!.Frister.Select(item => item.Dokumentnavn));
+        Assert.NotNull(overblik.Frister[0].Dato);
+        Assert.Null(overblik.Frister[1].Dato);
+        Assert.Null(overblik.Frister[2].Dato);
+    }
+
+    [Fact]
+    public async Task US_4_2_Kriterie2_OverblikReturnererFremhaevetForIDagOgIDagPlus14()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory(
+            tidsudbyder: new FastTidsudbyder(
+                new DateTimeOffset(2027, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-fremhaevet@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Fremhaevet.pdf",
+            "Fremhaevet dokumenttekst med tyve tegn.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentId,
+            [
+                new Frist
+                {
+                    Beskrivelse = "I dag",
+                    Citat = "15. januar 2027",
+                    Sidenummer = 1,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                },
+                new Frist
+                {
+                    Beskrivelse = "Om fjorten dage",
+                    Citat = "29. januar 2027",
+                    Sidenummer = 1,
+                    Verificeret = true,
+                    Fristtype = Fristtype.Absolut
+                }
+            ]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(2, overblik!.Frister.Count);
+        Assert.All(
+            overblik.Frister,
+            item => Assert.Equal(FristStatus.Fremhaevet, item.Status));
+    }
+
+    [Fact]
+    public async Task US_4_2_Kriterie2_OverblikReturnererKommendeForIDagPlus15()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory(
+            tidsudbyder: new FastTidsudbyder(
+                new DateTimeOffset(2027, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-kommende@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Kommende.pdf",
+            "Kommende dokumenttekst med tyve tegn.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Om femten dage",
+                Citat = "30. januar 2027",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(
+            FristStatus.Kommende,
+            Assert.Single(overblik!.Frister).Status);
+    }
+
+    [Fact]
+    public async Task US_4_2_Kriterie3_OverblikReturnererOverskredetForDatoFoerIDag()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory(
+            tidsudbyder: new FastTidsudbyder(
+                new DateTimeOffset(2027, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-overskredet@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Overskredet.pdf",
+            "Overskredet dokumenttekst med tyve tegn.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentId,
+            [new Frist
+            {
+                Beskrivelse = "I går",
+                Citat = "14. januar 2027",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+
+        Assert.Equal(
+            FristStatus.Overskredet,
+            Assert.Single(overblik!.Frister).Status);
+    }
+
+    [Fact]
+    public async Task US_4_2_Kriterie4_OverblikReturnererAarsagForAbsolutFristUdenDato()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory(
+            tidsudbyder: new FastTidsudbyder(
+                new DateTimeOffset(2027, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-absolut-uden-dato@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "AbsolutUdenDato.pdf",
+            "Absolut uden dato dokumenttekst.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Uden dato",
+                Citat = "Der er ingen genkendelig dato",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+        var frist = Assert.Single(overblik!.Frister);
+
+        Assert.Null(frist.Dato);
+        Assert.Null(frist.Status);
+        Assert.Equal(
+            FristDatoAflaeser.DatoenKunneIkkeAflaeses,
+            frist.Aarsag);
+    }
+
+    [Fact]
+    public async Task US_4_2_Kriterie4_OverblikReturnererAarsagForRelativFrist()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory(
+            tidsudbyder: new FastTidsudbyder(
+                new DateTimeOffset(2027, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-relativ-uden-dato@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "RelativUdenDato.pdf",
+            "Relativ uden dato dokumenttekst.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Arbejdsdage",
+                Citat = "Fem arbejdsdage efter hændelsen",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Relativ,
+                Enhed = Enhed.Arbejdsdage
+            }]);
+
+        using var response = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await response.Content.ReadFromJsonAsync<HentOverblikResponse>();
+        var frist = Assert.Single(overblik!.Frister);
+
+        Assert.Null(frist.Dato);
+        Assert.Null(frist.Status);
+        Assert.Equal(FristDatoAflaeser.RegnesIArbejdsdage, frist.Aarsag);
+    }
+
     private static async Task<Guid> UploadDokumentAsync(
         HttpClient client,
         string tekst,

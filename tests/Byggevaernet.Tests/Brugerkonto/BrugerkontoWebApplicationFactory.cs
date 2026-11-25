@@ -19,14 +19,17 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
     private readonly SqliteConnection connection;
     private readonly SaveChangesInterceptor? saveChangesInterceptor;
     private readonly Action<ByggevaernetDbContext>? initialiserDatabase;
+    private readonly TimeProvider? tidsudbyder;
 
     public BrugerkontoWebApplicationFactory(
         SaveChangesInterceptor? saveChangesInterceptor = null,
         Action<ByggevaernetDbContext>? initialiserDatabase = null,
-        FakeDokumentAnalysator? analysator = null)
+        FakeDokumentAnalysator? analysator = null,
+        TimeProvider? tidsudbyder = null)
     {
         this.saveChangesInterceptor = saveChangesInterceptor;
         this.initialiserDatabase = initialiserDatabase;
+        this.tidsudbyder = tidsudbyder;
         Analysator = analysator ?? new FakeDokumentAnalysator();
         connection = new SqliteConnection(connectionString);
         connection.Open();
@@ -69,6 +72,12 @@ internal sealed class BrugerkontoWebApplicationFactory : WebApplicationFactory<P
 
             services.RemoveAll<IDokumentAnalysator>();
             services.AddSingleton<IDokumentAnalysator>(Analysator);
+
+            if (tidsudbyder is not null)
+            {
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton(tidsudbyder);
+            }
         });
     }
 

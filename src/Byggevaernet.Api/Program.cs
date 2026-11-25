@@ -25,6 +25,7 @@ builder.Services
 
 builder.Services.AddScoped<BrugerkontoService>();
 builder.Services.AddSingleton<PdfDokumentBehandler>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<DokumentService>();
 builder.Services.AddSingleton<AnalyseKoe>();
 builder.Services.AddHttpClient<IDokumentAnalysator, OllamaDokumentAnalysator>();

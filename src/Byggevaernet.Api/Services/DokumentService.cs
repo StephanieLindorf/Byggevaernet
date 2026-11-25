@@ -10,7 +10,8 @@ namespace Byggevaernet.Api.Services;
 public sealed class DokumentService(
     ByggevaernetDbContext context,
     PdfDokumentBehandler pdfDokumentBehandler,
-    AnalyseKoe analyseKoe)
+    AnalyseKoe analyseKoe,
+    TimeProvider tidsudbyder)
 {
     public async Task<UploadDokumentResultat> UploadAsync(
         string brugerId,
@@ -387,11 +388,31 @@ public sealed class DokumentService(
         var danskSammenligner = StringComparer.Create(
             CultureInfo.GetCultureInfo("da-DK"),
             ignoreCase: true);
+        var iDag = FristStatusBeregner.HentDagsDato(tidsudbyder);
 
         var frister = dokumenter
             .SelectMany(dokument => dokument.Frister.Select(frist =>
-                new OverblikFristDto(dokument.Id, dokument.Navn, frist)))
-            .OrderBy(item => item.Dokumentnavn, danskSammenligner)
+            {
+                var datoresultat = FristDatoAflaeser.Aflaes(
+                    frist.Citat,
+                    frist.Fristtype,
+                    frist.Enhed);
+                var overblikFrist = new OverblikFristDto(
+                    dokument.Id,
+                    dokument.Navn,
+                    frist);
+
+                return datoresultat.Dato is DateOnly dato
+                    ? overblikFrist with
+                    {
+                        Dato = dato,
+                        Status = FristStatusBeregner.Beregn(dato, iDag)
+                    }
+                    : overblikFrist with { Aarsag = datoresultat.Aarsag };
+            }))
+            .OrderBy(item => item.Dato is null)
+            .ThenBy(item => item.Dato)
+            .ThenBy(item => item.Dokumentnavn, danskSammenligner)
             .ThenBy(item => item.Frist.Sidenummer)
             .ThenBy(item => item.Frist.Citat, danskSammenligner)
             .ToList();
