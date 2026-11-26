@@ -23,6 +23,10 @@ rules:
   specs:
     - Skriv på dansk, men behold OpenSpecs nøgleord (SHALL, MUST, Scenario, WHEN, THEN) uændret.
     - Hvert acceptkriterie fra user storyen bliver ét scenarie.
+    - Brug MODIFIED kun, når teksten i et eksisterende krav skal ændres. Et MODIFIED-krav indeholder kravets fulde tekst og alle dets eksisterende scenarier ordret, også de uændrede. En ny user story i en eksisterende capability skrives som ADDED.
+    - Tekst, som brugeren ser (knapper, labels, overskrifter og beskeder), skrives ordret, som projektejeren har fastsat den i prompten eller issuet. Mangler en tekst, formuleres den ikke; den nævnes som et åbent spørgsmål i design.md.
+  design:
+    - Beslutninger skrives under Decisions, også dem, der er fastsat i prompten eller issuet. Open Questions bruges kun til spørgsmål, som hverken prompten, issues, ADR'er eller domænemodellen besvarer.
   tasks:
     - Hver task henviser til det acceptkriterie, den opfylder.
     - Deterministisk kode har altid en task til unit tests.

@@ -87,6 +87,8 @@ Fortsæt først til næste sektion, når jeg skriver "fortsæt".
 - [ ] Det er filen på disken, der gælder: kontrollér med `type`, især efter flere runder med delvise rettelser. Passer linjetallet ikke med chatversionen, sammenlignes filen med den godkendte version uden mellemrum og linjeskift
 - [ ] Store testfiler skrives i trin (fx hjælpeklasser, derefter testgrupper). Sig eksplicit, at senere trin indsættes før klassens afsluttende klammeparentes og ikke tilføjer en ny
 - [ ] Nye mapper kontrolleres med `git add --dry-run` før commit, da `git status` kun viser mappen
+- [ ] Prompten angiver, hvor ny datahentning i en Blazor-komponent skal ligge (ikke i en eksisterende `try` i `OnInitializedAsync`)
+- [ ] Gennemgangen før commit sker på den fulde diff fra disken (`git status --short`, `git add -N .`, `git diff > ..\sektionN.diff`). Dialogen i Copilot bruges kun til at afvise åbenlyse brud
 
 ## Fase 3: Verifikation
 
@@ -94,6 +96,7 @@ Fortsæt først til næste sektion, når jeg skriver "fortsæt".
 dotnet build Byggevaernet.slnx --configuration Release -warnaserror
 dotnet test Byggevaernet.slnx
 dotnet list Byggevaernet.slnx package --vulnerable --include-transitive
+dotnet ef migrations has-pending-model-changes --project src/Byggevaernet.Api
 ```
 
 Kommandoerne svarer til CI, så fejl fanges lokalt før PR.
@@ -102,6 +105,7 @@ Kommandoerne svarer til CI, så fejl fanges lokalt før PR.
 - [ ] Antallet aflæses fra opsummeringen i en faktisk kørsel (`Passed: N`), ikke fra `--list-tests`
 - [ ] Ved kode med samtidighed køres hele testsuiten 5–10 gange. Fejler én kørsel, stoppes der, og årsagen findes; der køres ikke igen, til det bliver grønt
 - [ ] `--no-build` bruges kun lige efter et nyt Release-build
+- [ ] `has-pending-model-changes` melder, at modellen ikke er ændret siden seneste migration
 
 Før den manuelle test:
 
@@ -143,6 +147,7 @@ git push -u origin <change-navn>
 - [ ] PR'en har `Closes #n` for hvert issue, der er fuldt implementeret
 - [ ] Delvist implementerede issues står som `Relateret til #n` med begrundelse
 - [ ] CI er grøn, og Definition of Done er krydset af
+- [ ] Krav, der er arkiveret som MODIFIED, er kontrolleret med `git diff --word-diff -w openspec/specs`, da arkiveringen ombryder linjerne
 
 ## Miljø og kommandoer
 
@@ -150,6 +155,7 @@ git push -u origin <change-navn>
 - Fra PowerShell kaldes OpenSpec som `openspec.cmd`, ikke `openspec` (execution policy), ikke via `cmd /c` og ikke via `npm exec` (kan hente pakker fra registret).
 - Tekstfiler læses i Windows PowerShell 5.1 med `-Encoding UTF8`, ellers bliver æ, ø og å forkerte ved optælling og sammenligning.
 - I Command Prompt kopieres kun kommandoer ind, aldrig udskrift. Linjer som `C:\...>git status` læses som en kommando med `>` og laver tomme filer.
+- Kør `chcp 65001` i Command Prompt før `type`, så æ, ø og å vises korrekt.
 - I Command Prompt er `^` et escape-tegn. Git-kommandoer med `^` (fx `prompt-laast-v1^{commit}`) sættes i anførselstegn, eller man bruger `git rev-list -n 1 <tag>`.
 - `git checkout <commit> -- <fil>` stager filen med det samme, så den vises med `git diff --cached`, ikke med `git diff`.
 - `ollama list` starter selv Ollama-serveren og kan ikke bruges til at kontrollere, at Ollama er stoppet. Brug `tasklist | findstr /i ollama` og `curl http://localhost:11434`.
