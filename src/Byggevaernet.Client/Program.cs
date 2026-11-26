@@ -16,11 +16,11 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddTransient<CookieHandler>();
 builder.Services
-    .AddRefitGeneratedClient<IBrugerkontoApi>()
+    .AddRefitGeneratedClient<IBrugerkontoApi>(RefitIndstillinger.Opret())
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress))
     .AddHttpMessageHandler<CookieHandler>();
 builder.Services
-    .AddRefitGeneratedClient<IDokumentApi>()
+    .AddRefitGeneratedClient<IDokumentApi>(RefitIndstillinger.Opret())
     .ConfigureHttpClient(client => client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress))
     .AddHttpMessageHandler<CookieHandler>();
 builder.Services.AddSingleton<DisclaimerTilstand>();

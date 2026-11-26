@@ -15,6 +15,7 @@
 
 - [x] 3.1 Tilføj knappen "Redigér" i kolonnen "Handlinger" og Radzen-dialogen "Redigér dokument" med felterne "Navn" og "Dokumenttype", de aktuelle dokumentværdier samt knapperne "Gem" og "Annuller"; verificér at redigering kun kan startes fra dokumentlisten.
 - [x] 3.2 Kald PUT-endpointet fra dialogen, luk ved succes, erstat den redigerede række med svaret uden at hente listen igen, vis ingen succesbesked, behold dialogen åben med API-beskeden ved 400 og vis "Dokumentet kunne ikke gemmes. Prøv igen." ved andre fejl; kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over.
+- [x] 3.3 Ret klientens JSON-serialisering, fundet under manuel test 4.2 (række 4: PUT fra dialogen gav 400, fordi Refit som standard sender `DokumentKategori` som tekst, mens API'et forventer tal): tilføj først en integrationstest i `DokumentApiTests`, der kalder `OpdaterAsync` gennem den Refit-genererede `IDokumentApi` med den indloggede testklient, et navn med "æ" og kategorien Kontrakt, og kør den rød med Refit's standardindstillinger; saml derefter Refit-indstillingerne med `JsonSerializerDefaults.Web` i én metode i klienten, brug den for begge Refit-klienter i `Program.cs` og i testen, uden ændringer i API'et; kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over.
 
 ## 4. Manuel test, som projektejeren udfører og krydser af
 

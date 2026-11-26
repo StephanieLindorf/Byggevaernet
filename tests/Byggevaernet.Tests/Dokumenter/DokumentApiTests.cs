@@ -340,6 +340,42 @@ public class DokumentApiTests
             await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
     }
 
+    [Fact]
+    public async Task OpdaterDokument_VirkerGennemRefitKlienten()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var klient = await OpretIndloggetKlientAsync(
+            factory,
+            "update-refit@example.com");
+        using var uploadResponse = await UploadAsync(
+            klient,
+            OpretPdf("Dokument til Refit-opdatering."));
+        var uploaded = await uploadResponse.Content
+            .ReadFromJsonAsync<UploadDokumentResponse>();
+        var dokumentApi = Refit.RestService
+            .ForGenerated<Byggevaernet.Client.Api.IDokumentApi>(
+                klient,
+                Byggevaernet.Client.Api.RefitIndstillinger.Opret());
+
+        using var response = await dokumentApi.OpdaterAsync(
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest(
+                "Tilbud badeværelse",
+                DokumentKategori.Kontrakt));
+        var forventet = uploaded.Dokument with
+        {
+            Navn = "Tilbud badeværelse",
+            Kategori = DokumentKategori.Kontrakt
+        };
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(forventet, response.Content!.Dokument);
+        Assert.Equal(
+            forventet,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
