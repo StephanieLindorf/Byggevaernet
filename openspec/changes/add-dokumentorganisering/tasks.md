@@ -19,5 +19,5 @@
 
 ## 4. Manuel test, som projektejeren udfører og krydser af
 
-- [ ] 4.1 Gennemfør og afkryds manuel test af filterets label, alle valgmuligheder, standardvisning, tom-tilstand og bevarelse efter upload og sletning (US-3.2 kriterie 1-3), og kontrollér at tom dokumentliste fortsat viser den eksisterende besked uændret.
-- [ ] 4.2 Gennemfør og afkryds manuel test af dialogens felter, aktuelle værdier, kategoriskift, navneomdøbning, trimning, valideringsfejl, fejlbeskeder, "Annuller", rækkeopdatering uden genindlæsning og at et dokument, der får en anden kategori under et aktivt filter, forsvinder fra visningen, mens filtervalget bevares (US-3.1 kriterie 2 og US-3.3 kriterie 1-2), herunder kontrol af det nye navn på dokumentdetaljesiden og i overblikket.
+- [x] 4.1 Gennemfør og afkryds manuel test af filterets label, alle valgmuligheder, standardvisning, tom-tilstand og bevarelse efter upload og sletning (US-3.2 kriterie 1-3), og kontrollér at tom dokumentliste fortsat viser den eksisterende besked uændret.
+- [x] 4.2 Gennemfør og afkryds manuel test af dialogens felter, aktuelle værdier, kategoriskift, navneomdøbning, trimning, valideringsfejl, fejlbeskeder, "Annuller", rækkeopdatering uden genindlæsning og at et dokument, der får en anden kategori under et aktivt filter, forsvinder fra visningen, mens filtervalget bevares (US-3.1 kriterie 2 og US-3.3 kriterie 1-2), herunder kontrol af det nye navn på dokumentdetaljesiden og i overblikket.
