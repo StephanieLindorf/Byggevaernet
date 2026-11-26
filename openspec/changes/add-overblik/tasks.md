@@ -93,7 +93,7 @@
 
 ## 5. Manuel test
 
-- [ ] 5.1 Projektejer gennemfører og afkrydser manuel test af Dashboard og
+- [x] 5.1 Projektejer gennemfører og afkrydser manuel test af Dashboard og
   dokumentdetaljeside: disclaimer ved færdig analyse og gentagelse efter
   genindlæsning/ny fane, bekræftelsesteksten ved genanalyse, lister og filter,
   tom-tilstand versus tomme sektioner, dokumentnavn/side/citat,
