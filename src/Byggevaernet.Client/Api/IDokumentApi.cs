@@ -22,6 +22,11 @@ public interface IDokumentApi
     [Get("/api/dokumenter/{id}")]
     Task<ApiResponse<HentDokumentDetaljerResponse>> HentDetaljerAsync(Guid id);
 
+    [Put("/api/dokumenter/{id}")]
+    Task<ApiResponse<OpdaterDokumentResponse>> OpdaterAsync(
+        Guid id,
+        [Body] OpdaterDokumentRequest request);
+
     [Post("/api/dokumenter/{id}/analyse")]
     Task<ApiResponse<StartAnalyseResponse>> StartAnalyseAsync(Guid id);
 

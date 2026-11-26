@@ -458,6 +458,54 @@ public sealed class DokumentService(
         return true;
     }
 
+    public async Task<OpdaterDokumentResultat> OpdaterAsync(
+        string brugerId,
+        Guid dokumentId,
+        OpdaterDokumentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var navn = (request.Navn ?? "").Trim();
+        if (navn.Length == 0)
+        {
+            return OpdaterDokumentResultat.Fejlet(["Navnet må ikke være tomt."]);
+        }
+
+        if (navn.Length > DokumentKonstanter.MaksimalNavnlaengde)
+        {
+            return OpdaterDokumentResultat.Fejlet(
+                ["Navnet må højst være 255 tegn."]);
+        }
+
+        if (request.Kategori is not DokumentKategori kategori
+            || !Enum.IsDefined(kategori))
+        {
+            return OpdaterDokumentResultat.Fejlet(
+                ["Den valgte dokumentkategori er ugyldig."]);
+        }
+
+        var byggeprojektId = await HentByggeprojektIdAsync(brugerId, cancellationToken);
+        if (byggeprojektId is null)
+        {
+            return OpdaterDokumentResultat.IkkeFundet();
+        }
+
+        var dokument = await context.Dokumenter
+            .Where(item =>
+                item.ByggeprojektId == byggeprojektId.Value
+                && item.Id == dokumentId)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (dokument is null)
+        {
+            return OpdaterDokumentResultat.IkkeFundet();
+        }
+
+        dokument.Navn = navn;
+        dokument.Kategori = kategori;
+        await context.SaveChangesAsync(cancellationToken);
+
+        return OpdaterDokumentResultat.Opdateret(OpretDto(dokument));
+    }
+
     private Task<Guid?> HentByggeprojektIdAsync(
         string brugerId,
         CancellationToken cancellationToken) =>
