@@ -2,8 +2,8 @@
 
 ## 1. Filter på dokumenttype (US-3.2) i klienten
 
-- [ ] 1.1 Opret den rene statiske filterklasse i klienten, og integrér den på `Dokumenter.razor` med RadzenDropDown-labelen "Dokumenttype", valgene "Alle dokumenter" og de syv dokumentkategorier, kun når dokumentlisten ikke er tom; visningen og bevarelsen af filtervalget efter upload og sletning verificeres manuelt i 4.1 (US-3.2 kriterie 1-3).
-- [ ] 1.2 Tilføj unit tests for filterklassens standardvalg, hver dokumentkategori, "Alle dokumenter" og tomt resultat; kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over, før tasken afkrydses.
+- [x] 1.1 Opret den rene statiske filterklasse i klienten, og integrér den på `Dokumenter.razor` med RadzenDropDown-labelen "Dokumenttype", valgene "Alle dokumenter" og de syv dokumentkategorier, kun når dokumentlisten ikke er tom; visningen og bevarelsen af filtervalget efter upload og sletning verificeres manuelt i 4.1 (US-3.2 kriterie 1-3).
+- [x] 1.2 Tilføj unit tests for filterklassens standardvalg, hver dokumentkategori, "Alle dokumenter" og tomt resultat; kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over, før tasken afkrydses.
 
 ## 2. Endpoint til opdatering af navn og kategori (US-3.3, US-3.1 kriterie 2) med integrationstests
 

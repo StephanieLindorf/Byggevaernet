@@ -87,48 +87,65 @@
     }
     else if (Dokumentliste.Count > 0)
     {
-        <RadzenDataGrid TItem="DokumentDto" Data="@Dokumentliste" Style="width: 100%;">
-            <Columns>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Dokument" Width="22rem">
-                    <Template Context="dokument">
-                        <div style="white-space: normal; overflow-wrap: anywhere;">
-                            <span translate="no">@dokument.Navn</span>
-                        </div>
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Dokumenttype" Width="14rem">
-                    <Template Context="dokument">
-                        <div style="white-space: normal; overflow-wrap: anywhere;">
-                            @DokumentFormatering.HentVisningsnavn(dokument.Kategori)
-                        </div>
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Filstørrelse" Width="7rem">
-                    <Template Context="dokument">
-                        @DokumentFormatering.FormaterFilstoerrelse(dokument.Filstoerrelse)
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Uploadet" Width="9rem">
-                    <Template Context="dokument">
-                        @DokumentFormatering.FormaterDato(dokument.Uploadet)
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger" Width="12rem">
-                    <Template Context="dokument">
-                        <div style="display: flex; flex-wrap: nowrap; gap: 0.5rem;">
-                            <RadzenButton Text="Detaljer"
-                                          Click="@(() => VisDetaljer(dokument))"
-                                          ButtonStyle="ButtonStyle.Light"
-                                          Style="white-space: nowrap;" />
-                            <RadzenButton Text="Slet"
-                                          Click="@(() => SletAsync(dokument))"
-                                          ButtonStyle="ButtonStyle.Danger"
-                                          Style="white-space: nowrap;" />
-                        </div>
-                    </Template>
-                </RadzenDataGridColumn>
-            </Columns>
-        </RadzenDataGrid>
+        <RadzenFormField Text="Dokumenttype">
+            <ChildContent>
+                <RadzenDropDown TValue="DokumentlisteFilterValg"
+                                Data="@DokumentlisteFilter.Valg"
+                                TextProperty="Navn"
+                                @bind-Value="ValgtFilter"
+                                Style="width: 100%; min-width: 0;" />
+            </ChildContent>
+        </RadzenFormField>
+
+        @if (FiltreredeDokumenter.Count == 0)
+        {
+            <RadzenText>Ingen dokumenter matcher den valgte dokumenttype.</RadzenText>
+        }
+        else
+        {
+            <RadzenDataGrid TItem="DokumentDto" Data="@FiltreredeDokumenter" Style="width: 100%;">
+                <Columns>
+                    <RadzenDataGridColumn TItem="DokumentDto" Title="Dokument" Width="22rem">
+                        <Template Context="dokument">
+                            <div style="white-space: normal; overflow-wrap: anywhere;">
+                                <span translate="no">@dokument.Navn</span>
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="DokumentDto" Title="Dokumenttype" Width="14rem">
+                        <Template Context="dokument">
+                            <div style="white-space: normal; overflow-wrap: anywhere;">
+                                @DokumentFormatering.HentVisningsnavn(dokument.Kategori)
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="DokumentDto" Title="Filstørrelse" Width="7rem">
+                        <Template Context="dokument">
+                            @DokumentFormatering.FormaterFilstoerrelse(dokument.Filstoerrelse)
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="DokumentDto" Title="Uploadet" Width="9rem">
+                        <Template Context="dokument">
+                            @DokumentFormatering.FormaterDato(dokument.Uploadet)
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger" Width="12rem">
+                        <Template Context="dokument">
+                            <div style="display: flex; flex-wrap: nowrap; gap: 0.5rem;">
+                                <RadzenButton Text="Detaljer"
+                                              Click="@(() => VisDetaljer(dokument))"
+                                              ButtonStyle="ButtonStyle.Light"
+                                              Style="white-space: nowrap;" />
+                                <RadzenButton Text="Slet"
+                                              Click="@(() => SletAsync(dokument))"
+                                              ButtonStyle="ButtonStyle.Danger"
+                                              Style="white-space: nowrap;" />
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        }
     }
 </RadzenStack>
 
@@ -142,6 +159,12 @@
     private int FilvaelgerNoegle { get; set; }
 
     private DokumentKategori? ValgtKategori { get; set; }
+
+    private DokumentlisteFilterValg ValgtFilter { get; set; } =
+        DokumentlisteFilter.Standardvalg;
+
+    private IReadOnlyList<DokumentDto> FiltreredeDokumenter =>
+        DokumentlisteFilter.Filtrer(Dokumentliste, ValgtFilter);
 
     private IReadOnlyList<string> Fejlbeskeder { get; set; } = [];
 
