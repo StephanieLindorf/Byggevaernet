@@ -78,6 +78,39 @@ public sealed class DokumenterController(DokumentService dokumentService) : Cont
         return Ok(new HentDokumentDetaljerResponse(dokument));
     }
 
+    [HttpPut("{dokumentId:guid}")]
+    [ProducesResponseType<OpdaterDokumentResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<DokumentFejlResponse>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<OpdaterDokumentResponse>> OpdaterAsync(
+        Guid dokumentId,
+        [FromBody] OpdaterDokumentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var brugerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (brugerId is null)
+        {
+            return Unauthorized();
+        }
+
+        var resultat = await dokumentService.OpdaterAsync(
+            brugerId,
+            dokumentId,
+            request,
+            cancellationToken);
+        if (!resultat.DokumentFindes)
+        {
+            return NotFound();
+        }
+
+        if (resultat.Fejlbeskeder.Count > 0)
+        {
+            return BadRequest(new DokumentFejlResponse(resultat.Fejlbeskeder));
+        }
+
+        return Ok(new OpdaterDokumentResponse(resultat.Dokument!));
+    }
+
     [HttpPost("{dokumentId:guid}/analyse")]
     [ProducesResponseType<StartAnalyseResponse>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<FejlResponse>(StatusCodes.Status400BadRequest)]

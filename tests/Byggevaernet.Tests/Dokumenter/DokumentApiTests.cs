@@ -257,6 +257,343 @@ public class DokumentApiTests
         Assert.Single(await context.Sider.ToListAsync());
     }
 
+    [Fact]
+    public async Task OpdaterDokument_GemmerNavnOgKategoriSamlet()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-atomic@example.com");
+        using var uploadResponse = await UploadAsync(client, OpretPdf("Dokument til opdatering."));
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var opdateretNavn = "Underskrevet aftale";
+        var opdateretKategori = DokumentKategori.Kontrakt;
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest(opdateretNavn, opdateretKategori));
+        var responseBody = await response.Content.ReadFromJsonAsync<OpdaterDokumentResponse>();
+        var forventet = uploaded.Dokument with
+        {
+            Navn = opdateretNavn,
+            Kategori = opdateretKategori
+        };
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(forventet, responseBody!.Dokument);
+        Assert.Equal(
+            forventet,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
+    [Fact]
+    public async Task US_3_1_Kriterie2_KategoriKanAendres()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-category@example.com");
+        using var uploadResponse = await UploadAsync(
+            client,
+            OpretPdf("Dokument til kategoriskift."),
+            "uændret-navn.pdf",
+            nameof(DokumentKategori.Tilbud));
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var opdateretKategori = DokumentKategori.Kontrakt;
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest(
+                uploaded.Dokument.Navn,
+                opdateretKategori));
+        var responseBody = await response.Content.ReadFromJsonAsync<OpdaterDokumentResponse>();
+        var forventet = uploaded.Dokument with { Kategori = opdateretKategori };
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(forventet, responseBody!.Dokument);
+        Assert.Equal(
+            forventet,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
+    [Fact]
+    public async Task OpdaterDokument_FjernerMellemrumOmkringNavnet()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-trim@example.com");
+        using var uploadResponse = await UploadAsync(client, OpretPdf("Dokument til trimning."));
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var opdateretNavn = "Nyt visningsnavn";
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest($"  {opdateretNavn}  ", DokumentKategori.Andet));
+        var responseBody = await response.Content.ReadFromJsonAsync<OpdaterDokumentResponse>();
+        var forventet = uploaded.Dokument with { Navn = opdateretNavn };
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(forventet, responseBody!.Dokument);
+        Assert.Equal(
+            forventet,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public async Task US_3_3_Kriterie2_TomtNavnAfvises(string? navn)
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-empty-name@example.com");
+        using var uploadResponse = await UploadAsync(client, OpretPdf("Dokument til validering."));
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest(navn, DokumentKategori.Kontrakt));
+        var responseBody = await response.Content.ReadFromJsonAsync<DokumentFejlResponse>();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["Navnet må ikke være tomt."], responseBody!.Fejlbeskeder);
+        Assert.Equal(
+            uploaded.Dokument,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
+    [Fact]
+    public async Task OpdaterDokument_Accepterer255TegnEfterTrimning()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-255-name@example.com");
+        using var uploadResponse = await UploadAsync(client, OpretPdf("Dokument til længdegrænse."));
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var opdateretNavn = new string('A', DokumentKonstanter.MaksimalNavnlaengde);
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest($" {opdateretNavn} ", DokumentKategori.Kontrakt));
+        var responseBody = await response.Content.ReadFromJsonAsync<OpdaterDokumentResponse>();
+        var forventet = uploaded.Dokument with
+        {
+            Navn = opdateretNavn,
+            Kategori = DokumentKategori.Kontrakt
+        };
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(forventet, responseBody!.Dokument);
+        Assert.Equal(
+            forventet,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
+    [Fact]
+    public async Task OpdaterDokument_AfviserNavnOver255Tegn()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-256-name@example.com");
+        using var uploadResponse = await UploadAsync(client, OpretPdf("Dokument til længdegrænse."));
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var opdateretNavn = new string('A', 256);
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest(opdateretNavn, DokumentKategori.Kontrakt));
+        var responseBody = await response.Content.ReadFromJsonAsync<DokumentFejlResponse>();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["Navnet må højst være 255 tegn."], responseBody!.Fejlbeskeder);
+        Assert.Equal(
+            uploaded.Dokument,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
+    [Theory]
+    [InlineData(99)]
+    [InlineData(null)]
+    public async Task OpdaterDokument_AfviserUgyldigKategori(int? kategori)
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-invalid-category@example.com");
+        using var uploadResponse = await UploadAsync(client, OpretPdf("Dokument til kategori."));
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        DokumentKategori? opdateretKategori = kategori is int vaerdi
+            ? (DokumentKategori)vaerdi
+            : null;
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest("Gyldigt navn", opdateretKategori));
+        var responseBody = await response.Content.ReadFromJsonAsync<DokumentFejlResponse>();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            ["Den valgte dokumentkategori er ugyldig."],
+            responseBody!.Fejlbeskeder);
+        Assert.Equal(
+            uploaded.Dokument,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+    }
+
+    [Fact]
+    public async Task OpdaterDokument_TilladerEnsNavne()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-duplicate-name@example.com");
+        using var foersteUploadResponse = await UploadAsync(
+            client,
+            OpretPdf("Første dokument."),
+            "Foerste.pdf");
+        using var andetUploadResponse = await UploadAsync(
+            client,
+            OpretPdf("Andet dokument."),
+            "Andet.pdf");
+        var foersteUpload =
+            await foersteUploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var andetUpload =
+            await andetUploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            andetUpload!.Dokument.Id,
+            new OpdaterDokumentRequest(
+                foersteUpload!.Dokument.Navn,
+                DokumentKategori.Kontrakt));
+        var responseBody = await response.Content.ReadFromJsonAsync<OpdaterDokumentResponse>();
+        var forventetAndetDokument = andetUpload.Dokument with
+        {
+            Navn = foersteUpload.Dokument.Navn,
+            Kategori = DokumentKategori.Kontrakt
+        };
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(forventetAndetDokument, responseBody!.Dokument);
+        Assert.Equal(
+            foersteUpload.Dokument,
+            await HentDokumentFraDatabasenAsync(factory, foersteUpload.Dokument.Id));
+        Assert.Equal(
+            forventetAndetDokument,
+            await HentDokumentFraDatabasenAsync(factory, andetUpload.Dokument.Id));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OpdaterDokument_UkendtEllerAndenBrugersDokumentGiver404(
+        bool erAndenBrugersDokument)
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-404-user@example.com");
+        using var ejerKlient = await OpretIndloggetKlientAsync(factory, "update-404-owner@example.com");
+        using var ejerUploadResponse = await UploadAsync(
+            ejerKlient,
+            OpretPdf("Dokument ejet af en anden bruger."));
+        var ejerUpload =
+            await ejerUploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        using var brugerUploadResponse = await UploadAsync(
+            client,
+            OpretPdf("Dokument til kontrol af uændret database."));
+        var brugerUpload =
+            await brugerUploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var dokumentId = erAndenBrugersDokument ? ejerUpload!.Dokument.Id : Guid.NewGuid();
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            dokumentId,
+            new OpdaterDokumentRequest("Gyldigt navn", DokumentKategori.Kontrakt));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(
+            ejerUpload!.Dokument,
+            await HentDokumentFraDatabasenAsync(factory, ejerUpload.Dokument.Id));
+        Assert.Equal(
+            brugerUpload!.Dokument,
+            await HentDokumentFraDatabasenAsync(factory, brugerUpload.Dokument.Id));
+    }
+
+    [Fact]
+    public async Task US_3_3_Kriterie1_NytNavnVisesIDokumentlisteOgDetaljer()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(factory, "update-visible-name@example.com");
+        using var uploadResponse = await UploadAsync(
+            client,
+            OpretPdf("Dokument til visning af nyt navn."),
+            "Oprindeligt.pdf");
+        var uploaded = await uploadResponse.Content.ReadFromJsonAsync<UploadDokumentResponse>();
+        var opdateretNavn = "Beskrivende dokumentnavn";
+
+        using var response = await OpdaterDokumentAsync(
+            client,
+            uploaded!.Dokument.Id,
+            new OpdaterDokumentRequest(opdateretNavn, DokumentKategori.Kontrakt));
+        var responseBody = await response.Content.ReadFromJsonAsync<OpdaterDokumentResponse>();
+        var forventet = uploaded.Dokument with
+        {
+            Navn = opdateretNavn,
+            Kategori = DokumentKategori.Kontrakt
+        };
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(forventet, responseBody!.Dokument);
+        Assert.Equal(
+            forventet,
+            await HentDokumentFraDatabasenAsync(factory, uploaded.Dokument.Id));
+
+        using var listeResponse = await client.GetAsync("/api/dokumenter");
+        var liste = await listeResponse.Content.ReadFromJsonAsync<HentDokumentlisteResponse>();
+        Assert.Equal(HttpStatusCode.OK, listeResponse.StatusCode);
+        Assert.Equal(
+            opdateretNavn,
+            Assert.Single(liste!.Dokumenter, dokument => dokument.Id == uploaded.Dokument.Id).Navn);
+
+        using var detaljerResponse = await client.GetAsync(
+            $"/api/dokumenter/{uploaded.Dokument.Id}");
+        var detaljer = await detaljerResponse.Content
+            .ReadFromJsonAsync<HentDokumentDetaljerResponse>();
+        Assert.Equal(HttpStatusCode.OK, detaljerResponse.StatusCode);
+        Assert.Equal(opdateretNavn, detaljer!.Dokument.Navn);
+    }
+
+    private static Task<HttpResponseMessage> OpdaterDokumentAsync(
+        HttpClient client,
+        Guid dokumentId,
+        OpdaterDokumentRequest request) =>
+        client.PutAsJsonAsync($"/api/dokumenter/{dokumentId}", request);
+
+    private static async Task<DokumentDto> HentDokumentFraDatabasenAsync(
+        BrugerkontoWebApplicationFactory factory,
+        Guid dokumentId)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ByggevaernetDbContext>();
+        return await context.Dokumenter
+            .AsNoTracking()
+            .Where(dokument => dokument.Id == dokumentId)
+            .Select(dokument => new DokumentDto(
+                dokument.Id,
+                dokument.Navn,
+                dokument.Kategori,
+                dokument.Filstoerrelse,
+                dokument.Uploadet,
+                dokument.AntalSider,
+                dokument.Analysegrundlag))
+            .SingleAsync();
+    }
+
     private static async Task<HttpClient> OpretIndloggetKlientAsync(
         BrugerkontoWebApplicationFactory factory,
         string email)

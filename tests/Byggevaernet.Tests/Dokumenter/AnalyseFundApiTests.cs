@@ -499,6 +499,55 @@ public sealed class AnalyseFundApiTests
     }
 
     [Fact]
+    public async Task US_3_3_Kriterie1_NytNavnVisesIOverblikket()
+    {
+        await using var factory = new BrugerkontoWebApplicationFactory();
+        await factory.EnsureDatabaseCreatedAsync();
+        using var client = await OpretIndloggetKlientAsync(
+            factory,
+            "overblik-opdateret-dokumentnavn@example.com");
+        var dokumentId = await UploadDokumentMedNavnAsync(
+            client,
+            "Oprindeligt.pdf",
+            "Dokumenttekst til test af nyt navn i overblikket.");
+        await TilfoejFaerdigAnalyseAsync(
+            factory,
+            dokumentId,
+            [new Frist
+            {
+                Beskrivelse = "Betalingsfrist",
+                Citat = "Betaling skal ske inden fristen.",
+                Sidenummer = 1,
+                Verificeret = true,
+                Fristtype = Fristtype.Absolut
+            }]);
+        var opdateretNavn = "Beskrivende aftalenavn";
+
+        using var opdaterResponse = await client.PutAsJsonAsync(
+            $"/api/dokumenter/{dokumentId}",
+            new OpdaterDokumentRequest(opdateretNavn, DokumentKategori.Kontrakt));
+        var opdaterResultat =
+            await opdaterResponse.Content.ReadFromJsonAsync<OpdaterDokumentResponse>();
+        Assert.Equal(HttpStatusCode.OK, opdaterResponse.StatusCode);
+        Assert.Equal(opdateretNavn, opdaterResultat!.Dokument.Navn);
+        Assert.Equal(DokumentKategori.Kontrakt, opdaterResultat.Dokument.Kategori);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ByggevaernetDbContext>();
+        var dokument = await context.Dokumenter
+            .AsNoTracking()
+            .SingleAsync(item => item.Id == dokumentId);
+        Assert.Equal(opdaterResultat.Dokument.Navn, dokument.Navn);
+        Assert.Equal(opdaterResultat.Dokument.Kategori, dokument.Kategori);
+
+        using var overblikResponse = await client.GetAsync("/api/dokumenter/overblik");
+        var overblik = await overblikResponse.Content.ReadFromJsonAsync<HentOverblikResponse>();
+        Assert.Equal(HttpStatusCode.OK, overblikResponse.StatusCode);
+        var frist = Assert.Single(overblik!.Frister);
+        Assert.Equal(opdateretNavn, frist.Dokumentnavn);
+    }
+
+    [Fact]
     public async Task US_11_2_Kriterie1_OverblikReturnererFristerOgOekonomiFraAlleFaerdigeDokumenter()
     {
         await using var factory = new BrugerkontoWebApplicationFactory();

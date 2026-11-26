@@ -7,9 +7,9 @@
 
 ## 2. Endpoint til opdatering af navn og kategori (US-3.3, US-3.1 kriterie 2) med integrationstests
 
-- [ ] 2.1 Tilføj `OpdaterDokumentRequest(string Navn, DokumentKategori Kategori)` i Shared, en PUT-metode i `IDokumentApi` og endpoint/service-logik for `PUT /api/dokumenter/{id}`, som returnerer den opdaterede `DokumentDto`, bevarer eksisterende endpoints og håndhæver brugerafgrænsning; verificér 200, 400 med `DokumentFejlResponse` og 404-adfærd.
-- [ ] 2.2 Implementér servicevalidering med trimning, "Navnet må ikke være tomt.", "Navnet må højst være 255 tegn.", "Den valgte dokumentkategori er ugyldig." for en kategori uden for `DokumentKategori`, maksimal længde på 255 tegn og tilladte ens navne uden EF-model- eller migrationsændringer; verificér at kun det trimmede navn og den nye kategori gemmes.
-- [ ] 2.3 Udvid den eksisterende `DokumentApiTests` med integrationstests for omdøbning, kategoriskift, trimning, tomt navn, navn med kun mellemrum, 255 og 256 tegn, ugyldig kategori, andre brugeres dokumenter samt det nye navn i dokumentdetaljer og overblik (US-3.1 kriterie 2 og US-3.3 kriterie 1-2); kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over, før tasks afkrydses.
+- [x] 2.1 Tilføj `OpdaterDokumentRequest(string Navn, DokumentKategori Kategori)` i Shared, en PUT-metode i `IDokumentApi` og endpoint/service-logik for `PUT /api/dokumenter/{id}`, som returnerer den opdaterede `DokumentDto`, bevarer eksisterende endpoints og håndhæver brugerafgrænsning; verificér 200, 400 med `DokumentFejlResponse` og 404-adfærd.
+- [x] 2.2 Implementér servicevalidering med trimning, "Navnet må ikke være tomt.", "Navnet må højst være 255 tegn.", "Den valgte dokumentkategori er ugyldig." for en kategori uden for `DokumentKategori`, maksimal længde på 255 tegn og tilladte ens navne uden EF-model- eller migrationsændringer; verificér at kun det trimmede navn og den nye kategori gemmes.
+- [x] 2.3 Udvid den eksisterende `DokumentApiTests` med integrationstests for omdøbning, kategoriskift, trimning, tomt navn, navn med kun mellemrum, 255 og 256 tegn, ugyldig kategori, andre brugeres dokumenter samt det nye navn i dokumentdetaljer og overblik (US-3.1 kriterie 2 og US-3.3 kriterie 1-2); kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over, før tasks afkrydses.
 
 ## 3. Dialogen "Redigér dokument" på Dokumenter.razor
 
