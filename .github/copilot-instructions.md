@@ -5,18 +5,22 @@ Byggeværnet er et proof of concept, der hjælper private husbyggere med at find
 ## Arbejdsgang
 
 - Implementér kun ud fra en OpenSpec-change. Læs changens proposal, specifikationer og tasks, før du skriver kode, og afkryds tasks løbende.
+- Afkryds først en task, når du har vist resultatet af den fulde testkørsel (antal bestået, fejlet og sprunget over). Resultatet af en fokuseret kørsel er ikke nok.
 - Implementér kun det, changen beskriver. Tilføj ikke funktioner, felter eller endpoints, der ikke er specificeret.
 - Er specifikationen uklar, eller vil opgaven afvige fra en vedtagen ADR, så stop og spørg i stedet for at gætte.
 - Tilføj ikke NuGet-pakker ud over dem, der er nævnt nedenfor, uden at spørge først.
 - Afslut hver opgave med et kort resumé: hvad du har lavet, hvilke filer der er ændret, og hvad projektejer bør kontrollere. Resuméet bruges i issuets AI-standup-log.
 - OpenSpec kaldes fra PowerShell som `openspec.cmd`, ikke som `openspec` (execution policy), ikke via `cmd /c` (Copilot CLI læser `/c` som C-drevet) og ikke via `npm exec` (kan hente pakker fra registret).
 - Tekstfiler læses i Windows PowerShell 5.1 med `-Encoding UTF8`. Ellers bliver æ, ø og å forkerte ved optælling og sammenligning.
+- Brug relative stier fra repoets rod. Læs og skriv aldrig uden for repoet, heller ikke i NuGet-cachen eller andre mapper under brugerprofilen. Mangler du oplysninger om et bibliotek, så spørg.
+- Eksisterende filer redigeres. De slettes og genoprettes ikke, heller ikke ved store ændringer, så diffen viser, hvad der er bevaret.
 
 ## Teknologi
 
 - .NET 10 og C# med nullable reference types slået til.
 - Blazor WebAssembly, hostet af API-projektet på samme domæne (ADR-0007).
 - Radzen Blazor Components til al UI (ADR-0005). Byg ikke egne komponenter, hvis Radzen har en.
+- Ny datahentning i en Blazor-komponent lægges ikke ind i en eksisterende `try` i `OnInitializedAsync`. Blazor tegner kun ved det første `await`, så eksisterende indlæsningstekster ellers aldrig vises. Hentningen lægges, hvor prompten angiver (fx `OnParametersSetAsync`); angiver prompten det ikke, så spørg.
 - Refit til kald fra klient til API.
 - ASP.NET Core Web API med Swagger/OpenAPI.
 - Entity Framework Core med SQL Server, code-first med migrations.
@@ -101,6 +105,7 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
 
 - Tekst til sprogmodellen bruger `"\n"` som linjeskift, aldrig `Environment.NewLine`. Promptfiler normaliseres til `"\n"` ved indlæsning.
 - Formatering med `da-DK` bruger eksplicitte formatstrenge (fx `"0.0"`) frem for standardformater som `P1`, hvis output afhænger af platformens kulturdata. Dato- og tidsformater, der ikke vises for brugeren, formateres med `InvariantCulture`.
+- Tekst, som brugeren ser, skal stå ordret i changens spec, design eller prompten. Formulér den ikke selv; mangler den, så stop og spørg.
 
 ## Sikkerhed
 
@@ -120,6 +125,7 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
   og kaldes sådan i planer og resuméer.
 - Hvert acceptkriterie i changen skal så vidt muligt dækkes af mindst én test. Testnavnet henviser
   til user story og kriterie, fx `US_2_1_Kriterie2_AfviserFilDerIkkeErPdf`.
+- Hver test dækker ét acceptkriterie eller ét scenarie. Flere eksempler på samme regel samles i én `[Theory]` med `InlineData`.
 - Tests af krav fra en ADR navngives `ADR_NNNN_…`, fx `ADR_0008_ByggeprojektHarObligatoriskEnTilEnRelationMedKaskadesletning`. Præfikset skal pege på den ADR, testen beviser.
 - Tests, der hverken dækker et acceptkriterie eller en ADR, men et teknisk krav fra design.md
   eller en regel i denne fil, navngives `<Enhed>_<ForventetAdfaerd>` uden præfiks, hvor enheden
@@ -134,6 +140,8 @@ Læs den relevante ADR i `docs/adr/`, før du implementerer noget, den berører.
   ikke en ny testklasse pr. change.
 - Mappingtests bruger forskellige værdier i alle felter og kontrollerer hvert felt, så ombyttede felter
   opdages.
+- Tests af sortering indsætter data i en anden rækkefølge end den forventede. Data vælges, så hvert sorteringskriterie afgør rækkefølgen mindst ét sted (fx to fund med samme dato og forskellige dokumentnavne).
+- Tests af gruppering kontrollerer indholdet af alle grupper, også de tomme. `Assert.All` bruges ikke alene, da den består på en tom liste.
 - Tests af en hashfunktion eller anden ren beregning kontrollerer mod en fast, uafhængigt beregnet
   værdi, ikke kun at to kald giver det samme.
 - Tests af formatering med en bestemt kultur sætter `CurrentCulture` til en anden kultur (fx `en-US`),
