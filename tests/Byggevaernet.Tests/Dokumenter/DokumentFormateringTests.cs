@@ -1,3 +1,4 @@
+using System.Globalization;
 using Byggevaernet.Client;
 using Byggevaernet.Shared.Dokumenter;
 
@@ -209,5 +210,62 @@ public class DokumentFormateringTests
         Assert.Equal(
             "Der er ingen økonomiske forhold i de analyserede dokumenter.",
             DokumentFormatering.OverblikIngenOekonomiskeForholdTekst);
+    }
+
+    [Fact]
+    public void FormaterFristdato_BrugerDanskeMaanedsnavneUansetCurrentCulture()
+    {
+        var gammelCulture = CultureInfo.CurrentCulture;
+        var gammelUiCulture = CultureInfo.CurrentUICulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+
+            Assert.Equal(
+                "5. marts 2027",
+                DokumentFormatering.FormaterFristdato(new DateOnly(2027, 3, 5)));
+            Assert.Equal(
+                "15. november 2027",
+                DokumentFormatering.FormaterFristdato(new DateOnly(2027, 11, 15)));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = gammelCulture;
+            CultureInfo.CurrentUICulture = gammelUiCulture;
+        }
+    }
+
+    [Fact]
+    public void US_4_2_Kriterie3_OverskredneOverskriftErDenFastsatteTekst()
+    {
+        Assert.Equal(
+            "Overskredne frister",
+            DokumentFormatering.TidslinjeOverskredneOverskrift);
+    }
+
+    [Fact]
+    public void US_4_2_Kriterie3_KommendeOverskriftErDenFastsatteTekst()
+    {
+        Assert.Equal(
+            "Kommende frister",
+            DokumentFormatering.TidslinjeKommendeOverskrift);
+    }
+
+    [Fact]
+    public void US_4_2_Kriterie4_UdenDatoOverskriftErDenFastsatteTekst()
+    {
+        Assert.Equal(
+            "Uden dato",
+            DokumentFormatering.TidslinjeUdenDatoOverskrift);
+    }
+
+    [Fact]
+    public void US_4_2_Kriterie2_FremhaevetMaerkeErDenFastsatteTekst()
+    {
+        Assert.Equal(
+            "Inden for 14 dage",
+            DokumentFormatering.TidslinjeFremhaevetMaerke);
     }
 }

@@ -96,6 +96,18 @@ public static class DokumentFormatering
     public const string OverblikIngenOekonomiskeForholdTekst =
         "Der er ingen økonomiske forhold i de analyserede dokumenter.";
 
+    public const string TidslinjeOverskredneOverskrift =
+        "Overskredne frister";
+
+    public const string TidslinjeKommendeOverskrift =
+        "Kommende frister";
+
+    public const string TidslinjeUdenDatoOverskrift =
+        "Uden dato";
+
+    public const string TidslinjeFremhaevetMaerke =
+        "Inden for 14 dage";
+
     public static string HentBeskedOmIkkeAnalyserbart(Analysegrundlag analysegrundlag) =>
         analysegrundlag switch
         {
@@ -129,6 +141,9 @@ public static class DokumentFormatering
 
     public static string FormaterDato(DateTimeOffset dato) =>
         dato.ToLocalTime().ToString("dd-MM-yyyy", DanskKultur);
+
+    public static string FormaterFristdato(DateOnly dato) =>
+        dato.ToString("d. MMMM yyyy", DanskKultur);
 }
 
 public sealed record DokumentKategoriVisning(DokumentKategori Vaerdi, string Navn);

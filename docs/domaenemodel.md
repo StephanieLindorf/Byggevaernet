@@ -113,7 +113,7 @@ classDiagram
 | **Hændelse** | Det, en relativ frist regnes fra, fx "byggetilladelse foreligger". Udtrækkes af modellen. |
 | **Hændelsesdato** | Datoen for hændelsen. Indtastes af brugeren pr. frist. |
 | **Økonomisk forhold** | Et fund, der kan få økonomisk betydning for husbyggeren, med en forklaring på almindeligt dansk. |
-| **Datokilde** | Hvor en frists dato kommer fra: aflæst af koden fra citatet, beregnet ud fra hændelsesdato eller angivet manuelt af brugeren. |
+| **Datokilde** | Hvor en frists dato kommer fra: aflæst af koden fra citatet, beregnet ud fra hændelsesdato eller angivet manuelt af brugeren. En dato med datokilden *Aflaest* afledes af citatet, når overblikket hentes, og gemmes ikke. |
 
 ## Regler
 

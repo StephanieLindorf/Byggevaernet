@@ -47,20 +47,20 @@
 
 ## 3. Aflæsning af datoer og beregning af status (ADR-0003)
 
-- [ ] 3.1 Implementér en ren datoaflæser, der returnerer enten én `DateOnly`
+- [x] 3.1 Implementér en ren datoaflæser, der returnerer enten én `DateOnly`
   eller en fast årsag fra citat, fristtype og enhed. Dæk unit tests for
   `d. måned åååå` med valgfri "den"/ugedag og begge store/lille
   månedsbogstaver, `d/m-åååå`, `dd-mm-åååå` og `dd.mm.åååå`
   efter den vedtagne formatdefinition. Test også ugenumre, dato uden år,
   forkortede månedsnavne, ugyldige datoer, ingen dato og flere datoer
   (US-4.2 kriterie 4, ADR-0003).
-- [ ] 3.2 Implementér årsager for relative frister uden datoberegning:
+- [x] 3.2 Implementér årsager for relative frister uden datoberegning:
   "Regnes i arbejdsdage", "Regnes i hverdage" og "Afhænger af en hændelse".
   Implementér statusberegning med `TimeProvider` og dags dato i
   `Europe/Copenhagen`; brug en egen testklasse, der arver fra `TimeProvider`,
   og unit-test datoen før i dag, i dag, i dag plus 14 dage og i dag plus 15
   dage samt grænser omkring lokal midnat (ADR-0003, US-4.2 kriterie 2–3).
-  - [ ] 3.3 Registrér den indbyggede `TimeProvider`, udvid kun de nye
+- [x] 3.3 Registrér den indbyggede `TimeProvider`, udvid kun de nye
   overbliksdata med afledt dato/status eller årsag, og beregn dem ved
   overbliksopslaget uden at ændre EF-entiteter eller gemme datoer. Sortér
   fristlisten i API'et: frister med dato efter dato, dokumentnavn og side,
@@ -71,29 +71,29 @@
   fastsatte rækkefølge. Projektejeren kontrollerer med
   `dotnet ef migrations has-pending-model-changes`, at modellen er uændret
   (ADR-0003, US-4.2 kriterie 1–4).
-- [ ] 3.4 Kør solution-build, dato-/status-unit-tests og API-tests efter
+- [x] 3.4 Kør solution-build, dato-/status-unit-tests og API-tests efter
   sektion 3; alle skal bestå uden ændringer af prompt, sprogmodel,
   analyseflow eller database (ADR-0003, ADR-0006).
 
 ## 4. Tidslinje (US-4.2 kriterie 1–4) på Dashboard
 
-- [ ] 4.1 Omdan Dashboardets fristliste til en tidslinje uden egen sortering,
+- [x] 4.1 Omdan Dashboardets fristliste til en tidslinje uden egen sortering,
   der viser frister med dato i API'ets rækkefølge, grupperer overskredne
   frister adskilt fra kommende, og fremhæver frister fra i dag til og med
   14 dage frem. Vis frister uden dato i sektionen "Uden dato" med citat og
   årsag, aldrig i tidslinjen (US-4.2 kriterie 1–4).
-- [ ] 4.2 Sørg for at filtervalget "Frister" omfatter både tidslinjen og
+- [x] 4.2 Sørg for at filtervalget "Frister" omfatter både tidslinjen og
   "Uden dato", at "Økonomi" fortsat viser økonomisektionen alene, og at
   ikke-verificerede frister viser advarslen både i tidslinjen og under "Uden
   dato". Visningsgrupperne verificeres ved den manuelle test; sorteringen er
   dækket af integrationstesten i 3.3 (US-11.2 kriterie 3, ADR-0004).
-- [ ] 4.3 Kør solution-build, alle dato-/status-unit-tests og relevante API-
+- [x] 4.3 Kør solution-build, alle dato-/status-unit-tests og relevante API-
   integrationstests samt kontroller at dashboardets nye tidslinjekode ikke
   kræver bUnit; alle automatiske checks skal bestå (US-4.2 kriterie 1–4).
 
 ## 5. Manuel test
 
-- [ ] 5.1 Projektejer gennemfører og afkrydser manuel test af Dashboard og
+- [x] 5.1 Projektejer gennemfører og afkrydser manuel test af Dashboard og
   dokumentdetaljeside: disclaimer ved færdig analyse og gentagelse efter
   genindlæsning/ny fane, bekræftelsesteksten ved genanalyse, lister og filter,
   tom-tilstand versus tomme sektioner, dokumentnavn/side/citat,
