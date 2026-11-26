@@ -129,11 +129,15 @@
                             @DokumentFormatering.FormaterDato(dokument.Uploadet)
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger" Width="12rem">
+                    <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger" Width="18rem">
                         <Template Context="dokument">
                             <div style="display: flex; flex-wrap: nowrap; gap: 0.5rem;">
                                 <RadzenButton Text="Detaljer"
                                               Click="@(() => VisDetaljer(dokument))"
+                                              ButtonStyle="ButtonStyle.Light"
+                                              Style="white-space: nowrap;" />
+                                <RadzenButton Text="Redigér"
+                                              Click="@(() => RedigerAsync(dokument))"
                                               ButtonStyle="ButtonStyle.Light"
                                               Style="white-space: nowrap;" />
                                 <RadzenButton Text="Slet"
@@ -321,6 +325,23 @@
     private void VisDetaljer(DokumentDto dokument)
     {
         Navigation.NavigateTo($"/dokumenter/{dokument.Id}");
+    }
+
+    private async Task RedigerAsync(DokumentDto dokument)
+    {
+        var resultat = await DialogService.OpenAsync<RedigerDokumentDialog>(
+            "Redigér dokument",
+            new Dictionary<string, object?>
+            {
+                [nameof(RedigerDokumentDialog.Dokument)] = dokument
+            });
+
+        if (resultat is DokumentDto opdateret)
+        {
+            Dokumentliste = DokumentlisteOpdatering.Erstat(
+                Dokumentliste,
+                opdateret);
+        }
     }
 
     private async Task SletAsync(DokumentDto dokument)

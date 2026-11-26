@@ -13,8 +13,8 @@
 
 ## 3. Dialogen "Redigér dokument" på Dokumenter.razor
 
-- [ ] 3.1 Tilføj knappen "Redigér" i kolonnen "Handlinger" og Radzen-dialogen "Redigér dokument" med felterne "Navn" og "Dokumenttype", de aktuelle dokumentværdier samt knapperne "Gem" og "Annuller"; verificér at redigering kun kan startes fra dokumentlisten.
-- [ ] 3.2 Kald PUT-endpointet fra dialogen, luk ved succes, erstat den redigerede række med svaret uden at hente listen igen, vis ingen succesbesked, behold dialogen åben med API-beskeden ved 400 og vis "Dokumentet kunne ikke gemmes. Prøv igen." ved andre fejl; kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over.
+- [x] 3.1 Tilføj knappen "Redigér" i kolonnen "Handlinger" og Radzen-dialogen "Redigér dokument" med felterne "Navn" og "Dokumenttype", de aktuelle dokumentværdier samt knapperne "Gem" og "Annuller"; verificér at redigering kun kan startes fra dokumentlisten.
+- [x] 3.2 Kald PUT-endpointet fra dialogen, luk ved succes, erstat den redigerede række med svaret uden at hente listen igen, vis ingen succesbesked, behold dialogen åben med API-beskeden ved 400 og vis "Dokumentet kunne ikke gemmes. Prøv igen." ved andre fejl; kør den fulde testkørsel og registrér antal bestået, fejlet og sprunget over.
 
 ## 4. Manuel test, som projektejeren udfører og krydser af
 

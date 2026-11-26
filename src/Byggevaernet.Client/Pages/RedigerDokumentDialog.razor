@@ -1,0 +1,127 @@
+@inject IDokumentApi DokumentApi
+@inject DialogService DialogService
+@inject NavigationManager Navigation
+@using System.Net
+@using Byggevaernet.Shared.Dokumenter
+@using Refit
+
+<RadzenStack Gap="1rem" Style="min-width: 22rem;">
+    <RadzenFormField Text="Navn">
+        <ChildContent>
+            <RadzenTextBox @bind-Value="Navn"
+                           MaxLength="@DokumentKonstanter.MaksimalNavnlaengde"
+                           Style="width: 100%;" />
+        </ChildContent>
+    </RadzenFormField>
+
+    <RadzenFormField Text="Dokumenttype">
+        <ChildContent>
+            <RadzenDropDown TValue="DokumentKategori"
+                            Data="@DokumentFormatering.Kategorier"
+                            TextProperty="Navn"
+                            ValueProperty="Vaerdi"
+                            @bind-Value="Kategori"
+                            Style="width: 100%;" />
+        </ChildContent>
+    </RadzenFormField>
+
+    @if (Fejlbeskeder.Count > 0)
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+            @foreach (var fejlbesked in Fejlbeskeder)
+            {
+                <div>@fejlbesked</div>
+            }
+        </RadzenAlert>
+    }
+
+    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+        <RadzenButton Text="Gem"
+                      Click="@GemAsync"
+                      Disabled="@ErIgang"
+                      IsBusy="@ErIgang" />
+        <RadzenButton Text="Annuller"
+                      Click="@Annuller"
+                      ButtonStyle="ButtonStyle.Light" />
+    </RadzenStack>
+</RadzenStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public DokumentDto Dokument { get; set; } = null!;
+
+    private string Navn { get; set; } = string.Empty;
+
+    private DokumentKategori Kategori { get; set; }
+
+    private IReadOnlyList<string> Fejlbeskeder { get; set; } = [];
+
+    private bool ErIgang { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Navn = Dokument.Navn;
+        Kategori = Dokument.Kategori;
+    }
+
+    private void Annuller()
+    {
+        DialogService.Close(null);
+    }
+
+    private async Task GemAsync()
+    {
+        Fejlbeskeder = [];
+        ErIgang = true;
+
+        try
+        {
+            var response = await DokumentApi.OpdaterAsync(
+                Dokument.Id,
+                new OpdaterDokumentRequest(Navn, Kategori));
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                DialogService.Close(null);
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Fejlbeskeder = DokumentApiFejl.HentFejlbeskeder(
+                    response.Error as ApiException,
+                    "Dokumentet kunne ikke gemmes. Prøv igen.");
+                return;
+            }
+
+            var dokument = response.Content?.Dokument;
+            if (dokument is null)
+            {
+                Fejlbeskeder = ["Dokumentet kunne ikke gemmes. Prøv igen."];
+                return;
+            }
+
+            DialogService.Close(dokument);
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            DialogService.Close(null);
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException exception)
+        {
+            Fejlbeskeder = DokumentApiFejl.HentFejlbeskeder(
+                exception,
+                "Dokumentet kunne ikke gemmes. Prøv igen.");
+        }
+        catch (HttpRequestException)
+        {
+            Fejlbeskeder = ["Dokumentet kunne ikke gemmes. Prøv igen."];
+        }
+        finally
+        {
+            ErIgang = false;
+        }
+    }
+}
