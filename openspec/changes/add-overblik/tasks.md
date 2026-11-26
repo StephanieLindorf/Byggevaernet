@@ -77,17 +77,17 @@
 
 ## 4. Tidslinje (US-4.2 kriterie 1–4) på Dashboard
 
-- [ ] 4.1 Omdan Dashboardets fristliste til en tidslinje uden egen sortering,
+- [x] 4.1 Omdan Dashboardets fristliste til en tidslinje uden egen sortering,
   der viser frister med dato i API'ets rækkefølge, grupperer overskredne
   frister adskilt fra kommende, og fremhæver frister fra i dag til og med
   14 dage frem. Vis frister uden dato i sektionen "Uden dato" med citat og
   årsag, aldrig i tidslinjen (US-4.2 kriterie 1–4).
-- [ ] 4.2 Sørg for at filtervalget "Frister" omfatter både tidslinjen og
+- [x] 4.2 Sørg for at filtervalget "Frister" omfatter både tidslinjen og
   "Uden dato", at "Økonomi" fortsat viser økonomisektionen alene, og at
   ikke-verificerede frister viser advarslen både i tidslinjen og under "Uden
   dato". Visningsgrupperne verificeres ved den manuelle test; sorteringen er
   dækket af integrationstesten i 3.3 (US-11.2 kriterie 3, ADR-0004).
-- [ ] 4.3 Kør solution-build, alle dato-/status-unit-tests og relevante API-
+- [x] 4.3 Kør solution-build, alle dato-/status-unit-tests og relevante API-
   integrationstests samt kontroller at dashboardets nye tidslinjekode ikke
   kræver bUnit; alle automatiske checks skal bestå (US-4.2 kriterie 1–4).
 
