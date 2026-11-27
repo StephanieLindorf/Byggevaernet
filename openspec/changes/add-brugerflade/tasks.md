@@ -30,30 +30,30 @@ Manuel verifikation nævnt i sektion 1–4 udføres af projektejeren og krydses 
 
 ## 2. Kort: Components, C6 og fold-ud
 
-- [ ] 2.1 Opret `src/Byggevaernet.Client/Components` med namespace
+- [x] 2.1 Opret `src/Byggevaernet.Client/Components` med namespace
   `Byggevaernet.Client.Components`, importer namespace i `_Imports.razor`, og
   implementér `FristKort` med de fastsatte parametre og RadzenCard-baseret
   markup; verificér at dokumentlinket kun vises, når både id og navn er sat,
   ved manuel test.
-- [ ] 2.2 Implementér `OekonomiKort` med den fastsatte
+- [x] 2.2 Implementér `OekonomiKort` med den fastsatte
   `OekonomiskForholdDto`-parameter, RadzenCard og egen midlertidig fold-ud-
   tilstand; opdatér Dashboard og DokumentDetaljer til at bruge kortet med
   knapperne "Vis AI-forklaring" og "Skjul AI-forklaring" (ADDED
   `oekonomiske-forhold`, US-5.2 kriterie 1); verificér uafhængig fold-ud og
   fold-sammen for flere fund ved manuel test.
-- [ ] 2.3 Fjern `FristVisning`, brug `FristKort` på Dashboard og
+- [x] 2.3 Fjern `FristVisning`, brug `FristKort` på Dashboard og
   DokumentDetaljer, og bevar indhold, tekster og rækkefølge samt
   `FormaterFrist` på detaljesiden; verificér at eksisterende fund fortsat viser
   citat, side, dokumentlink og kildehenvisning ved manuel test.
-- [ ] 2.4 Tilføj den statiske `FormaterHaendelse` i `DokumentFormatering` og
+- [x] 2.4 Tilføj den statiske `FormaterHaendelse` i `DokumentFormatering` og
   brug den i `FristKort`: vis "Årsag: {årsag}" uden dato, derefter
   "Hændelse: {hændelse}" og kun ved komplet antal/enhed `({antal} {enhed})`;
   vis ingen fristtype for absolutte frister uden dato, og ændr ikke
   årsagsteksterne eller `FormaterFrist` (C6).
-- [ ] 2.5 Tilføj unit tests for `FormaterHaendelse` med antal i ental, antal i
+- [x] 2.5 Tilføj unit tests for `FormaterHaendelse` med antal i ental, antal i
   flertal og uden antal (C6). Metoden bruges kun til relative frister
   ; verificér med `dotnet test Byggevaernet.slnx`.
-- [ ] 2.6 Byg og kør hele testpakken efter sektion 2 med
+- [x] 2.6 Byg og kør hele testpakken efter sektion 2 med
   `dotnet build Byggevaernet.slnx --configuration Release -warnaserror` og
   `dotnet test Byggevaernet.slnx`; sektionen er først færdig, når begge
   kommandoer består.

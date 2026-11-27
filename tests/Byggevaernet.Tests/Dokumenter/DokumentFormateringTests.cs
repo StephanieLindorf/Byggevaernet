@@ -172,6 +172,46 @@ public class DokumentFormateringTests
         Assert.Equal(forventet, DokumentFormatering.FormaterFrist(frist));
     }
 
+    [Theory]
+    [InlineData("ved overtagelsen", 1, Enhed.Uger, "Hændelse: ved overtagelsen (1 uge)")]
+    [InlineData("ved aflevering", 3, Enhed.Dage, "Hændelse: ved aflevering (3 dage)")]
+    public void FormaterHaendelse_ViserHaendelseMedAntalOgBoejetEnhed(
+        string haendelse,
+        int antal,
+        Enhed enhed,
+        string forventet)
+    {
+        var frist = new FristDto(
+            "Beskrivelse",
+            "Citat",
+            2,
+            true,
+            Fristtype.Relativ,
+            haendelse,
+            antal,
+            enhed);
+
+        Assert.Equal(forventet, DokumentFormatering.FormaterHaendelse(frist));
+    }
+
+    [Fact]
+    public void FormaterHaendelse_UdeladerAntalNaarAntalOgEnhedMangler()
+    {
+        var frist = new FristDto(
+            "Beskrivelse",
+            "Citat",
+            2,
+            true,
+            Fristtype.Relativ,
+            "ved overtagelsen",
+            null,
+            null);
+
+        Assert.Equal(
+            "Hændelse: ved overtagelsen",
+            DokumentFormatering.FormaterHaendelse(frist));
+    }
+
     [Fact]
     public void DokumentFormatering_BekraeftelsestekstErDenFastsatteTekst()
     {
