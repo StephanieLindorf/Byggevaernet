@@ -8,7 +8,7 @@
 
 <PageTitle>Dashboard</PageTitle>
 
-<RadzenStack Gap="1rem" Style="max-width: 48rem; margin: 2rem auto;">
+<RadzenStack Gap="1rem" Style="max-width: 80rem; margin: 2rem auto;">
     <RadzenText TextStyle="TextStyle.H1">Dashboard</RadzenText>
 
     @if (ErIgang)
@@ -82,12 +82,6 @@
                                 @foreach (var item in grupper.Kommende)
                                 {
                                     <RadzenTimelineItem PointStyle="@(item.Status == FristStatus.Fremhaevet ? PointStyle.Warning : PointStyle.Base)">
-                                        <LabelContent>
-                                            @if (item.Dato is DateOnly dato)
-                                            {
-                                                @DokumentFormatering.FormaterFristdato(dato)
-                                            }
-                                        </LabelContent>
                                         <ChildContent>
                                             <FristKort Frist="@item.Frist" Dato="@item.Dato"
                                                        Status="@item.Status" Aarsag="@item.Aarsag"

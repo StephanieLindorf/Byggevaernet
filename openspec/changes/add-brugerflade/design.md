@@ -112,9 +112,9 @@ Projektejerens beslutninger (task 3.1):
 - Overskredne frister vises fortsat som en separat sektion med kort og får
   ingen egen tidslinje. En tidslinje viser et forløb fremad, mens overskredne
   frister kræver handling nu.
-- Hvert punkt har fristens dato som label (`LabelContent` med
-  `DokumentFormatering.FormaterFristdato`). `FristKort` er uændret, så datoen
-  også står i kortet.
+- Punkterne har ingen label; fristens dato står i `FristKort`. En label med
+  datoen (`LabelContent`) blev implementeret i sektion 3, men ses ikke ved
+  `LinePosition.Start` og fjernes derfor i sektion 4 (task 4.1).
 - Punktet har `PointStyle.Warning` for fremhævede frister (samme farve som
   mærket "Inden for 14 dage") og `PointStyle.Base` for øvrige kommende frister.
 - Tidslinjen bruger `LinePosition.Start`, så kortene får sidens bredde.
@@ -127,6 +127,24 @@ overskriftsniveau og maksimale bredde under `MainLayout`. På Dokumenter
 placeres upload og dokumentliste hver i sin egen `RadzenCard`. Temaet anvendes
 globalt, så det også gælder appens øvrige sider uden at ændre deres
 indhold eller layoutlogik.
+
+Projektejerens beslutninger (task 4.1):
+
+- Temaet er Radzens `material-base.css` med WCAG-laget `material-wcag.css`
+  indlæst efter den i `index.html`. Udtrykket er fortsat Material, men laget har
+  farver tilpasset kontrastkravene, så frister og advarsler kan læses af alle
+  brugere. Temaet gælder hele appen; login- og Opret konto-siderne og
+  `BrugerkontoLayout` ændres ikke i indhold.
+- Den fælles maksimale bredde er 80rem på Dashboard, Dokumenter og
+  DokumentDetaljer, fordi dokumentlistens faste kolonner fylder 70rem.
+- Det fælles overskriftsniveau er sidetitlen (H1), som allerede er ens på de
+  tre sider. Underoverskrifterne følger hver sides hierarki, så "Dine
+  dokumenter" forbliver H4.
+- På Dokumenter placeres upload og dokumentliste hver i sin `RadzenCard` med
+  en indre `RadzenStack Gap="1rem"`. H4-overskriften står inde i kortet, og
+  indhold og rækkefølge er uændret.
+- "Kilde før fortolkning", en Danger-farve for overskredne frister og
+  knappens størrelse holdes uden for changen og samles i et opfølgningsissue.
 
 **Alternativ:** Der oprettes ikke egne HTML/CSS-komponenter, hvor Radzen har
 en passende komponent; dette følger ADR-0005.
@@ -153,8 +171,5 @@ den foregående version; serverkontrakter og gemte data er kompatible.
 
 ## Open Questions
 
-- Hvilket tema og hvilke farver skal anvendes, og hvilken fælles maksimal
-  bredde skal siderne have?
-  - Fristens dato renderes som label i tidslinjen, men ses ikke ved
-  `LinePosition.Start` (konstateret ved visuel kontrol i sektion 3). Skal
-  labelens placering eller `LinePosition` ændres? Afklares før sektion 4.
+Ingen. Tidslinjen er afklaret i task 3.1, og tema, bredde, overskriftsniveau
+og labelen er afklaret i task 4.1.

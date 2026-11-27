@@ -76,18 +76,18 @@ Manuel verifikation nævnt i sektion 1–4 udføres af projektejeren og krydses 
 
 ## 4. Fælles layout og tema
 
-- [ ] 4.1 Projektejeren afklarer tema, farver og fælles maksimal bredde, som angivet i
+- [x] 4.1 Projektejeren afklarer tema, farver og fælles maksimal bredde, som angivet i
   design.md's Open Question, før implementering; skriv beslutningen ind i
   design.md og verificér at den ikke ændrer login- eller
   BrugerkontoLayout-indholdet.
-- [ ] 4.2 Giv Dashboard, Dokumenter og DokumentDetaljer en fælles
+- [x] 4.2 Giv Dashboard, Dokumenter og DokumentDetaljer en fælles
   sideopbygning med samme overskriftsniveau og maksimale bredde under
   MainLayout, og placer upload og dokumentliste i hver sin RadzenCard på
   Dokumenter; verificér den fælles opbygning og temaet ved manuel test.
-- [ ] 4.3 Anvend det valgte tema globalt uden at indføre egne komponenter, hvor
+- [x] 4.3 Anvend det valgte tema globalt uden at indføre egne komponenter, hvor
   Radzen-komponenter dækker behovet (ADR-0005); verificér at appens øvrige
   sider får temaet, mens de uden for scope ikke får ændret funktionalitet.
-- [ ] 4.4 Byg og kør hele testpakken efter sektion 4 med
+- [x] 4.4 Byg og kør hele testpakken efter sektion 4 med
   `dotnet build Byggevaernet.slnx --configuration Release -warnaserror` og
   `dotnet test Byggevaernet.slnx`; sektionen er først færdig, når begge
   kommandoer består.
