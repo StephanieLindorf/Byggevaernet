@@ -60,16 +60,16 @@ Manuel verifikation nævnt i sektion 1–4 udføres af projektejeren og krydses 
 
 ## 3. Tidslinje på Dashboard
 
-- [ ] 3.1 Projektejeren afklarer tidslinjens punkter, labels og om overskredne frister skal have
+- [x] 3.1 Projektejeren afklarer tidslinjens punkter, labels og om overskredne frister skal have
   egen tidslinje, som angivet i design.md's Open Question, før implementering;
   skriv beslutningen ind i design.md og verificér RadzenTimeline-parametrene
   mod Radzen.Blazor 12.0.1.
-- [ ] 3.2 Erstat visningen af kommende og fremhævede frister på Dashboard med
+- [x] 3.2 Erstat visningen af kommende og fremhævede frister på Dashboard med
   `RadzenTimeline` og `FristKort`, genbrug `FristTidslinjeGruppering` uændret,
   og bevar overskredne frister separat samt frister uden dato under
   "Uden dato" uden for tidslinjen (US-4.2 kriterie 3-4); verificér alle tre
   grupper og deres rækkefølge ved manuel test.
-- [ ] 3.3 Byg og kør hele testpakken efter sektion 3 med
+- [x] 3.3 Byg og kør hele testpakken efter sektion 3 med
   `dotnet build Byggevaernet.slnx --configuration Release -warnaserror` og
   `dotnet test Byggevaernet.slnx`; sektionen er først færdig, når begge
   kommandoer består.

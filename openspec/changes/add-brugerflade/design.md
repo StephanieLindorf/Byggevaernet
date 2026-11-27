@@ -104,8 +104,21 @@ detaljesiden viser fortsat `FormaterFrist`.
 `FristTidslinjeGruppering` genbruges uændret. Kommende og fremhævede frister
 renderes i `RadzenTimeline` med `FristKort` som indhold. Overskredne frister
 forbliver adskilt, og frister uden dato renderes uden for tidslinjen under
-overskriften "Uden dato". RadzenTimeline-parametrene kontrolleres mod
-Radzen.Blazor 12.0.1 før implementeringen.
+overskriften "Uden dato". RadzenTimeline-parametrene er kontrolleret mod
+pakkens XML-dokumentation for Radzen.Blazor 12.0.1.
+
+Projektejerens beslutninger (task 3.1):
+
+- Overskredne frister vises fortsat som en separat sektion med kort og får
+  ingen egen tidslinje. En tidslinje viser et forløb fremad, mens overskredne
+  frister kræver handling nu.
+- Hvert punkt har fristens dato som label (`LabelContent` med
+  `DokumentFormatering.FormaterFristdato`). `FristKort` er uændret, så datoen
+  også står i kortet.
+- Punktet har `PointStyle.Warning` for fremhævede frister (samme farve som
+  mærket "Inden for 14 dage") og `PointStyle.Base` for øvrige kommende frister.
+- Tidslinjen bruger `LinePosition.Start`, så kortene får sidens bredde.
+  `Orientation`, `AlignItems` og `Reverse` bruger standardværdierne.
 
 ### Fælles layout og tema
 
@@ -140,7 +153,8 @@ den foregående version; serverkontrakter og gemte data er kompatible.
 
 ## Open Questions
 
-- Hvordan skal tidslinjens punkter og labels se ud, og skal overskredne frister
-  vises i en egen tidslinje eller fortsat kun i en separat sektion?
 - Hvilket tema og hvilke farver skal anvendes, og hvilken fælles maksimal
   bredde skal siderne have?
+  - Fristens dato renderes som label i tidslinjen, men ses ikke ved
+  `LinePosition.Start` (konstateret ved visuel kontrol i sektion 3). Skal
+  labelens placering eller `LinePosition` ændres? Afklares før sektion 4.

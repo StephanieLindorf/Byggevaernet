@@ -77,15 +77,27 @@
                         <RadzenText TextStyle="TextStyle.H6">
                             @DokumentFormatering.TidslinjeKommendeOverskrift
                         </RadzenText>
-                        <RadzenStack Gap="0.75rem">
-                            @foreach (var item in grupper.Kommende)
-                            {
-                                <FristKort Frist="@item.Frist" Dato="@item.Dato"
-                                           Status="@item.Status" Aarsag="@item.Aarsag"
-                                           DokumentId="@item.DokumentId"
-                                           Dokumentnavn="@item.Dokumentnavn" />
-                            }
-                        </RadzenStack>
+                        <RadzenTimeline LinePosition="LinePosition.Start">
+                            <Items>
+                                @foreach (var item in grupper.Kommende)
+                                {
+                                    <RadzenTimelineItem PointStyle="@(item.Status == FristStatus.Fremhaevet ? PointStyle.Warning : PointStyle.Base)">
+                                        <LabelContent>
+                                            @if (item.Dato is DateOnly dato)
+                                            {
+                                                @DokumentFormatering.FormaterFristdato(dato)
+                                            }
+                                        </LabelContent>
+                                        <ChildContent>
+                                            <FristKort Frist="@item.Frist" Dato="@item.Dato"
+                                                       Status="@item.Status" Aarsag="@item.Aarsag"
+                                                       DokumentId="@item.DokumentId"
+                                                       Dokumentnavn="@item.Dokumentnavn" />
+                                        </ChildContent>
+                                    </RadzenTimelineItem>
+                                }
+                            </Items>
+                        </RadzenTimeline>
                     }
 
                     @if (grupper.UdenDato.Count > 0)
