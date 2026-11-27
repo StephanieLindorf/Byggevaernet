@@ -13,6 +13,13 @@ public static class DokumentlisteFilter
 
     public static DokumentlisteFilterValg Standardvalg => Valg[0];
 
+    public static DokumentlisteFilterValg NulstilVedTomListe(
+        IReadOnlyList<DokumentDto> dokumenter,
+        DokumentlisteFilterValg valg) =>
+        dokumenter.Count == 0
+            ? Standardvalg
+            : valg;
+
     public static IReadOnlyList<DokumentDto> Filtrer(
         IReadOnlyList<DokumentDto> dokumenter,
         DokumentlisteFilterValg valg) =>

@@ -7,27 +7,21 @@ public sealed class OverblikFilterVisningTests
     [Fact]
     public void US_11_2_Kriterie1_StandardfilterAlleViserBeggeFundtyper()
     {
-        var visning = new OverblikFilterVisning();
-
-        Assert.True(visning.ViserFrister(OverblikFilter.Alle));
-        Assert.True(visning.ViserOekonomiskeForhold(OverblikFilter.Alle));
+        Assert.True(OverblikFilterVisning.ViserFrister(OverblikFilter.Alle));
+        Assert.True(OverblikFilterVisning.ViserOekonomiskeForhold(OverblikFilter.Alle));
     }
 
     [Fact]
     public void US_11_2_Kriterie3_FilterFristerViserKunFrister()
     {
-        var visning = new OverblikFilterVisning();
-
-        Assert.True(visning.ViserFrister(OverblikFilter.Frister));
-        Assert.False(visning.ViserOekonomiskeForhold(OverblikFilter.Frister));
+        Assert.True(OverblikFilterVisning.ViserFrister(OverblikFilter.Frister));
+        Assert.False(OverblikFilterVisning.ViserOekonomiskeForhold(OverblikFilter.Frister));
     }
 
     [Fact]
     public void US_11_2_Kriterie3_FilterOekonomiViserKunOekonomiskeForhold()
     {
-        var visning = new OverblikFilterVisning();
-
-        Assert.False(visning.ViserFrister(OverblikFilter.Oekonomi));
-        Assert.True(visning.ViserOekonomiskeForhold(OverblikFilter.Oekonomi));
+        Assert.False(OverblikFilterVisning.ViserFrister(OverblikFilter.Oekonomi));
+        Assert.True(OverblikFilterVisning.ViserOekonomiskeForhold(OverblikFilter.Oekonomi));
     }
 }

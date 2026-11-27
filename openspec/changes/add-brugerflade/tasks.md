@@ -4,26 +4,26 @@ Manuel verifikation nævnt i sektion 1–4 udføres af projektejeren og krydses 
 
 ## 1. Rettelser: B2 og B1
 
-- [ ] 1.1 Implementér B2 i `Dokumenter.razor`: bevar upload-labelen
+- [x] 1.1 Implementér B2 i `Dokumenter.razor`: bevar upload-labelen
   "Dokumenttype (valgfri)", ændr filter-labelen til "Vis dokumenttype", tilføj
   H4-overskriften "Dine dokumenter", og konfigurer dropdownens `PopupStyle`
   efter verifikation mod Radzen.Blazor 12.0.1; verificér de synlige labels og
   alle otte valgmuligheder ved manuel test.
-- [ ] 1.2 Tilføj en ren statisk nulstillingsmetode i `DokumentlisteFilter`,
+- [x] 1.2 Tilføj en ren statisk nulstillingsmetode i `DokumentlisteFilter`,
   kald den når dokumentlisten bliver tom efter sletning, og skriv unit tests
   for scenariet "Filteret nulstilles, når dokumentlisten bliver tom"
   (MODIFIED `struktur-organisering`, US-3.2 kriterie 1-3 bevares);
   verificér med `dotnet test Byggevaernet.slnx`.
-- [ ] 1.3 Opdatér sletteforløbet, så en gennemført sletning viser
+- [x] 1.3 Opdatér sletteforløbet, så en gennemført sletning viser
   "Dokumentet "{navn}" er slettet." ved dokumentlisten og fjerner en tidligere
   upload-besked, mens redigering fortsat ikke viser en succesbesked
   (MODIFIED `dokumenthaandtering`, US-2.3 kriterie 1-2); verificér adfærden ved
   manuel test.
-- [ ] 1.4 Gør `OverblikFilterVisning` statisk og ændr kun kaldet i
+- [x] 1.4 Gør `OverblikFilterVisning` statisk og ændr kun kaldet i
   `OverblikFilterVisningTests`, ikke forventningerne (B1; godkendt
   undtagelse fra reglen om, at eksisterende tests ikke ændres); verificér de eksisterende tests med
   `dotnet test Byggevaernet.slnx`.
-- [ ] 1.5 Byg og kør hele testpakken efter sektion 1 med
+- [x] 1.5 Byg og kør hele testpakken efter sektion 1 med
   `dotnet build Byggevaernet.slnx --configuration Release -warnaserror` og
   `dotnet test Byggevaernet.slnx`; sektionen er først færdig, når begge
   kommandoer består.

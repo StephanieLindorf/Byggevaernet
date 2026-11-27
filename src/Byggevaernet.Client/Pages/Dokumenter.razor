@@ -70,6 +70,15 @@
                   Disabled="@(ErIgang || ValgtFil is null)"
                   IsBusy="@ErIgang" />
 
+    <RadzenText TextStyle="TextStyle.H4">Dine dokumenter</RadzenText>
+
+    @if (!string.IsNullOrWhiteSpace(ListeBesked))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">
+            @ListeBesked
+        </RadzenAlert>
+    }
+
     @if (!string.IsNullOrWhiteSpace(ListeFejlbesked))
     {
         <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
@@ -87,12 +96,13 @@
     }
     else if (Dokumentliste.Count > 0)
     {
-        <RadzenFormField Text="Dokumenttype">
+        <RadzenFormField Text="Vis dokumenttype">
             <ChildContent>
                 <RadzenDropDown TValue="DokumentlisteFilterValg"
                                 Data="@DokumentlisteFilter.Valg"
                                 TextProperty="Navn"
                                 @bind-Value="ValgtFilter"
+                                PopupStyle="max-height: none;"
                                 Style="width: 100%; min-width: 0;" />
             </ChildContent>
         </RadzenFormField>
@@ -174,6 +184,8 @@
 
     private string? Besked { get; set; }
 
+    private string? ListeBesked { get; set; }
+
     private bool ErIgang { get; set; }
 
     private bool ErHenterDokumenter { get; set; }
@@ -203,6 +215,7 @@
 
         Fejlbeskeder = [];
         Besked = null;
+        ListeBesked = null;
 
         if (ValgtFil.Size > DokumentKonstanter.MaksimalFilstoerrelseBytes)
         {
@@ -300,6 +313,7 @@
             }
 
             Dokumentliste = response.Content.Dokumenter;
+            ValgtFilter = DokumentlisteFilter.NulstilVedTomListe(Dokumentliste, ValgtFilter);
             ErDokumentlisteHentet = true;
         }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
@@ -359,6 +373,8 @@
             return;
         }
 
+        ListeBesked = null;
+
         try
         {
             var response = await DokumentApi.SletAsync(dokument.Id);
@@ -374,6 +390,8 @@
                 return;
             }
 
+            ListeBesked = $"Dokumentet \"{dokument.Navn}\" er slettet.";
+            Besked = null;
             ListeFejlbesked = null;
             await HentDokumenterAsync();
         }

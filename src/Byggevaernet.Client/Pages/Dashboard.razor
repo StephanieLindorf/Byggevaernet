@@ -45,7 +45,7 @@
                 </Items>
             </RadzenSelectBar>
 
-            @if (FilterVisning.ViserFrister(ValgtFilter))
+            @if (OverblikFilterVisning.ViserFrister(ValgtFilter))
             {
                 <RadzenText TextStyle="TextStyle.H5">Frister</RadzenText>
                 @if (Overblik.Frister.Count == 0)
@@ -97,7 +97,7 @@
                 }
             }
 
-            @if (FilterVisning.ViserOekonomiskeForhold(ValgtFilter))
+            @if (OverblikFilterVisning.ViserOekonomiskeForhold(ValgtFilter))
             {
                 <RadzenText TextStyle="TextStyle.H5">Økonomiske forhold</RadzenText>
                 @if (Overblik.OekonomiskeForhold.Count == 0)
@@ -155,8 +155,6 @@
     private bool OverblikErIgang { get; set; }
 
     private OverblikFilter ValgtFilter { get; set; } = OverblikFilter.Alle;
-
-    private OverblikFilterVisning FilterVisning { get; } = new();
 
     protected override async Task OnInitializedAsync()
     {
