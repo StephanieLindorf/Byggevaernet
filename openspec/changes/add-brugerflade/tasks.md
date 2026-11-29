@@ -94,28 +94,28 @@ Manuel verifikation nævnt i sektion 1–4 udføres af projektejeren og krydses 
 
 ## 5. Manuel test
 
-- [ ] 5.1 Sektion 1 – kontrollér B2: upload-labelen er
+- [x] 5.1 Sektion 1 – kontrollér B2: upload-labelen er
   "Dokumenttype (valgfri)", filter-labelen er "Vis dokumenttype", "Dine
   dokumenter" står som H4, alle otte filtervalg kan ses uden rulning, filteret
   nulstilles efter sletning af sidste dokument, slettebeskeden vises,
   upload-beskeden fjernes, og redigering viser ingen succesbesked; projektejer
   krydser hvert punkt af.
-- [ ] 5.2 Sektion 1 – kontrollér B1: Dashboardets tre filtervalg viser de
+- [x] 5.2 Sektion 1 – kontrollér B1: Dashboardets tre filtervalg viser de
   samme fundtyper som før efter den statiske omlægning; projektejer krydser
   punktet af.
-- [ ] 5.3 Sektion 2 – kontrollér kortene: frist- og økonomifund vises i hvert
+- [x] 5.3 Sektion 2 – kontrollér kortene: frist- og økonomifund vises i hvert
   sit RadzenCard, kortene på Dashboard har dokumentlink og kortene på detaljesiden har ikke, hvert økonomifund
   starter foldet sammen på både Dashboard og detaljesiden, og "Vis AI-forklaring"/"Skjul AI-forklaring" påvirker
   kun det valgte fund; projektejer krydser hvert punkt af.
-- [ ] 5.4 Sektion 2 – kontrollér C6: frist uden dato viser "Årsag: …",
+- [x] 5.4 Sektion 2 – kontrollér C6: frist uden dato viser "Årsag: …",
   relative frister viser "Hændelse: …" med antal og enhed når de findes, og
   absolutte frister uden dato ikke viser fristtypen, og detaljesiden viser fortsat fristen med "Afhænger af en hændelse: ..."; projektejer krydser hvert
   punkt af.
-- [ ] 5.5 Sektion 3 – kontrollér tidslinjen: kommende og fremhævede frister
+- [x] 5.5 Sektion 3 – kontrollér tidslinjen: kommende og fremhævede frister
   vises i datorækkefølge i den aftalte RadzenTimeline, overskredne frister er adskilt, og
   frister uden dato står under "Uden dato" uden for tidslinjen; projektejer
   krydser hvert punkt af.
-- [ ] 5.6 Sektion 4 – kontrollér fælles layout og tema: Dashboard,
+- [x] 5.6 Sektion 4 – kontrollér fælles layout og tema: Dashboard,
   Dokumenter og DokumentDetaljer har samme overskriftsniveau og maksimale
   bredde, upload og dokumentliste er separate RadzenCard, og det valgte tema
   og farver anvendes som aftalt; projektejer krydser hvert punkt af.
