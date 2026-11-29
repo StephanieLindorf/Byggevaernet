@@ -1,0 +1,70 @@
+@using Byggevaernet.Shared.Dokumenter
+
+<RadzenCard>
+    <RadzenStack Gap="0.25rem">
+        <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+            <RadzenText><strong>@Frist.Beskrivelse</strong></RadzenText>
+            @if (Status == FristStatus.Fremhaevet)
+            {
+                <RadzenBadge BadgeStyle="BadgeStyle.Warning"
+                             Text="@DokumentFormatering.TidslinjeFremhaevetMaerke" />
+            }
+        </RadzenStack>
+        @if (Dato is DateOnly dato)
+        {
+            <RadzenText>Dato: @DokumentFormatering.FormaterFristdato(dato)</RadzenText>
+            <RadzenText>@DokumentFormatering.FormaterFrist(Frist)</RadzenText>
+        }
+        else if (Aarsag is not null)
+        {
+            <RadzenText>Årsag: @Aarsag</RadzenText>
+            @if (Frist.Fristtype == Fristtype.Relativ)
+            {
+                <RadzenText>@DokumentFormatering.FormaterHaendelse(Frist)</RadzenText>
+            }
+        }
+        else
+        {
+            <RadzenText>@DokumentFormatering.FormaterFrist(Frist)</RadzenText>
+        }
+        <RadzenText>Side @Frist.Sidenummer</RadzenText>
+        <RadzenText>
+            Citat: <span translate="no">@Frist.Citat</span>
+        </RadzenText>
+        @if (DokumentId is Guid dokumentId && Dokumentnavn is not null)
+        {
+            <RadzenText>
+                Dokument:
+                <RadzenLink Path="@($"/dokumenter/{dokumentId}")">
+                    <span translate="no">@Dokumentnavn</span>
+                </RadzenLink>
+            </RadzenText>
+        }
+        @if (!Frist.Verificeret)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                Kildehenvisningen kunne ikke bekræftes.
+            </RadzenAlert>
+        }
+    </RadzenStack>
+</RadzenCard>
+
+@code {
+    [Parameter, EditorRequired]
+    public FristDto Frist { get; set; } = null!;
+
+    [Parameter]
+    public DateOnly? Dato { get; set; }
+
+    [Parameter]
+    public FristStatus? Status { get; set; }
+
+    [Parameter]
+    public string? Aarsag { get; set; }
+
+    [Parameter]
+    public Guid? DokumentId { get; set; }
+
+    [Parameter]
+    public string? Dokumentnavn { get; set; }
+}

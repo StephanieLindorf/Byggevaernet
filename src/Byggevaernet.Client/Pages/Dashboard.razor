@@ -8,7 +8,7 @@
 
 <PageTitle>Dashboard</PageTitle>
 
-<RadzenStack Gap="1rem" Style="max-width: 48rem; margin: 2rem auto;">
+<RadzenStack Gap="1rem" Style="max-width: 80rem; margin: 2rem auto;">
     <RadzenText TextStyle="TextStyle.H1">Dashboard</RadzenText>
 
     @if (ErIgang)
@@ -45,7 +45,7 @@
                 </Items>
             </RadzenSelectBar>
 
-            @if (FilterVisning.ViserFrister(ValgtFilter))
+            @if (OverblikFilterVisning.ViserFrister(ValgtFilter))
             {
                 <RadzenText TextStyle="TextStyle.H5">Frister</RadzenText>
                 @if (Overblik.Frister.Count == 0)
@@ -64,7 +64,10 @@
                         <RadzenStack Gap="0.75rem">
                             @foreach (var item in grupper.Overskredne)
                             {
-                                @FristVisning(item)
+                                <FristKort Frist="@item.Frist" Dato="@item.Dato"
+                                           Status="@item.Status" Aarsag="@item.Aarsag"
+                                           DokumentId="@item.DokumentId"
+                                           Dokumentnavn="@item.Dokumentnavn" />
                             }
                         </RadzenStack>
                     }
@@ -74,12 +77,21 @@
                         <RadzenText TextStyle="TextStyle.H6">
                             @DokumentFormatering.TidslinjeKommendeOverskrift
                         </RadzenText>
-                        <RadzenStack Gap="0.75rem">
-                            @foreach (var item in grupper.Kommende)
-                            {
-                                @FristVisning(item)
-                            }
-                        </RadzenStack>
+                        <RadzenTimeline LinePosition="LinePosition.Start">
+                            <Items>
+                                @foreach (var item in grupper.Kommende)
+                                {
+                                    <RadzenTimelineItem PointStyle="@(item.Status == FristStatus.Fremhaevet ? PointStyle.Warning : PointStyle.Base)">
+                                        <ChildContent>
+                                            <FristKort Frist="@item.Frist" Dato="@item.Dato"
+                                                       Status="@item.Status" Aarsag="@item.Aarsag"
+                                                       DokumentId="@item.DokumentId"
+                                                       Dokumentnavn="@item.Dokumentnavn" />
+                                        </ChildContent>
+                                    </RadzenTimelineItem>
+                                }
+                            </Items>
+                        </RadzenTimeline>
                     }
 
                     @if (grupper.UdenDato.Count > 0)
@@ -90,14 +102,17 @@
                         <RadzenStack Gap="0.75rem">
                             @foreach (var item in grupper.UdenDato)
                             {
-                                @FristVisning(item)
+                                <FristKort Frist="@item.Frist" Dato="@item.Dato"
+                                           Status="@item.Status" Aarsag="@item.Aarsag"
+                                           DokumentId="@item.DokumentId"
+                                           Dokumentnavn="@item.Dokumentnavn" />
                             }
                         </RadzenStack>
                     }
                 }
             }
 
-            @if (FilterVisning.ViserOekonomiskeForhold(ValgtFilter))
+            @if (OverblikFilterVisning.ViserOekonomiskeForhold(ValgtFilter))
             {
                 <RadzenText TextStyle="TextStyle.H5">Økonomiske forhold</RadzenText>
                 @if (Overblik.OekonomiskeForhold.Count == 0)
@@ -109,28 +124,8 @@
                     <RadzenStack Gap="0.75rem">
                         @foreach (var item in Overblik.OekonomiskeForhold)
                         {
-                            <RadzenStack Gap="0.25rem">
-                                <RadzenText><strong>@item.Forhold.Beskrivelse</strong></RadzenText>
-                                <RadzenText>
-                                    <strong>AI-forklaring:</strong> @item.Forhold.Forklaring
-                                </RadzenText>
-                                <RadzenText>Side @item.Forhold.Sidenummer</RadzenText>
-                                <RadzenText>
-                                    Citat: <span translate="no">@item.Forhold.Citat</span>
-                                </RadzenText>
-                                <RadzenText>
-                                    Dokument:
-                                    <RadzenLink Path="@($"/dokumenter/{item.DokumentId}")">
-                                        <span translate="no">@item.Dokumentnavn</span>
-                                    </RadzenLink>
-                                </RadzenText>
-                                @if (!item.Forhold.Verificeret)
-                                {
-                                    <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
-                                        Kildehenvisningen kunne ikke bekræftes.
-                                    </RadzenAlert>
-                                }
-                            </RadzenStack>
+                            <OekonomiKort Forhold="@item.Forhold" DokumentId="@item.DokumentId"
+                                          Dokumentnavn="@item.Dokumentnavn" />
                         }
                     </RadzenStack>
                 }
@@ -155,8 +150,6 @@
     private bool OverblikErIgang { get; set; }
 
     private OverblikFilter ValgtFilter { get; set; } = OverblikFilter.Alle;
-
-    private OverblikFilterVisning FilterVisning { get; } = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -243,39 +236,4 @@
     private void GaaTilDokumenter() =>
         Navigation.NavigateTo("/dokumenter");
 
-    private RenderFragment<OverblikFristDto> FristVisning => item => @<RadzenStack Gap="0.25rem">
-        <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
-            <RadzenText><strong>@item.Frist.Beskrivelse</strong></RadzenText>
-            @if (item.Status == FristStatus.Fremhaevet)
-            {
-                <RadzenBadge BadgeStyle="BadgeStyle.Warning"
-                             Text="@DokumentFormatering.TidslinjeFremhaevetMaerke" />
-            }
-        </RadzenStack>
-        @if (item.Dato is DateOnly dato)
-        {
-            <RadzenText>Dato: @DokumentFormatering.FormaterFristdato(dato)</RadzenText>
-        }
-        else if (item.Aarsag is not null)
-        {
-            <RadzenText>Årsag: @item.Aarsag</RadzenText>
-        }
-        <RadzenText>@DokumentFormatering.FormaterFrist(item.Frist)</RadzenText>
-        <RadzenText>Side @item.Frist.Sidenummer</RadzenText>
-        <RadzenText>
-            Citat: <span translate="no">@item.Frist.Citat</span>
-        </RadzenText>
-        <RadzenText>
-            Dokument:
-            <RadzenLink Path="@($"/dokumenter/{item.DokumentId}")">
-                <span translate="no">@item.Dokumentnavn</span>
-            </RadzenLink>
-        </RadzenText>
-        @if (!item.Frist.Verificeret)
-        {
-            <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
-                Kildehenvisningen kunne ikke bekræftes.
-            </RadzenAlert>
-        }
-    </RadzenStack>;
 }

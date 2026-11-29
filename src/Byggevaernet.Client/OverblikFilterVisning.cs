@@ -1,10 +1,10 @@
 namespace Byggevaernet.Client;
 
-public sealed class OverblikFilterVisning
+public static class OverblikFilterVisning
 {
-    public bool ViserFrister(OverblikFilter filter) =>
+    public static bool ViserFrister(OverblikFilter filter) =>
         filter is OverblikFilter.Alle or OverblikFilter.Frister;
 
-    public bool ViserOekonomiskeForhold(OverblikFilter filter) =>
+    public static bool ViserOekonomiskeForhold(OverblikFilter filter) =>
         filter is OverblikFilter.Alle or OverblikFilter.Oekonomi;
 }

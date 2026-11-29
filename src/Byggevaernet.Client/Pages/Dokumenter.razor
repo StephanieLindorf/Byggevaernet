@@ -11,146 +11,164 @@
 <RadzenStack Gap="1rem" Style="max-width: 80rem; margin: 2rem auto;">
     <RadzenText TextStyle="TextStyle.H1">Dokumenter</RadzenText>
 
-    <RadzenText TextStyle="TextStyle.H4">Upload et dokument</RadzenText>
-    <RadzenText>Vælg en PDF-fil. Dokumenttypen er valgfri.</RadzenText>
-    <div style="position: relative; display: inline-flex;">
-        <RadzenButton Text="Vælg fil" ButtonStyle="ButtonStyle.Light" />
-        <InputFile @key="FilvaelgerNoegle"
-                   OnChange="@VaelgFil"
-                   accept=".pdf,application/pdf"
-                   aria-label="Vælg fil"
-                   style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;" />
-    </div>
+    <RadzenCard>
+        <RadzenStack Gap="1rem">
+            <RadzenText TextStyle="TextStyle.H4">Upload et dokument</RadzenText>
+            <RadzenText>Vælg en PDF-fil. Dokumenttypen er valgfri.</RadzenText>
+            <div style="position: relative; display: inline-flex;">
+                <RadzenButton Text="Vælg fil" ButtonStyle="ButtonStyle.Light" />
+                <InputFile @key="FilvaelgerNoegle"
+                           OnChange="@VaelgFil"
+                           accept=".pdf,application/pdf"
+                           aria-label="Vælg fil"
+                           style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;" />
+            </div>
 
-    @if (ValgtFil is not null)
-    {
-        <RadzenText>Valgt fil: @ValgtFil.Name</RadzenText>
-    }
-
-    <RadzenFormField Text="Dokumenttype (valgfri)">
-        <ChildContent>
-            <RadzenStack Orientation="Orientation.Horizontal"
-                         AlignItems="AlignItems.Center"
-                         Gap="0.5rem">
-                <RadzenDropDown TValue="DokumentKategori?"
-                                Data="@DokumentFormatering.Kategorier"
-                                TextProperty="Navn"
-                                ValueProperty="Vaerdi"
-                                @bind-Value="ValgtKategori"
-                                Placeholder="Vælg dokumenttype"
-                                Style="width: 100%; min-width: 0;" />
-                <RadzenButton Text="Ryd valg"
-                              Click="@RydKategori"
-                              Disabled="@(ValgtKategori is null)"
-                              ButtonStyle="ButtonStyle.Light"
-                              Style="white-space: nowrap; flex-shrink: 0;" />
-            </RadzenStack>
-        </ChildContent>
-    </RadzenFormField>
-
-    @if (Fejlbeskeder.Count > 0)
-    {
-        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
-            @foreach (var fejlbesked in Fejlbeskeder)
+            @if (ValgtFil is not null)
             {
-                <div>@fejlbesked</div>
+                <RadzenText>Valgt fil: @ValgtFil.Name</RadzenText>
             }
-        </RadzenAlert>
-    }
 
-    @if (!string.IsNullOrWhiteSpace(Besked))
-    {
-        <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">
-            @Besked
-        </RadzenAlert>
-    }
+            <RadzenFormField Text="Dokumenttype (valgfri)">
+                <ChildContent>
+                    <RadzenStack Orientation="Orientation.Horizontal"
+                                 AlignItems="AlignItems.Center"
+                                 Gap="0.5rem">
+                        <RadzenDropDown TValue="DokumentKategori?"
+                                        Data="@DokumentFormatering.Kategorier"
+                                        TextProperty="Navn"
+                                        ValueProperty="Vaerdi"
+                                        @bind-Value="ValgtKategori"
+                                        Placeholder="Vælg dokumenttype"
+                                        Style="width: 100%; min-width: 0;" />
+                        <RadzenButton Text="Ryd valg"
+                                      Click="@RydKategori"
+                                      Disabled="@(ValgtKategori is null)"
+                                      ButtonStyle="ButtonStyle.Light"
+                                      Style="white-space: nowrap; flex-shrink: 0;" />
+                    </RadzenStack>
+                </ChildContent>
+            </RadzenFormField>
 
-    <RadzenButton Text="Upload dokument"
-                  Click="@UploadAsync"
-                  Disabled="@(ErIgang || ValgtFil is null)"
-                  IsBusy="@ErIgang" />
+            @if (Fejlbeskeder.Count > 0)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                    @foreach (var fejlbesked in Fejlbeskeder)
+                    {
+                        <div>@fejlbesked</div>
+                    }
+                </RadzenAlert>
+            }
 
-    @if (!string.IsNullOrWhiteSpace(ListeFejlbesked))
-    {
-        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
-            @ListeFejlbesked
-        </RadzenAlert>
-    }
+            @if (!string.IsNullOrWhiteSpace(Besked))
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">
+                    @Besked
+                </RadzenAlert>
+            }
 
-    @if (ErHenterDokumenter)
-    {
-        <RadzenText>Henter dokumenter...</RadzenText>
-    }
-    else if (ErDokumentlisteHentet && Dokumentliste.Count == 0)
-    {
-        <RadzenText>Du har endnu ikke uploadet dokumenter.</RadzenText>
-    }
-    else if (Dokumentliste.Count > 0)
-    {
-        <RadzenFormField Text="Dokumenttype">
-            <ChildContent>
-                <RadzenDropDown TValue="DokumentlisteFilterValg"
-                                Data="@DokumentlisteFilter.Valg"
-                                TextProperty="Navn"
-                                @bind-Value="ValgtFilter"
-                                Style="width: 100%; min-width: 0;" />
-            </ChildContent>
-        </RadzenFormField>
+            <RadzenButton Text="Upload dokument"
+                      Click="@UploadAsync"
+                      Disabled="@(ErIgang || ValgtFil is null)"
+                      IsBusy="@ErIgang" />
+        </RadzenStack>
+    </RadzenCard>
 
-        @if (FiltreredeDokumenter.Count == 0)
-        {
-            <RadzenText>Ingen dokumenter matcher den valgte dokumenttype.</RadzenText>
-        }
-        else
-        {
-            <RadzenDataGrid TItem="DokumentDto" Data="@FiltreredeDokumenter" Style="width: 100%;">
-                <Columns>
-                    <RadzenDataGridColumn TItem="DokumentDto" Title="Dokument" Width="22rem">
-                        <Template Context="dokument">
-                            <div style="white-space: normal; overflow-wrap: anywhere;">
-                                <span translate="no">@dokument.Navn</span>
-                            </div>
-                        </Template>
-                    </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="DokumentDto" Title="Dokumenttype" Width="14rem">
-                        <Template Context="dokument">
-                            <div style="white-space: normal; overflow-wrap: anywhere;">
-                                @DokumentFormatering.HentVisningsnavn(dokument.Kategori)
-                            </div>
-                        </Template>
-                    </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="DokumentDto" Title="Filstørrelse" Width="7rem">
-                        <Template Context="dokument">
-                            @DokumentFormatering.FormaterFilstoerrelse(dokument.Filstoerrelse)
-                        </Template>
-                    </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="DokumentDto" Title="Uploadet" Width="9rem">
-                        <Template Context="dokument">
-                            @DokumentFormatering.FormaterDato(dokument.Uploadet)
-                        </Template>
-                    </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger" Width="18rem">
-                        <Template Context="dokument">
-                            <div style="display: flex; flex-wrap: nowrap; gap: 0.5rem;">
-                                <RadzenButton Text="Detaljer"
-                                              Click="@(() => VisDetaljer(dokument))"
-                                              ButtonStyle="ButtonStyle.Light"
-                                              Style="white-space: nowrap;" />
-                                <RadzenButton Text="Redigér"
-                                              Click="@(() => RedigerAsync(dokument))"
-                                              ButtonStyle="ButtonStyle.Light"
-                                              Style="white-space: nowrap;" />
-                                <RadzenButton Text="Slet"
-                                              Click="@(() => SletAsync(dokument))"
-                                              ButtonStyle="ButtonStyle.Danger"
-                                              Style="white-space: nowrap;" />
-                            </div>
-                        </Template>
-                    </RadzenDataGridColumn>
-                </Columns>
-            </RadzenDataGrid>
-        }
-    }
+    <RadzenCard>
+        <RadzenStack Gap="1rem">
+            <RadzenText TextStyle="TextStyle.H4">Dine dokumenter</RadzenText>
+
+            @if (!string.IsNullOrWhiteSpace(ListeBesked))
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">
+                    @ListeBesked
+                </RadzenAlert>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(ListeFejlbesked))
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                    @ListeFejlbesked
+                </RadzenAlert>
+            }
+
+            @if (ErHenterDokumenter)
+            {
+                <RadzenText>Henter dokumenter...</RadzenText>
+            }
+            else if (ErDokumentlisteHentet && Dokumentliste.Count == 0)
+            {
+                <RadzenText>Du har endnu ikke uploadet dokumenter.</RadzenText>
+            }
+            else if (Dokumentliste.Count > 0)
+            {
+                <RadzenFormField Text="Vis dokumenttype">
+                    <ChildContent>
+                        <RadzenDropDown TValue="DokumentlisteFilterValg"
+                                        Data="@DokumentlisteFilter.Valg"
+                                        TextProperty="Navn"
+                                        @bind-Value="ValgtFilter"
+                                        PopupStyle="max-height: none;"
+                                        Style="width: 100%; min-width: 0;" />
+                    </ChildContent>
+                </RadzenFormField>
+
+                @if (FiltreredeDokumenter.Count == 0)
+                {
+                    <RadzenText>Ingen dokumenter matcher den valgte dokumenttype.</RadzenText>
+                }
+                else
+                {
+                    <RadzenDataGrid TItem="DokumentDto" Data="@FiltreredeDokumenter" Style="width: 100%;">
+                        <Columns>
+                            <RadzenDataGridColumn TItem="DokumentDto" Title="Dokument" Width="22rem">
+                                <Template Context="dokument">
+                                    <div style="white-space: normal; overflow-wrap: anywhere;">
+                                        <span translate="no">@dokument.Navn</span>
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn TItem="DokumentDto" Title="Dokumenttype" Width="14rem">
+                                <Template Context="dokument">
+                                    <div style="white-space: normal; overflow-wrap: anywhere;">
+                                        @DokumentFormatering.HentVisningsnavn(dokument.Kategori)
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn TItem="DokumentDto" Title="Filstørrelse" Width="7rem">
+                                <Template Context="dokument">
+                                    @DokumentFormatering.FormaterFilstoerrelse(dokument.Filstoerrelse)
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn TItem="DokumentDto" Title="Uploadet" Width="9rem">
+                                <Template Context="dokument">
+                                    @DokumentFormatering.FormaterDato(dokument.Uploadet)
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn TItem="DokumentDto" Title="Handlinger" Width="18rem">
+                                <Template Context="dokument">
+                                    <div style="display: flex; flex-wrap: nowrap; gap: 0.5rem;">
+                                        <RadzenButton Text="Detaljer"
+                                                      Click="@(() => VisDetaljer(dokument))"
+                                                      ButtonStyle="ButtonStyle.Light"
+                                                      Style="white-space: nowrap;" />
+                                        <RadzenButton Text="Redigér"
+                                                      Click="@(() => RedigerAsync(dokument))"
+                                                      ButtonStyle="ButtonStyle.Light"
+                                                      Style="white-space: nowrap;" />
+                                        <RadzenButton Text="Slet"
+                                                      Click="@(() => SletAsync(dokument))"
+                                                      ButtonStyle="ButtonStyle.Danger"
+                                                      Style="white-space: nowrap;" />
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
+                        </Columns>
+                    </RadzenDataGrid>
+                }
+            }
+        </RadzenStack>
+    </RadzenCard>
 </RadzenStack>
 
 @code {
@@ -173,6 +191,8 @@
     private IReadOnlyList<string> Fejlbeskeder { get; set; } = [];
 
     private string? Besked { get; set; }
+
+    private string? ListeBesked { get; set; }
 
     private bool ErIgang { get; set; }
 
@@ -203,6 +223,7 @@
 
         Fejlbeskeder = [];
         Besked = null;
+        ListeBesked = null;
 
         if (ValgtFil.Size > DokumentKonstanter.MaksimalFilstoerrelseBytes)
         {
@@ -300,6 +321,7 @@
             }
 
             Dokumentliste = response.Content.Dokumenter;
+            ValgtFilter = DokumentlisteFilter.NulstilVedTomListe(Dokumentliste, ValgtFilter);
             ErDokumentlisteHentet = true;
         }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
@@ -359,6 +381,8 @@
             return;
         }
 
+        ListeBesked = null;
+
         try
         {
             var response = await DokumentApi.SletAsync(dokument.Id);
@@ -374,6 +398,8 @@
                 return;
             }
 
+            ListeBesked = $"Dokumentet \"{dokument.Navn}\" er slettet.";
+            Besked = null;
             ListeFejlbesked = null;
             await HentDokumenterAsync();
         }

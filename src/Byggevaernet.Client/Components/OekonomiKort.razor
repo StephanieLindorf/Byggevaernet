@@ -1,0 +1,50 @@
+@using Byggevaernet.Shared.Dokumenter
+
+<RadzenCard>
+    <RadzenStack Gap="0.25rem">
+        <RadzenText><strong>@Forhold.Beskrivelse</strong></RadzenText>
+        <RadzenButton Text="@(ForklaringVises ? "Skjul AI-forklaring" : "Vis AI-forklaring")"
+                      Click="@SkiftForklaring"
+                      ButtonStyle="ButtonStyle.Light"
+                      Style="align-self: flex-start;" />
+        @if (ForklaringVises)
+        {
+            <RadzenText><strong>AI-forklaring:</strong> @Forhold.Forklaring</RadzenText>
+        }
+        <RadzenText>Side @Forhold.Sidenummer</RadzenText>
+        <RadzenText>
+            Citat: <span translate="no">@Forhold.Citat</span>
+        </RadzenText>
+        @if (DokumentId is Guid dokumentId && Dokumentnavn is not null)
+        {
+            <RadzenText>
+                Dokument:
+                <RadzenLink Path="@($"/dokumenter/{dokumentId}")">
+                    <span translate="no">@Dokumentnavn</span>
+                </RadzenLink>
+            </RadzenText>
+        }
+        @if (!Forhold.Verificeret)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                Kildehenvisningen kunne ikke bekræftes.
+            </RadzenAlert>
+        }
+    </RadzenStack>
+</RadzenCard>
+
+@code {
+    [Parameter, EditorRequired]
+    public OekonomiskForholdDto Forhold { get; set; } = null!;
+
+    [Parameter]
+    public Guid? DokumentId { get; set; }
+
+    [Parameter]
+    public string? Dokumentnavn { get; set; }
+
+    private bool ForklaringVises { get; set; }
+
+    private void SkiftForklaring() =>
+        ForklaringVises = !ForklaringVises;
+}

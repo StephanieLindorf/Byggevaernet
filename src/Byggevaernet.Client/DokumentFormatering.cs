@@ -81,6 +81,18 @@ public static class DokumentFormatering
         return detaljer;
     }
 
+    public static string FormaterHaendelse(FristDto frist)
+    {
+        var detaljer = $"Hændelse: {frist.Haendelse}";
+
+        if (frist.Antal is int antal && frist.Enhed is Enhed enhed)
+        {
+            detaljer += $" ({antal} {HentVisningsnavn(enhed, antal)})";
+        }
+
+        return detaljer;
+    }
+
     public const string GenanalyseBekraeftelseTekst =
         "De eksisterende fund slettes.";
 

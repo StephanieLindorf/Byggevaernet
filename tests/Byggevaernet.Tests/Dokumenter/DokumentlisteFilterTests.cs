@@ -50,6 +50,32 @@ public sealed class DokumentlisteFilterTests
         }
     }
 
+    [Fact]
+    public void NulstilVedTomListe_GiverStandardvalgNaarListenErTom()
+    {
+        var valg = DokumentlisteFilter.Valg.Single(
+            valgmulighed => valgmulighed.Kategori == DokumentKategori.Kontrakt);
+
+        var resultat = DokumentlisteFilter.NulstilVedTomListe([], valg);
+
+        Assert.Equal(DokumentlisteFilter.Standardvalg, resultat);
+    }
+
+    [Fact]
+    public void NulstilVedTomListe_BevarerValgetNaarListenIkkeErTom()
+    {
+        var valg = DokumentlisteFilter.Valg.Single(
+            valgmulighed => valgmulighed.Kategori == DokumentKategori.Kontrakt);
+        var dokumenter = new[]
+        {
+            Dokument("Kontrakt", DokumentKategori.Kontrakt)
+        };
+
+        var resultat = DokumentlisteFilter.NulstilVedTomListe(dokumenter, valg);
+
+        Assert.Equal(DokumentKategori.Kontrakt, resultat.Kategori);
+    }
+
     [Theory]
     [MemberData(nameof(KategoriOgForventedeNavne))]
     public void US_3_2_Kriterie1_FiltrererEfterValgtDokumenttype(

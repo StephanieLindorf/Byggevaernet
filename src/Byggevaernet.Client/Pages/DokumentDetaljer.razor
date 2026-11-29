@@ -10,7 +10,7 @@
 
 <PageTitle>Dokumentdetaljer</PageTitle>
 
-<RadzenStack Gap="1rem" Style="max-width: 48rem; margin: 2rem auto;">
+<RadzenStack Gap="1rem" Style="max-width: 80rem; margin: 2rem auto;">
     <RadzenText TextStyle="TextStyle.H1">Dokumentdetaljer</RadzenText>
 
     @if (ErIgang)
@@ -79,18 +79,7 @@
                 <RadzenStack Gap="0.75rem">
                     @foreach (var frist in AnalyseFund.Frister)
                     {
-                        <RadzenStack Gap="0.25rem">
-                            <RadzenText><strong>@frist.Beskrivelse</strong></RadzenText>
-                            <RadzenText>@DokumentFormatering.FormaterFrist(frist)</RadzenText>
-                            <RadzenText>Side @frist.Sidenummer</RadzenText>
-                            <RadzenText>Citat: <span translate="no">@frist.Citat</span></RadzenText>
-                            @if (!frist.Verificeret)
-                            {
-                                <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
-                                    Kildehenvisningen kunne ikke bekræftes.
-                                </RadzenAlert>
-                            }
-                        </RadzenStack>
+                        <FristKort Frist="@frist" />
                     }
                 </RadzenStack>
             }
@@ -108,18 +97,7 @@
                 <RadzenStack Gap="0.75rem">
                     @foreach (var forhold in AnalyseFund.OekonomiskeForhold)
                     {
-                        <RadzenStack Gap="0.25rem">
-                            <RadzenText><strong>@forhold.Beskrivelse</strong></RadzenText>
-                            <RadzenText><strong>AI-forklaring:</strong> @forhold.Forklaring</RadzenText>
-                            <RadzenText>Side @forhold.Sidenummer</RadzenText>
-                            <RadzenText>Citat: <span translate="no">@forhold.Citat</span></RadzenText>
-                            @if (!forhold.Verificeret)
-                            {
-                                <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
-                                    Kildehenvisningen kunne ikke bekræftes.
-                                </RadzenAlert>
-                            }
-                        </RadzenStack>
+                        <OekonomiKort Forhold="@forhold" />
                     }
                 </RadzenStack>
             }
