@@ -1,11 +1,14 @@
 using Byggevaernet.Api.Data;
 using Byggevaernet.Api.Identity;
-using Byggevaernet.Api.Models;
-using Byggevaernet.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Byggevaernet.Api.Analyser.Koe;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Api.Brugerkonto;
+using Byggevaernet.Api.Dokumenter;
+using Byggevaernet.Api.Dokumenter.Pdf;
 
 var builder = WebApplication.CreateBuilder(args);
 

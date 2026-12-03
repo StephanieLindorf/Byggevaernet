@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Byggevaernet.Api.Services;
+using Byggevaernet.Api.Analyser.Sprogmodel;
 
 namespace Byggevaernet.Evaluering;
 

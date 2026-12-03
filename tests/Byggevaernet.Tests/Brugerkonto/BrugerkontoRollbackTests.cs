@@ -1,10 +1,10 @@
 using Byggevaernet.Api.Data;
-using Byggevaernet.Api.Models;
-using Byggevaernet.Api.Services;
 using Byggevaernet.Shared.Brugerkonto;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Byggevaernet.Api.Brugerkonto;
+using Byggevaernet.Api.Dokumenter;
 
 namespace Byggevaernet.Tests.Brugerkonto;
 

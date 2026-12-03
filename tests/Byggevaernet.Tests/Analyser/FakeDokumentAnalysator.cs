@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
 using Byggevaernet.Api.Data;
-using Byggevaernet.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Api.Dokumenter.Pdf;
 
 namespace Byggevaernet.Tests.Analyser;
 

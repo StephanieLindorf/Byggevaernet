@@ -1,5 +1,7 @@
 using Byggevaernet.Shared.Dokumenter;
 using Refit;
+using Byggevaernet.Shared.Analyser;
+using Byggevaernet.Shared.Overblik;
 
 namespace Byggevaernet.Client.Api;
 

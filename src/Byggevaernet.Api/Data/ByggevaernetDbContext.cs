@@ -1,6 +1,8 @@
-using Byggevaernet.Api.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Byggevaernet.Api.Analyser;
+using Byggevaernet.Api.Brugerkonto;
+using Byggevaernet.Api.Dokumenter;
 
 namespace Byggevaernet.Api.Data;
 

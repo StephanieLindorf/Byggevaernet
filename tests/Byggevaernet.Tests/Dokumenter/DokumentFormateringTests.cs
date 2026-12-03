@@ -1,6 +1,8 @@
 using System.Globalization;
 using Byggevaernet.Client;
 using Byggevaernet.Shared.Dokumenter;
+using Byggevaernet.Client.Dokumenter;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Tests.Dokumenter;
 

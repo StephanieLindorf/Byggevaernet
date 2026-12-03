@@ -1,9 +1,9 @@
-using Byggevaernet.Api.Services;
 using Byggevaernet.Shared.Dokumenter;
 using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
 using UglyToad.PdfPig.Writer;
+using Byggevaernet.Api.Dokumenter.Pdf;
 
 namespace Byggevaernet.Tests.Dokumenter;
 
