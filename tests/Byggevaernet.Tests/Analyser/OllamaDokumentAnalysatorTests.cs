@@ -1,8 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using Byggevaernet.Api.Services;
 using Byggevaernet.Shared.Dokumenter;
 using Microsoft.Extensions.Configuration;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Tests.Analyser;
 

@@ -1,3 +1,5 @@
+using Byggevaernet.Api.Dokumenter;
+
 namespace Byggevaernet.Evaluering;
 
 public sealed record EvalueringsFalskFund(

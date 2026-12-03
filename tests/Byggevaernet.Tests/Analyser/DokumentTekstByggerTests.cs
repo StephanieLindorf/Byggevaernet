@@ -1,4 +1,6 @@
-using Byggevaernet.Api.Services;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Api.Dokumenter.Pdf;
+
 
 namespace Byggevaernet.Tests.Analyser;
 

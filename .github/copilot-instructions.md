@@ -42,6 +42,8 @@ tests/
 prompts/                    Prompt og JSON-skema til dokumentanalysen
 ```
 
+- Kode placeres i mapper pr. område med namespace svarende til mappen: `Brugerkonto`, `Dokumenter`, `Analyser` og `Overblik` (ADR-0007, tillæg 2026-12-03). Interface og implementering ligger i samme mappe. Entiteter placeres i det område, der ejer dem. `Data`, `Identity` og `Migrations` i Api samt `Pages`, `Layout` og `Components` i Client er undtaget.
+- Interne resultattyper i Api navngives `…Resultat`, ikke `…Result`.
 - DTO'er placeres kun i `Byggevaernet.Shared`.
 - Enums, der bruges i DTO'er, ligger i `Byggevaernet.Shared` og deles af API'ets entiteter og DTO'erne.
 - Enums, der gemmes som tal (fx `Fristtype` og `Enhed`), må ikke få ændret rækkefølge. Nye værdier tilføjes til sidst.

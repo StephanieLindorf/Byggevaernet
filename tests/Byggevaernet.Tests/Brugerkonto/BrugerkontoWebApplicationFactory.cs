@@ -1,5 +1,4 @@
 using Byggevaernet.Api.Data;
-using Byggevaernet.Api.Services;
 using Byggevaernet.Tests.Analyser;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -9,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Byggevaernet.Api.Analyser.Sprogmodel;
 
 namespace Byggevaernet.Tests.Brugerkonto;
 

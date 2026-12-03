@@ -1,4 +1,6 @@
 using Byggevaernet.Shared.Dokumenter;
+using Byggevaernet.Api.Dokumenter;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Evaluering;
 

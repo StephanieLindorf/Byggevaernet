@@ -1,8 +1,11 @@
 using Byggevaernet.Api.Data;
-using Byggevaernet.Api.Models;
 using Byggevaernet.Shared.Dokumenter;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Byggevaernet.Api.Analyser;
+using Byggevaernet.Api.Brugerkonto;
+using Byggevaernet.Api.Dokumenter;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Tests.Data;
 

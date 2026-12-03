@@ -1,6 +1,9 @@
-using Byggevaernet.Api.Models;
-using Byggevaernet.Api.Services;
 using Byggevaernet.Shared.Dokumenter;
+using Byggevaernet.Api.Analyser.Efterbehandling;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Api.Analyser;
+using Byggevaernet.Api.Dokumenter;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Tests.Analyser;
 

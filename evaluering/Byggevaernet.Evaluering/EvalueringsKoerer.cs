@@ -1,8 +1,13 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using Byggevaernet.Api.Services;
 using Byggevaernet.Shared.Dokumenter;
+using Byggevaernet.Api.Analyser.Efterbehandling;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Api.Dokumenter.Pdf;
+using Byggevaernet.Api.Analyser;
+using Byggevaernet.Api.Dokumenter;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Evaluering;
 

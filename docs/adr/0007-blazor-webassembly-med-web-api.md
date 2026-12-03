@@ -43,3 +43,13 @@ tests/
 - Mere kode end Blazor Server: API-endpoints, Refit-interfaces og DTO'er.
 - AI-analyse kan tage fra sekunder til et minut. Et synkront HTTP-kald risikerer timeout og en frossen brugerflade. Analysen skal derfor have en status (Afventer, I gang, Færdig, Fejlet), som klienten viser. Dette skal specificeres som acceptkriterie, før AI-analysen implementeres.
 - Første indlæsning af klienten er langsommere end ved Blazor Server, fordi .NET-runtime downloades til browseren. Accepteres i et proof of concept.
+
+## Tillæg 2026-12-03: mappestruktur inden for projekterne
+Projektstrukturen ovenfor er uændret. Inden for projekterne er koden flyttet fra lagdelte mapper (`Controllers`, `Services`, `Models`) til mapper pr. område, så Api, Client, Shared og Tests følger samme opdeling:
+
+- **Api:** `Brugerkonto`, `Dokumenter` (med `Pdf`), `Analyser` (med `Koe`, `Sprogmodel`, `Efterbehandling`) og `Overblik`. Entiteterne ligger i det område, der ejer dem, fx `Dokument` i `Dokumenter` og `Fund` i `Analyser`. Interface og implementering ligger samlet, fx `IDokumentAnalysator` og `OllamaDokumentAnalysator` i `Analyser/Sprogmodel`. `Data`, `Identity` og `Migrations` er fælles for alle områder og ligger fortsat for sig.
+- **Client:** Ikke-visuel logik ligger i `Dokumenter` og `Overblik`. `Pages`, `Layout` og `Components` følger Blazors konventioner.
+- **Shared:** `Brugerkonto`, `Dokumenter`, `Analyser` og `Overblik`.
+- **Navngivning:** Interne resultattyper i API'et hedder `…Resultat` (`OpretBrugerkontoResult` er omdøbt til `OpretBrugerkontoResultat`). DTO'er i Shared beholder `Request`/`Response`/`Dto`.
+
+Flytningen er en ren refaktorering: kun filplacering, namespaces og usings er ændret. Adfærd, tests, prompt og JSON-skema er uændrede. Typenavnene i modelsnapshottet er opdateret til de nye namespaces, så det svarer til modellen; tabeller og kolonner er uændrede, og der er ikke lavet en ny migrering. `HentOverblikAsync` ligger fortsat i `DokumentService`; en udskillelse til `Overblik` vil være en kodeændring og er ikke foretaget.

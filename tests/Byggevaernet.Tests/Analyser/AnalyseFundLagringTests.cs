@@ -1,8 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net;
 using Byggevaernet.Api.Data;
-using Byggevaernet.Api.Models;
-using Byggevaernet.Api.Services;
 using Byggevaernet.Shared.Dokumenter;
 using Byggevaernet.Tests.Brugerkonto;
 using Microsoft.Data.Sqlite;
@@ -11,6 +9,12 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Byggevaernet.Api.Analyser.Koe;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Api.Analyser;
+using Byggevaernet.Api.Brugerkonto;
+using Byggevaernet.Api.Dokumenter;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Tests.Analyser;
 

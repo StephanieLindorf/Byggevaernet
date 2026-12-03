@@ -22,7 +22,7 @@ namespace Byggevaernet.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Analyse", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Analyser.Analyse", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -48,7 +48,7 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("Analyser");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Bruger", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Brugerkonto.Bruger", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -113,7 +113,7 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Byggeprojekt", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Byggeprojekt", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -134,7 +134,7 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("Byggeprojekter");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Dokument", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Dokument", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -169,7 +169,7 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("Dokumenter");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.DokumentFil", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.DokumentFil", b =>
                 {
                     b.Property<Guid>("DokumentId")
                         .HasColumnType("uniqueidentifier");
@@ -183,7 +183,7 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("DokumentFiler");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Fund", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Analyser.Fund", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -227,7 +227,7 @@ namespace Byggevaernet.Api.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Side", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Side", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -384,9 +384,9 @@ namespace Byggevaernet.Api.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Frist", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Analyser.Frist", b =>
                 {
-                    b.HasBaseType("Byggevaernet.Api.Models.Fund");
+                    b.HasBaseType("Byggevaernet.Api.Analyser.Fund");
 
                     b.Property<int?>("Antal")
                         .HasColumnType("int");
@@ -403,9 +403,9 @@ namespace Byggevaernet.Api.Migrations
                     b.HasDiscriminator().HasValue("Frist");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.OekonomiskForhold", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Analyser.OekonomiskForhold", b =>
                 {
-                    b.HasBaseType("Byggevaernet.Api.Models.Fund");
+                    b.HasBaseType("Byggevaernet.Api.Analyser.Fund");
 
                     b.Property<string>("Forklaring")
                         .IsRequired()
@@ -414,31 +414,31 @@ namespace Byggevaernet.Api.Migrations
                     b.HasDiscriminator().HasValue("OekonomiskForhold");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Analyse", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Analyser.Analyse", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Dokument", "Dokument")
+                    b.HasOne("Byggevaernet.Api.Dokumenter.Dokument", "Dokument")
                         .WithOne("Analyse")
-                        .HasForeignKey("Byggevaernet.Api.Models.Analyse", "DokumentId")
+                        .HasForeignKey("Byggevaernet.Api.Analyser.Analyse", "DokumentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Dokument");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Byggeprojekt", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Byggeprojekt", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Bruger", "Bruger")
+                    b.HasOne("Byggevaernet.Api.Brugerkonto.Bruger", "Bruger")
                         .WithOne("Byggeprojekt")
-                        .HasForeignKey("Byggevaernet.Api.Models.Byggeprojekt", "BrugerId")
+                        .HasForeignKey("Byggevaernet.Api.Dokumenter.Byggeprojekt", "BrugerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Bruger");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Dokument", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Dokument", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Byggeprojekt", "Byggeprojekt")
+                    b.HasOne("Byggevaernet.Api.Dokumenter.Byggeprojekt", "Byggeprojekt")
                         .WithMany("Dokumenter")
                         .HasForeignKey("ByggeprojektId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -447,26 +447,26 @@ namespace Byggevaernet.Api.Migrations
                     b.Navigation("Byggeprojekt");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.DokumentFil", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.DokumentFil", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Dokument", "Dokument")
+                    b.HasOne("Byggevaernet.Api.Dokumenter.Dokument", "Dokument")
                         .WithOne("DokumentFil")
-                        .HasForeignKey("Byggevaernet.Api.Models.DokumentFil", "DokumentId")
+                        .HasForeignKey("Byggevaernet.Api.Dokumenter.DokumentFil", "DokumentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Dokument");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Fund", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Analyser.Fund", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Analyse", "Analyse")
+                    b.HasOne("Byggevaernet.Api.Analyser.Analyse", "Analyse")
                         .WithMany("Fund")
                         .HasForeignKey("AnalyseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Byggevaernet.Api.Models.Side", "Side")
+                    b.HasOne("Byggevaernet.Api.Dokumenter.Side", "Side")
                         .WithMany()
                         .HasForeignKey("SideId")
                         .OnDelete(DeleteBehavior.NoAction);
@@ -476,9 +476,9 @@ namespace Byggevaernet.Api.Migrations
                     b.Navigation("Side");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Side", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Side", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Dokument", "Dokument")
+                    b.HasOne("Byggevaernet.Api.Dokumenter.Dokument", "Dokument")
                         .WithMany("Sider")
                         .HasForeignKey("DokumentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -498,7 +498,7 @@ namespace Byggevaernet.Api.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Bruger", null)
+                    b.HasOne("Byggevaernet.Api.Brugerkonto.Bruger", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -507,7 +507,7 @@ namespace Byggevaernet.Api.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Bruger", null)
+                    b.HasOne("Byggevaernet.Api.Brugerkonto.Bruger", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -522,7 +522,7 @@ namespace Byggevaernet.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Byggevaernet.Api.Models.Bruger", null)
+                    b.HasOne("Byggevaernet.Api.Brugerkonto.Bruger", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -531,30 +531,30 @@ namespace Byggevaernet.Api.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("Byggevaernet.Api.Models.Bruger", null)
+                    b.HasOne("Byggevaernet.Api.Brugerkonto.Bruger", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Analyse", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Analyser.Analyse", b =>
                 {
                     b.Navigation("Fund");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Bruger", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Brugerkonto.Bruger", b =>
                 {
                     b.Navigation("Byggeprojekt")
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Byggeprojekt", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Byggeprojekt", b =>
                 {
                     b.Navigation("Dokumenter");
                 });
 
-            modelBuilder.Entity("Byggevaernet.Api.Models.Dokument", b =>
+            modelBuilder.Entity("Byggevaernet.Api.Dokumenter.Dokument", b =>
                 {
                     b.Navigation("Analyse");
 

@@ -1,5 +1,7 @@
 using Byggevaernet.Client;
 using Byggevaernet.Shared.Dokumenter;
+using Byggevaernet.Client.Dokumenter;
+using Byggevaernet.Api.Dokumenter;
 
 namespace Byggevaernet.Tests.Dokumenter;
 

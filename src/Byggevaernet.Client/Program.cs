@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Radzen;
 using Refit;
+using Byggevaernet.Client.Overblik;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 var danskKultur = CultureInfo.GetCultureInfo("da-DK");

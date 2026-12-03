@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Byggevaernet.Api.Services;
 using Byggevaernet.Evaluering;
 using Byggevaernet.Shared.Dokumenter;
 using Microsoft.Extensions.Configuration;
@@ -9,6 +8,9 @@ using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
 using UglyToad.PdfPig.Writer;
+using Byggevaernet.Api.Analyser.Sprogmodel;
+using Byggevaernet.Api.Analyser;
+using Byggevaernet.Shared.Analyser;
 
 namespace Byggevaernet.Tests.Evaluering;
 
